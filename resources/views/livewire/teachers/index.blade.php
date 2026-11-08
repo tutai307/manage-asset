@@ -6,7 +6,7 @@
 
     @if ($credentials)
         {{-- Shown once, then gone: the only place these passwords are readable. --}}
-        <section class="card border-warn/40 bg-warn-soft p-5">
+        <section class="card border-warn/40 bg-warn-soft p-5" data-leave-warning="{{ __('common.leave_warning') }}">
             <h2 class="font-semibold">{{ __('teachers.credentials_title') }}</h2>
             <p class="mt-1 text-sm text-ink-muted">{{ __('teachers.credentials_hint') }}</p>
 

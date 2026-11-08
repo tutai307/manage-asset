@@ -1,7 +1,9 @@
 <div role="group" aria-label="{{ __('common.language') }}" {{ $attributes->class('inline-flex rounded-lg border border-line p-0.5') }}>
     @foreach (App\Enums\AppLocale::cases() as $locale)
         @php($active = App\Enums\AppLocale::current() === $locale)
-        <form method="POST" action="{{ route('locale.switch', $locale->value) }}">
+        {{-- Switching reloads the page, which would lose anything marked data-leave-warning. --}}
+        <form method="POST" action="{{ route('locale.switch', $locale->value) }}"
+            onsubmit="const pending = document.querySelector('[data-leave-warning]'); return !pending || confirm(pending.dataset.leaveWarning);">
             @csrf
             <button type="submit" lang="{{ $locale->value }}" title="{{ $locale->label() }}" aria-pressed="{{ $active ? 'true' : 'false' }}"
                 @class([

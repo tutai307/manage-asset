@@ -16,6 +16,7 @@ class LogoutController extends Controller
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+        $request->session()->put('signed_out_locale', app()->getLocale());
 
         return redirect()->route($loginRoute);
     }

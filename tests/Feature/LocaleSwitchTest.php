@@ -2,12 +2,20 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Teachers\Index;
 use App\Models\RoleplayScenario;
 use App\Models\Topic;
 use App\Models\User;
 use Database\Seeders\StarterTopicSeeder;
+use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+use Illuminate\Session\TokenMismatchException;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Lang;
+use Livewire\Livewire;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
 class LocaleSwitchTest extends TestCase
@@ -111,11 +119,131 @@ class LocaleSwitchTest extends TestCase
 
     public function test_every_translation_key_exists_in_both_languages(): void
     {
-        foreach (['auth', 'common', 'classrooms', 'topics', 'roleplay', 'nav', 'dashboard', 'history', 'review', 'curriculum', 'skills'] as $file) {
+        foreach ($this->interfaceTranslationFiles() as $file) {
             $vi = array_keys(Arr::dot(require lang_path("vi/{$file}.php")));
             $en = array_keys(Arr::dot(require lang_path("en/{$file}.php")));
 
             $this->assertEqualsCanonicalizing($vi, $en, "lang/{vi,en}/{$file}.php keys differ");
         }
+    }
+
+    public function test_every_translation_uses_the_same_placeholders_in_both_languages(): void
+    {
+        $placeholders = function (string $text): array {
+            preg_match_all('/:[a-zA-Z_]+/', $text, $matches);
+
+            return array_values(array_unique(array_map('strtolower', $matches[0])));
+        };
+
+        foreach ($this->interfaceTranslationFiles() as $file) {
+            $en = Arr::dot(require lang_path("en/{$file}.php"));
+
+            foreach (Arr::dot(require lang_path("vi/{$file}.php")) as $key => $text) {
+                $this->assertEqualsCanonicalizing($placeholders($text), $placeholders($en[$key]), "{$file}.{$key}");
+            }
+        }
+    }
+
+    public function test_a_language_button_on_an_expired_page_reloads_that_page(): void
+    {
+        $response = $this->renderExpiredToken('/locale/en', ['HTTP_REFERER' => url('/topics')]);
+
+        $this->assertSame(302, $response->getStatusCode());
+        $this->assertSame(url('/topics'), $response->headers->get('Location'));
+    }
+
+    public function test_other_forms_still_refuse_an_expired_token(): void
+    {
+        $this->assertSame(419, $this->renderExpiredToken('/logout')->getStatusCode());
+    }
+
+    public function test_the_language_buttons_keep_their_token_check(): void
+    {
+        $this->assertNotContains('locale/*', app(ValidateCsrfToken::class)->getExcludedPaths());
+    }
+
+    public function test_signing_out_keeps_the_language_on_the_sign_in_page(): void
+    {
+        $student = User::factory()->student()->create(['locale' => 'en']);
+
+        $this->actingAs($student)->post(route('logout'));
+
+        $this->get(route('login'))->assertSee('Sign in')->assertDontSee('Đăng nhập');
+    }
+
+    public function test_the_next_student_on_a_shared_computer_gets_their_own_language(): void
+    {
+        $this->actingAs(User::factory()->student()->create(['locale' => 'en']))->post(route('logout'));
+
+        $this->actingAs(User::factory()->student()->create(['locale' => 'vi']))
+            ->get(route('topics.index'))
+            ->assertSee('Chủ đề');
+    }
+
+    public function test_a_failed_form_check_is_in_vietnamese(): void
+    {
+        Lang::setLocale('vi');
+
+        foreach (['accepted', 'after', 'array', 'boolean', 'date', 'email', 'exists', 'file', 'image', 'in', 'mimes', 'uploaded', 'url'] as $rule) {
+            $this->assertNotSame(trans("validation.{$rule}", [], 'en'), trans("validation.{$rule}"), $rule);
+        }
+    }
+
+    public function test_page_links_are_in_vietnamese(): void
+    {
+        User::factory()->teacher()->count(21)->create();
+
+        $this->actingAs(User::factory()->admin()->create(['locale' => 'vi']))
+            ->get(route('teachers.index'))
+            ->assertSee('Hiển thị')
+            ->assertDontSee('Showing');
+    }
+
+    public function test_a_refused_page_is_in_vietnamese(): void
+    {
+        $this->actingAs(User::factory()->student()->create(['locale' => 'vi']))
+            ->get(route('classrooms.index'))
+            ->assertForbidden()
+            ->assertSee('Bạn không có quyền thực hiện thao tác này.');
+    }
+
+    public function test_passwords_shown_once_are_protected_from_a_language_switch(): void
+    {
+        $teacher = User::factory()->teacher()->create(['locale' => 'vi']);
+
+        Livewire::actingAs(User::factory()->admin()->create(['locale' => 'vi']))
+            ->test(Index::class)
+            ->assertDontSeeHtml('data-leave-warning')
+            ->call('resetPassword', $teacher->id)
+            ->assertSeeHtml('data-leave-warning');
+    }
+
+    /**
+     * The test environment skips the token check, so hand its failure to the handler directly.
+     *
+     * @param  array<string, string>  $server
+     */
+    private function renderExpiredToken(string $path, array $server = []): Response
+    {
+        $request = Request::create($path, 'POST', server: $server);
+        $request->setLaravelSession(app('session.store'));
+        $request->setRouteResolver(fn () => app('router')->getRoutes()->match($request));
+        $this->app->instance('request', $request);
+
+        return app(ExceptionHandler::class)->render($request, new TokenMismatchException);
+    }
+
+    /**
+     * Interface text only: framework-owned files are translated as far as the app needs them.
+     *
+     * @return list<string>
+     */
+    private function interfaceTranslationFiles(): array
+    {
+        return collect(glob(lang_path('vi/*.php')))
+            ->map(fn (string $path) => basename($path, '.php'))
+            ->reject(fn (string $file) => in_array($file, ['validation', 'pagination'], true))
+            ->values()
+            ->all();
     }
 }
