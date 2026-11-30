@@ -53,6 +53,8 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | 35 | AM-032 | Separate sign-in pages for students and for staff | Story | Must | 2 | In Sprint 3 |
 | 36 | AM-033 | Public landing page introducing the product | Story | Must | 3 | In Sprint 3 |
 | 37 | AM-034 | Public user guide inside the site | Story | Must | 3 | In Sprint 3 |
+| 38 | AM-B02 | Switching language fails on an expired page and leaves untranslated text | Bug | Must | 2 | In Sprint 3 |
+| 39 | AM-035 | Flashcards for each unit's vocabulary and grammar | Story | Must | 8 | In Sprint 3 |
 
 ---
 
@@ -60,13 +62,13 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 
 | ID | Epic | Items |
 | --- | --- | --- |
-| AM-E01 | Accounts and classes | AM-001, AM-002, AM-030, AM-031, AM-032 |
+| AM-E01 | Accounts and classes | AM-001, AM-002, AM-030, AM-031, AM-032, AM-B02 |
 | AM-E02 | Topics and sentence learning | AM-003, AM-004, AM-B01 |
 | AM-E03 | AI conversation practice | AM-T01, AM-005, AM-T02, AM-006, AM-007, AM-008, AM-024, AM-025 |
 | AM-E04 | AI content authoring with teacher approval | AM-009, AM-010 |
 | AM-E05 | Review and progress | AM-011, AM-012 |
 | AM-E06 | Trial and evidence | AM-013 |
-| AM-E07 | Syllabus-aligned practice (Global Success 6–9) | AM-016, AM-017, AM-022, AM-018, AM-019, AM-020, AM-023, AM-026, AM-027, AM-028, AM-029 |
+| AM-E07 | Syllabus-aligned practice (Global Success 6–9) | AM-016, AM-017, AM-022, AM-018, AM-019, AM-020, AM-023, AM-026, AM-027, AM-028, AM-029, AM-035 |
 | AM-E08 | Tests and exams | AM-021 |
 | AM-E09 | Public presence | AM-033, AM-034 |
 
@@ -739,6 +741,75 @@ Scenario: both languages
 to a screen or its label must update the guide too.
 
 **Out of scope:** screenshots in the guide; a guide to installing the software.
+
+---
+
+### AM-B02 — Switching language fails on an expired page and leaves untranslated text
+
+**Epic:** AM-E01 · **Status:** In Sprint 3 · **Priority:** Must · **SP:** 2 · **Source:** customer report, 2026-11-08
+
+```gherkin
+Scenario: the page has been open longer than the session
+  When I press a language button
+  Then I do not see an error page: the page reloads with a fresh session and the next press works
+  And I am asked to sign in only if my session has ended
+
+Scenario: signing out
+  Then the sign-in page stays in my language
+  And the next student on that computer gets their own saved language
+
+Scenario: Vietnamese interface
+  Then form errors, page links and refusal pages are in Vietnamese
+
+Scenario: passwords shown once
+  Given new passwords are on screen
+  When I press a language button
+  Then I am warned before they are lost
+```
+
+---
+
+### AM-035 — Flashcards for each unit's vocabulary and grammar
+
+**Epic:** AM-E07 · **Status:** In Sprint 3 · **Priority:** Must · **SP:** 8 · **Source:** customer request, 2026-11-27
+(modelled on the flashcard module of the customer's sibling project *my-tutor*)
+
+As a student, I want to review a unit's words and grammar with flashcards and short games, so that
+I remember them between lessons.
+
+```gherkin
+Scenario: studying a unit's words
+  Given the unit's vocabulary has been approved
+  When I open Flashcards and choose the unit
+  Then I can flip cards (English / Vietnamese, listen, "got it" / "not yet")
+  And play a quick quiz for stars and a matching race against my best time
+  And the words I know, my best stars and my best time are kept for next time
+
+Scenario: grammar cards
+  Given the unit's deck has grammar cards
+  Then I see each point's formula, explanation, examples and a memory tip
+  And practise it in rounds of 5 questions, with an explanation after each answer
+  And the questions I got wrong come back first in the next round
+
+Scenario: ready on day one
+  Then every one of the 48 units ships with a published deck (emoji, IPA, an example per word,
+    grammar cards), built once with `curriculum:build-flashcard-seed` — no waiting for the AI
+
+Scenario: teacher redrafts a deck
+  When a teacher drafts the deck again with AI
+  Then it replaces the deck as a draft that students do not see until it is published
+  And students keep their progress
+  And only the unit's own words and grammar point are sent to the AI
+
+Scenario: teacher preview
+  When a teacher studies the cards
+  Then nothing is saved as progress
+```
+
+- @assumption: the AI only enriches the teacher's approved word list; it never adds words.
+- @assumption: grammar explanations are in Vietnamese whichever interface language is chosen
+  (learning support, like the word meanings).
+- Not in scope: editing single cards by hand; spaced repetition scheduling (AM-011).
 
 ---
 
