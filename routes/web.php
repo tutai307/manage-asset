@@ -11,6 +11,7 @@ use App\Livewire\Auth\StaffLogin;
 use App\Livewire\Classrooms;
 use App\Livewire\Curriculum;
 use App\Livewire\Dashboard;
+use App\Livewire\Flashcards;
 use App\Livewire\Roleplay\ConversationPage;
 use App\Livewire\Roleplay\History;
 use App\Livewire\Skills;
@@ -47,6 +48,9 @@ Route::middleware('auth')->group(function () {
 
     Route::livewire('/curriculum', Curriculum\Index::class)->name('curriculum.index');
     Route::livewire('/curriculum/{unit}', Curriculum\Show::class)->name('curriculum.show');
+
+    Route::livewire('/flashcards', Flashcards\Index::class)->name('flashcards.index');
+    Route::livewire('/flashcards/{unit}', Flashcards\Study::class)->name('flashcards.show');
 
     Route::livewire('/exercises/create', Skills\CreateExercise::class)->name('exercises.create');
     Route::livewire('/exercises/{exercise}', Skills\ExercisePage::class)->name('exercises.show');

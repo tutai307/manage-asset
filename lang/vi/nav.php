@@ -5,6 +5,7 @@ return [
     'section_teach' => 'Giảng dạy',
     'dashboard' => 'Tổng quan',
     'curriculum' => 'Chương trình',
+    'flashcards' => 'Flashcard',
     'topics' => 'Chủ đề giao tiếp',
     'conversations' => 'Hội thoại của em',
     'classrooms' => 'Lớp học',

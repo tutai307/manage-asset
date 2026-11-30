@@ -76,6 +76,21 @@ return [
                     ],
                 ],
                 [
+                    'id' => 'student-flashcards',
+                    'title' => 'Review words and grammar with flashcards',
+                    'steps' => [
+                        'Open **Flashcards** in the menu and choose a unit.',
+                        '**Flip cards**: tap to flip, then press **Got it** or **Not yet** (or swipe right / left). Cards not yet known come back in the round.',
+                        '**Quick quiz**: 10 questions — pick the meaning, pick the word, or listen and guess — to earn stars.',
+                        '**Matching**: match words with their meanings as fast as you can to beat your record.',
+                        '**Grammar**: read the rule, examples and memory tip, then practise in rounds of 5 questions.',
+                    ],
+                    'tips' => [
+                        'The words you know, your stars and your records are kept for next time.',
+                        'On a computer: Space flips, → means got it, ← means not yet.',
+                    ],
+                ],
+                [
                     'id' => 'student-topics',
                     'title' => 'Learning sentences by topic',
                     'steps' => [
@@ -161,6 +176,20 @@ return [
                     ],
                     'tips' => [
                         'Press **Suggest with AI** for a starting list, then check it against your book and correct it before saving.',
+                    ],
+                ],
+                [
+                    'id' => 'teacher-flashcards',
+                    'title' => 'A unit\'s flashcard deck',
+                    'body' => 'Every unit comes with a ready flashcard deck: a card for each approved word (emoji, IPA, an example) and grammar cards with practice questions.',
+                    'steps' => [
+                        'Open **Flashcards** and choose a unit. You study it like a student; nothing is saved as progress.',
+                        'After changing the unit\'s vocabulary, press **Draft again** so the AI writes a new deck for the new list.',
+                        'Preview the draft, then press **Publish to students**.',
+                    ],
+                    'tips' => [
+                        'While the deck is a draft, students can still study the basic word list.',
+                        'Students keep their progress when you redraft the deck.',
                     ],
                 ],
                 [

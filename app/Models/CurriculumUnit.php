@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * One unit of the Tiếng Anh 6–9 (Global Success) syllabus.
@@ -42,6 +43,11 @@ class CurriculumUnit extends Model
     public function vocabulary(): HasMany
     {
         return $this->hasMany(UnitVocabulary::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function flashcardDeck(): HasOne
+    {
+        return $this->hasOne(FlashcardDeck::class);
     }
 
     public function exercises(): HasMany

@@ -74,6 +74,10 @@
             <p class="mt-4 rounded-lg bg-warn-soft px-4 py-3 text-sm">{{ $canManage ? __('curriculum.focus_missing_teacher') : __('curriculum.focus_missing_student') }}</p>
         @else
             <div class="mt-5 space-y-4">
+                <a href="{{ route('flashcards.show', $unit) }}" class="btn-secondary">
+                    <x-icon name="sparkles" class="size-4" /> {{ __('flashcards.open_flashcards') }}
+                </a>
+
                 @if ($unit->grammar())
                     <p class="text-sm"><span class="label-eyebrow">{{ __('curriculum.grammar') }}</span><br>{{ $unit->grammar() }}</p>
                 @endif

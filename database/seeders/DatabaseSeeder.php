@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             CurriculumUnitSeeder::class,
             UnitFocusSeeder::class,
             UnitExerciseSeeder::class,
+            FlashcardDeckSeeder::class,
             StarterTopicSeeder::class,
         ]);
 

@@ -76,6 +76,21 @@ return [
                     ],
                 ],
                 [
+                    'id' => 'student-flashcards',
+                    'title' => 'Ôn từ vựng và ngữ pháp bằng flashcard',
+                    'steps' => [
+                        'Vào **Flashcard** trên menu và chọn một unit.',
+                        '**Lật thẻ**: chạm để lật, bấm **Nhớ rồi** hoặc **Chưa nhớ** (hoặc vuốt phải / trái). Thẻ chưa nhớ sẽ quay lại trong lượt.',
+                        '**Đố nhanh**: 10 câu chọn nghĩa, chọn từ và nghe đoán từ để kiếm sao.',
+                        '**Ghép cặp**: nối từ với nghĩa nhanh nhất có thể để phá kỷ lục.',
+                        '**Ngữ pháp**: đọc công thức, ví dụ, mẹo nhớ rồi luyện từng lượt 5 câu.',
+                    ],
+                    'tips' => [
+                        'Từ đã nhớ, số sao và kỷ lục được lưu lại cho lần học sau.',
+                        'Trên máy tính: Space lật thẻ, phím → là nhớ rồi, ← là chưa nhớ.',
+                    ],
+                ],
+                [
                     'id' => 'student-topics',
                     'title' => 'Học mẫu câu theo chủ đề',
                     'steps' => [
@@ -161,6 +176,20 @@ return [
                     ],
                     'tips' => [
                         'Bấm **AI gợi ý** để có danh sách nháp, sau đó đối chiếu với sách và sửa lại trước khi lưu.',
+                    ],
+                ],
+                [
+                    'id' => 'teacher-flashcards',
+                    'title' => 'Bộ flashcard của unit',
+                    'body' => 'Mỗi unit đã có sẵn một bộ flashcard: thẻ cho từng từ đã duyệt (emoji, phiên âm, câu ví dụ) và thẻ ngữ pháp kèm câu luyện.',
+                    'steps' => [
+                        'Vào **Flashcard**, chọn unit. Thầy cô học thử như học sinh, tiến độ không được lưu.',
+                        'Sau khi sửa từ vựng của unit, bấm **Soạn lại** để AI soạn bộ thẻ mới theo danh sách mới.',
+                        'Xem thử bản nháp rồi bấm **Xuất bản cho học sinh**.',
+                    ],
+                    'tips' => [
+                        'Trong lúc bộ thẻ là bản nháp, học sinh vẫn học được danh sách từ cơ bản.',
+                        'Tiến độ của học sinh được giữ khi thầy cô soạn lại bộ thẻ.',
                     ],
                 ],
                 [

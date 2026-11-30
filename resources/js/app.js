@@ -1,4 +1,5 @@
 import './bootstrap';
+import './flashcards';
 
 /**
  * Read English aloud.

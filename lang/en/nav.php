@@ -5,6 +5,7 @@ return [
     'section_teach' => 'Teach',
     'dashboard' => 'Dashboard',
     'curriculum' => 'Syllabus',
+    'flashcards' => 'Flashcards',
     'topics' => 'Communication topics',
     'conversations' => 'My conversations',
     'classrooms' => 'Classes',
