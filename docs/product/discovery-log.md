@@ -387,3 +387,13 @@ public address inside the site itself, and a landing page that introduces the so
 is at `/guide`; both are bilingual and need no account. The customer was told.
 
 **Backlog impact:** AM-033 and AM-034 created under new epic AM-E09.
+
+---
+
+## 2026-12-05 — Session 21: remove the user guide
+
+**Decision:** the customer asked to delete the user guide. The `/guide` page, its Vietnamese and
+English text, and its links from the landing page, the sign-in pages and the app menu are removed.
+The landing page stays.
+
+**Backlog impact:** AM-034 marked Removed.

@@ -52,7 +52,7 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | 34 | AM-031 | Administrator resets a teacher's password | Story | Must | 2 | In Sprint 3 |
 | 35 | AM-032 | Separate sign-in pages for students and for staff | Story | Must | 2 | In Sprint 3 |
 | 36 | AM-033 | Public landing page introducing the product | Story | Must | 3 | In Sprint 3 |
-| 37 | AM-034 | Public user guide inside the site | Story | Must | 3 | In Sprint 3 |
+| 37 | AM-034 | Public user guide inside the site | Story | Must | 3 | Removed |
 | 38 | AM-B02 | Switching language fails on an expired page and leaves untranslated text | Bug | Must | 2 | In Sprint 3 |
 | 39 | AM-035 | Flashcards for each unit's vocabulary and grammar | Story | Must | 8 | In Sprint 3 |
 
@@ -700,7 +700,7 @@ account, so that I understand it and know where to sign in.
 ```gherkin
 Scenario: a guest opens the site
   When a signed-out visitor opens "/"
-  Then they see the introduction, links to both sign-in pages and a link to the user guide
+  Then they see the introduction and links to both sign-in pages
 
 Scenario: a signed-in user opens the site
   When a signed-in user opens "/"
@@ -720,7 +720,10 @@ guest rule still holds for the dashboard. Shown to the customer.
 
 ### AM-034 — Public user guide inside the site
 
-**Epic:** AM-E09 · **Status:** In Sprint 3 · **Priority:** Must · **SP:** 3 · **Source:** discovery Session 20
+**Epic:** AM-E09 · **Status:** Removed · **Priority:** Must · **SP:** 3 · **Source:** discovery Session 20
+
+**Removed 2026-12-05 at the customer's request:** the `/guide` page, its text and every link to it
+were taken out of the site.
 
 As a student, teacher or administrator, I read how to use the software at a public address, so that
 I can find my way without being shown.
