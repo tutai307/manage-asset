@@ -9,7 +9,6 @@ return [
     'hero_body' => 'English Buddy cho mỗi học sinh một bạn luyện nói bằng AI, bám theo từng unit của chương trình Tiếng Anh 6–9 Global Success. Thầy cô chuẩn bị nội dung, giao bài và theo dõi kết quả.',
     'cta_student' => 'Học sinh đăng nhập',
     'cta_staff' => 'Giáo viên đăng nhập',
-    'cta_guide' => 'Đọc hướng dẫn sử dụng',
 
     'demo_title' => 'Mua áo phông',
     'demo_situation' => 'Em vào cửa hàng và hỏi giá một chiếc áo.',

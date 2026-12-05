@@ -12,7 +12,6 @@
                 </a>
                 <a href="{{ route('login.staff') }}" class="btn-secondary px-5 py-3 text-base">{{ __('landing.cta_staff') }}</a>
             </div>
-            <a href="{{ route('guide') }}" class="mt-4 inline-block text-sm font-medium text-brand-700 hover:underline">{{ __('landing.cta_guide') }}</a>
         </div>
 
         <div class="card overflow-hidden" aria-hidden="true">

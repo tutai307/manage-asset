@@ -23,8 +23,6 @@ Route::post('/locale/{locale}', LocaleController::class)
     ->whereIn('locale', AppLocale::values())
     ->name('locale.switch');
 
-Route::view('/guide', 'public.guide')->name('guide');
-
 Route::middleware('guest')->group(function () {
     Route::view('/', 'public.landing')->name('landing');
     Route::livewire('/login', Login::class)->name('login');

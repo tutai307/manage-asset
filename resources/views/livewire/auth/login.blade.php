@@ -36,6 +36,5 @@
         <a href="{{ route($staff ? 'login' : 'login.staff') }}" class="inline-block font-medium text-brand-700 hover:underline">
             {{ __($staff ? 'auth.go_student_login' : 'auth.go_staff_login') }}
         </a>
-        <a href="{{ route('guide') }}" class="block font-medium text-brand-700 hover:underline">{{ __('nav.guide') }}</a>
     </div>
 </div>

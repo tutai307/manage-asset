@@ -28,12 +28,9 @@
                     <span class="hidden text-base font-bold sm:inline">{{ __('common.app_name') }}</span>
                 </a>
 
-                <nav class="ml-auto flex items-center gap-1 sm:gap-2" aria-label="{{ __('common.main_nav') }}">
-                    {{-- On a phone there is no room here; the hero and the footer carry this link. --}}
-                    <a href="{{ route('guide') }}" @if (request()->routeIs('guide')) aria-current="page" @endif class="btn-quiet hidden sm:inline-flex">{{ __('nav.guide') }}</a>
-                </nav>
-
-                <x-locale-switcher />
+                <div class="ml-auto">
+                    <x-locale-switcher />
+                </div>
 
                 @auth
                     <a href="{{ route('home') }}" class="btn-primary">{{ __('nav.go_to_app') }}</a>
@@ -50,7 +47,6 @@
         <footer class="border-t border-line bg-surface">
             <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-3 px-4 py-6 text-sm text-ink-muted sm:px-8">
                 <p>{{ __('common.app_name') }} · {{ __('auth.school_line') }}</p>
-                <a href="{{ route('guide') }}" class="font-medium text-brand-700 hover:underline">{{ __('nav.guide') }}</a>
             </div>
         </footer>
     </body>

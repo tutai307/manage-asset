@@ -9,7 +9,6 @@ return [
     'hero_body' => 'English Buddy gives every student an AI speaking partner that follows each unit of the Tiếng Anh 6–9 Global Success syllabus. Teachers prepare the content, assign the work and follow the results.',
     'cta_student' => 'Student sign-in',
     'cta_staff' => 'Teacher sign-in',
-    'cta_guide' => 'Read the user guide',
 
     'demo_title' => 'Buying a T-shirt',
     'demo_situation' => 'You walk into a shop and ask about the price of a T-shirt.',
