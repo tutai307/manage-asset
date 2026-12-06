@@ -25,4 +25,6 @@ return [
     'short_topics' => 'Giao tiếp',
     'short_assigned' => 'Bài tập',
     'account_menu' => 'Tài khoản',
+
+    'staff_area' => 'Khu vực giáo viên',
 ];

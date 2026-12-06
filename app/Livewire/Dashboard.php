@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Actions\Progress\BuildStreakRace;
 use App\Actions\Progress\BuildStudentProgram;
+use App\Actions\Progress\BuildTeachingStats;
 use App\Actions\Progress\CalculateLearningStreak;
 use App\Enums\MessageRole;
 use App\Models\Assignment;
@@ -12,10 +13,15 @@ use App\Models\Conversation;
 use App\Models\Topic;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 class Dashboard extends Component
 {
+    /** Staff dashboard: narrow the statistics to one class; empty for every class. */
+    #[Url(as: 'class')]
+    public ?int $classroom = null;
+
     public function render(CalculateLearningStreak $calculateStreak)
     {
         $user = auth()->user();
@@ -72,31 +78,19 @@ class Dashboard extends Component
 
     private function teacherData(User $teacher): array
     {
-        $classroomIds = Classroom::query()->visibleTo($teacher)->select('id');
-        $studentIds = DB::table('classroom_user')->whereIn('classroom_id', $classroomIds)->select('user_id');
-        $weekAgo = now()->subDays(7);
+        $studentIds = DB::table('classroom_user')
+            ->whereIn('classroom_id', Classroom::query()->visibleTo($teacher)->select('id'))
+            ->select('user_id');
 
         return [
-            'stats' => [
-                'classes' => Classroom::query()->visibleTo($teacher)->count(),
-                'students' => DB::table('classroom_user')->whereIn('classroom_id', $classroomIds)->distinct()->count('user_id'),
-                'roleplays_week' => Conversation::query()->whereIn('user_id', $studentIds)->where('created_at', '>=', $weekAgo)->count(),
-                'active_week' => Conversation::query()->whereIn('user_id', $studentIds)->where('updated_at', '>=', $weekAgo)->distinct()->count('user_id'),
-            ],
-            'classrooms' => Classroom::query()
-                ->visibleTo($teacher)
-                ->withCount('students')
-                ->orderBy('name')
-                ->limit(6)
-                ->get(),
+            'stats' => app(BuildTeachingStats::class)->handle($teacher, $this->classroom),
             'recentActivity' => Conversation::query()
                 ->whereIn('user_id', $studentIds)
                 ->with(['user', 'scenario.topic'])
                 ->withCount(['messages as student_turns' => fn ($q) => $q->where('role', MessageRole::Student->value)])
                 ->latest('updated_at')
-                ->limit(8)
+                ->limit(6)
                 ->get(),
-            'publishedTopics' => Topic::query()->published()->count(),
         ];
     }
 }

@@ -44,7 +44,7 @@ class LoginTest extends TestCase
         $this->actingAs($teacher)
             ->get(route('home'))
             ->assertOk()
-            ->assertSee('Tổng quan lớp học')
+            ->assertSee(__('dashboard.staff_title'))
             ->assertSee(__('classrooms.title'));
     }
 

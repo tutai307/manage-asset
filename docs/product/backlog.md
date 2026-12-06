@@ -67,6 +67,7 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | 49 | AM-045 | Class progress for English teachers and homeroom teachers | Story | Must | 5 | In Sprint |
 | 50 | AM-046 | Every kind of practice counts for the learning streak (bug) | Bug | Must | 3 | In Sprint |
 | 51 | AM-047 | Class streak race on the student home page | Story | Should | 3 | In Sprint |
+| 52 | AM-048 | Staff dashboard with learning statistics and class comparison | Story | Must | 8 | In Sprint |
 
 ---
 
@@ -1204,4 +1205,33 @@ Scenario: no class
 
 @assumption The race is within the student's own class (not class against class) and shows
 classmates' full names, which they already know from school.
+
+### AM-048 — Staff dashboard with learning statistics and class comparison
+
+**Epic:** AM-E12 · **Status:** In Sprint · **Priority:** Must · **SP:** 8 · **Source:** customer request, 2026-12-08 (Session 27)
+
+As a teacher or school leader, I see charts of how my classes are learning and how they compare,
+so that I can show the product's value and act on the classes and students who fall behind.
+
+```gherkin
+Scenario: the overview
+  When I open my dashboard
+  Then I see students, students active in 7 days, average mark, exercises handed in, students with
+  a streak of 3 days or more and units finished
+  And charts of students studying each day (30 days), practice week by week by skill (8 weeks),
+  achievement bands (Weak, Average, Fair, Good) and average mark by skill
+  And a table comparing classes, students who have not studied for 7 days and the longest streaks
+
+Scenario: scope
+  Given I am a teacher
+  Then every figure covers only the classes I am assigned to, and I can narrow it to one class
+  Given I am a school leader
+  Then the figures cover every class
+
+Scenario: privacy
+  Then only counts, marks, names, classes and dates are shown, never what a student wrote or said
+```
+
+The staff interface was restyled at the same time: a deep-blue sidebar, cards with a faint shadow
+and larger page titles.
 

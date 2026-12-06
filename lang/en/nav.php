@@ -25,4 +25,6 @@ return [
     'short_topics' => 'Talk',
     'short_assigned' => 'Tasks',
     'account_menu' => 'Account',
+
+    'staff_area' => 'Staff area',
 ];

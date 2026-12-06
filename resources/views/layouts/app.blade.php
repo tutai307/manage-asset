@@ -32,24 +32,27 @@
 
         <aside id="sidebar"
             @class([
-                'fixed inset-y-0 left-0 z-40 flex flex-col bg-surface transition-transform duration-200 lg:translate-x-0',
-                'w-72 border-r border-line' => $learn,
-                'w-60 border-r border-line' => ! $learn,
+                'fixed inset-y-0 left-0 z-40 flex flex-col transition-transform duration-200 lg:translate-x-0',
+                'w-72 border-r border-line bg-surface' => $learn,
+                'w-64 bg-brand-900 text-white' => ! $learn,
             ])
             x-bind:class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
             aria-label="{{ __('common.main_nav') }}">
 
-            <div @class(['flex items-center justify-between gap-3', 'px-5 pt-6 pb-4' => $learn, 'h-14 border-b border-line px-4' => ! $learn])>
+            <div @class(['flex items-center justify-between gap-3', 'px-5 pt-6 pb-4' => $learn, 'h-16 border-b border-white/10 px-4' => ! $learn])>
                 <a href="{{ route('home') }}" class="flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
                     @if ($learn)
                         <x-logo-mark raised class="size-11" />
                         <span class="text-xl font-black tracking-tight text-brand-700">{{ __('common.app_name') }}</span>
                     @else
-                        <x-logo-mark class="size-7" />
-                        <span class="text-sm font-semibold">{{ __('common.app_name') }}</span>
+                        <x-logo-mark inverse class="size-8" />
+                        <span class="leading-tight">
+                            <span class="block text-sm font-bold">{{ __('common.app_name') }}</span>
+                            <span class="block text-[11px] text-white/60">{{ __('nav.staff_area') }}</span>
+                        </span>
                     @endif
                 </a>
-                <button type="button" class="rounded-lg p-2 text-ink-muted hover:bg-ground lg:hidden" x-on:click="sidebarOpen = false" aria-label="{{ __('nav.close_menu') }}">
+                <button type="button" @class(['rounded-lg p-2 lg:hidden', 'text-ink-muted hover:bg-ground' => $learn, 'text-white/70 hover:bg-white/10' => ! $learn]) x-on:click="sidebarOpen = false" aria-label="{{ __('nav.close_menu') }}">
                     <x-icon name="x" />
                 </button>
             </div>
@@ -67,7 +70,7 @@
 
                     @can('viewAny', App\Models\Classroom::class)
                         <div class="space-y-0.5">
-                            <p class="px-2.5 pb-1 text-[11px] font-semibold tracking-wider text-ink-subtle uppercase">{{ __('nav.section_teach') }}</p>
+                            <p class="px-2.5 pb-1 text-[11px] font-semibold tracking-wider text-white/45 uppercase">{{ __('nav.section_teach') }}</p>
                             <x-nav-link :href="route('classrooms.index')" icon="user-group" :active="request()->routeIs('classrooms.*')">{{ __('nav.classrooms') }}</x-nav-link>
                             <x-nav-link :href="route('assignments.index')" icon="check" :active="request()->routeIs('assignments.*')">{{ __('nav.assignments') }}</x-nav-link>
                             <x-nav-link :href="route('exercises.create')" icon="plus" :active="request()->routeIs('exercises.create')">{{ __('nav.new_exercise') }}</x-nav-link>
@@ -78,7 +81,7 @@
                     @endcan
 
                     <div class="space-y-0.5">
-                        <p class="px-2.5 pb-1 text-[11px] font-semibold tracking-wider text-ink-subtle uppercase">{{ __('nav.section_content') }}</p>
+                        <p class="px-2.5 pb-1 text-[11px] font-semibold tracking-wider text-white/45 uppercase">{{ __('nav.section_content') }}</p>
                         <x-nav-link :href="route('curriculum.index')" icon="academic" :active="request()->routeIs('curriculum.*')">{{ __('nav.curriculum') }}</x-nav-link>
                         <x-nav-link :href="route('flashcards.index')" icon="sparkles" :active="request()->routeIs('flashcards.*')">{{ __('nav.flashcards') }}</x-nav-link>
                         <x-nav-link :href="route('topics.index')" icon="book" :active="request()->routeIs('topics.*')">{{ __('nav.topics') }}</x-nav-link>
@@ -88,10 +91,10 @@
             </nav>
 
             {{-- Account: one button that opens a short, labelled menu. --}}
-            <div @class(['relative', 'p-4' => $learn, 'border-t border-line p-2.5' => ! $learn]) x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
+            <div @class(['relative', 'p-4' => $learn, 'border-t border-white/10 p-2.5' => ! $learn]) x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
                 <div x-show="open" x-cloak x-transition.origin.bottom
                     @class([
-                        'absolute inset-x-2.5 bottom-full z-10 mb-1 overflow-hidden bg-surface py-1',
+                        'absolute inset-x-2.5 bottom-full z-10 mb-1 overflow-hidden bg-surface py-1 text-ink',
                         'rounded-2xl border border-line shadow-[0_var(--lift)_0_var(--color-line)]' => $learn,
                         'rounded-md border border-line shadow-lg' => ! $learn,
                     ])>
@@ -113,7 +116,7 @@
                     @class([
                         'flex w-full items-center gap-3 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600',
                         'rounded-2xl border border-line px-3 py-2.5 hover:bg-ground' => $learn,
-                        'rounded-md px-2 py-1.5 hover:bg-ground' => ! $learn,
+                        'rounded-md px-2 py-1.5 hover:bg-white/8' => ! $learn,
                     ])>
                     @if ($learn && $user->companion)
                         {{-- AM-040: the student's companion travels with them on every page. --}}
@@ -122,14 +125,14 @@
                         <span @class([
                             'grid shrink-0 place-items-center rounded-full font-bold',
                             'size-10 bg-brand-100 text-base text-brand-700' => $learn,
-                            'size-7 bg-ground text-xs text-ink-muted ring-1 ring-line' => ! $learn,
+                            'size-8 bg-white/15 text-xs text-white' => ! $learn,
                         ])>
                             {{ mb_strtoupper(mb_substr(Illuminate\Support\Str::afterLast($user->name, ' '), 0, 1)) }}
                         </span>
                     @endif
                     <span class="min-w-0 flex-1">
                         <span @class(['block truncate', 'text-sm font-extrabold' => $learn, 'text-[13px] font-medium' => ! $learn])>{{ $user->name }}</span>
-                        <span class="block truncate text-xs text-ink-subtle">
+                        <span @class(['block truncate text-xs', 'text-ink-subtle' => $learn, 'text-white/60' => ! $learn])>
                             {{ $learn && $user->level ? __('companions.journey_current', ['level' => $user->level->label()]) : $user->role->label() }}
                         </span>
                     </span>
@@ -138,7 +141,7 @@
             </div>
         </aside>
 
-        <div @class(['lg:pl-72' => $learn, 'lg:pl-60' => ! $learn])>
+        <div @class(['lg:pl-72' => $learn, 'lg:pl-64' => ! $learn])>
             <header @class([
                 'sticky top-0 z-20 flex items-center gap-3 bg-surface px-4 lg:hidden',
                 'border-b border-line py-3' => $learn,
@@ -157,7 +160,7 @@
             <main @class([
                 'mx-auto px-4',
                 'max-w-5xl pt-6 pb-28 sm:px-8 sm:pt-10 lg:pb-12' => $learn,
-                'max-w-6xl py-6 sm:px-8 sm:py-8' => ! $learn,
+                'max-w-7xl py-6 sm:px-8 sm:py-8' => ! $learn,
             ])>
                 {{ $slot }}
             </main>
