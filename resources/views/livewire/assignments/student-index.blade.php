@@ -16,7 +16,7 @@
                 @php($done = $assignment->my_attempts > 0)
                 @php($skill = $assignment->exercise->skill)
                 <li wire:key="assignment-{{ $assignment->id }}" data-skill="{{ $skill->value }}" class="card flex flex-wrap items-center gap-4 p-4">
-                    <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-(--skill) text-white shadow-[0_3px_0_var(--skill-deep)]">
+                    <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-(--skill) text-white shadow-[0_var(--lift)_0_var(--skill-deep)]">
                         <x-icon :name="$skill->icon()" class="size-6" />
                     </span>
                     <div class="min-w-0 flex-1">

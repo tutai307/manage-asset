@@ -4,6 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <title>{{ $title ?? config('app.name') }} · {{ __('common.app_name') }}</title>
 
         {{-- Students sign in on the student interface, staff on the work one (AM-036, AM-037). --}}
@@ -29,7 +30,7 @@
                 {{-- Students: a solid colour block with the four companions they will talk to. --}}
                 <section class="hidden flex-col justify-between bg-brand-600 p-12 text-white lg:flex">
                     <a href="{{ route('landing') }}" class="flex w-fit items-center gap-2.5 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                        <span class="grid size-11 place-items-center rounded-2xl bg-white text-base font-black text-brand-700 shadow-[0_4px_0_var(--color-brand-800)]">EB</span>
+                        <x-logo-mark raised inverse class="size-11" />
                         <span class="text-xl font-black">{{ __('common.app_name') }}</span>
                     </a>
 
@@ -46,7 +47,7 @@
 
                         <ul class="mt-10 grid grid-cols-4 gap-3" aria-hidden="true">
                             @foreach (App\Enums\Companion::cases() as $companion)
-                                <li class="grid place-items-center rounded-3xl bg-brand-700 p-2 shadow-[0_4px_0_var(--color-brand-800)]">
+                                <li class="grid place-items-center rounded-3xl bg-brand-700 p-2 shadow-[0_var(--lift)_0_var(--color-brand-800)]">
                                     <x-companion :companion="$companion" class="size-full" />
                                 </li>
                             @endforeach
@@ -59,7 +60,7 @@
                 {{-- Staff: what the product does, in words, on a quiet surface. --}}
                 <section class="hidden flex-col justify-between border-r border-line bg-surface p-12 lg:flex">
                     <a href="{{ route('landing') }}" class="flex w-fit items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
-                        <span class="grid size-7 place-items-center rounded-md bg-ink text-[11px] font-bold text-white">EB</span>
+                        <x-logo-mark class="size-7" />
                         <span class="text-sm font-semibold">{{ __('common.app_name') }}</span>
                     </a>
 

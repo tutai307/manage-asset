@@ -18,7 +18,7 @@
 
 <div class="space-y-8 sm:space-y-10">
     {{-- Greeting: the student's own companion, their streak and the next step. --}}
-    <section class="rise relative overflow-hidden rounded-[2rem] bg-brand-600 text-white shadow-[0_6px_0_var(--color-brand-800)]">
+    <section class="rise relative overflow-hidden rounded-[2rem] bg-brand-600 text-white shadow-[0_var(--lift)_0_var(--color-brand-800)]">
         <div class="relative z-10 max-w-xl px-6 py-7 sm:px-9 sm:py-9">
             <p @class([
                 'pill mb-4 py-1 text-[13px] font-extrabold whitespace-normal',
@@ -35,7 +35,7 @@
             <p class="mt-2 max-w-md text-base font-semibold text-brand-100 sm:text-lg">{{ $nextText }}</p>
 
             <a href="{{ $nextUrl }}"
-                class="btn mt-6 bg-white px-6 text-base text-brand-700 shadow-[0_4px_0_var(--color-brand-800)] hover:bg-brand-50">
+                class="btn mt-6 bg-white px-6 text-base text-brand-700 shadow-[0_var(--lift)_0_var(--color-brand-800)] hover:bg-brand-50">
                 {{ $nextLabel }}
                 <x-icon name="arrow-right" class="size-5" />
             </a>
@@ -85,7 +85,7 @@
                 @foreach ($pendingAssignments as $assignment)
                     @php($skill = $assignment->exercise->skill)
                     <li wire:key="pending-{{ $assignment->id }}" data-skill="{{ $skill->value }}" class="card flex flex-wrap items-center gap-4 p-4">
-                        <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-(--skill) text-white shadow-[0_3px_0_var(--skill-deep)]">
+                        <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-(--skill) text-white shadow-[0_var(--lift)_0_var(--skill-deep)]">
                             <x-icon :name="$skill->icon()" class="size-6" />
                         </span>
                         <div class="min-w-0 flex-1">
@@ -125,7 +125,7 @@
                     @foreach ($recentConversations as $conversation)
                         @php($progress = min(100, round($conversation->student_turns / $maxTurns * 100)))
                         <li wire:key="recent-{{ $conversation->id }}">
-                            <a href="{{ route('conversations.show', $conversation) }}" class="card flex items-center gap-4 p-4 transition hover:border-brand-200 active:translate-y-[3px] active:shadow-none">
+                            <a href="{{ route('conversations.show', $conversation) }}" class="card flex items-center gap-4 p-4 transition hover:border-brand-200 active:translate-y-(--lift) active:shadow-none">
                                 <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-ground text-2xl" aria-hidden="true">{{ $conversation->scenario->topic->emoji }}</span>
                                 <div class="min-w-0 flex-1">
                                     <p class="truncate font-extrabold">{{ $conversation->scenario->title() }}</p>
@@ -155,7 +155,7 @@
                 <ul class="space-y-3">
                     @foreach ($suggestedTopics as $topic)
                         <li wire:key="suggested-{{ $topic->id }}">
-                            <a href="{{ route('topics.show', $topic) }}" class="card flex items-center gap-4 p-4 transition hover:border-brand-200 active:translate-y-[3px] active:shadow-none">
+                            <a href="{{ route('topics.show', $topic) }}" class="card flex items-center gap-4 p-4 transition hover:border-brand-200 active:translate-y-(--lift) active:shadow-none">
                                 <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-2xl" aria-hidden="true">{{ $topic->emoji }}</span>
                                 <div class="min-w-0 flex-1">
                                     <p class="truncate font-extrabold">{{ $topic->title() }}</p>

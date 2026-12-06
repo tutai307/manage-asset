@@ -21,7 +21,7 @@
             <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
                 <h2 class="section-title">{{ __('topics.patterns') }}</h2>
 
-                <div role="group" aria-label="{{ __('topics.support.label') }}" class="inline-flex rounded-md border border-line bg-surface p-0.5 learn:rounded-2xl learn:border-2 learn:p-1">
+                <div role="group" aria-label="{{ __('topics.support.label') }}" class="inline-flex rounded-md border border-line bg-surface p-0.5 learn:rounded-2xl learn:border learn:p-1">
                     @foreach ($levels as $level)
                         <button type="button" wire:click="setSupportLevel('{{ $level->value }}')"
                             aria-pressed="{{ $supportLevel === $level ? 'true' : 'false' }}"
@@ -41,7 +41,7 @@
                     <li wire:key="pattern-{{ $pattern->id }}" class="flex items-start gap-3 px-4 py-3 learn:py-4">
                         <button type="button" x-on:click="speakEnglish(@js($pattern->english))"
                             aria-label="{{ __('topics.listen', ['sentence' => $pattern->english]) }}"
-                            class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-md text-ink-subtle transition hover:bg-brand-50 hover:text-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 learn:size-11 learn:rounded-2xl learn:bg-skill-listening learn:text-white learn:shadow-[0_3px_0_var(--color-skill-listening-deep)] learn:hover:bg-skill-listening learn:hover:text-white learn:active:translate-y-[3px] learn:active:shadow-none">
+                            class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-md text-ink-subtle transition hover:bg-brand-50 hover:text-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 learn:size-11 learn:rounded-2xl learn:bg-skill-listening learn:text-white learn:shadow-[0_var(--lift)_0_var(--color-skill-listening-deep)] learn:hover:bg-skill-listening learn:hover:text-white learn:active:translate-y-(--lift) learn:active:shadow-none">
                             <x-icon name="speaker" class="size-4 learn:size-5" />
                         </button>
 

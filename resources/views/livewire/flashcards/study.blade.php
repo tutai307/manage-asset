@@ -121,7 +121,7 @@
                     <button type="button" x-show="modes.includes('{{ $key }}')" x-on:click="setMode('{{ $key }}')"
                         :aria-pressed="mode === '{{ $key }}'"
                         :class="mode === '{{ $key }}' ? 'border-transparent bg-(--skill) text-white shadow-[0_var(--lift)_0_var(--skill-deep)]' : 'border-line bg-surface hover:border-(--skill) shadow-[0_var(--lift)_0_var(--color-line)]'"
-                        class="rounded-(--radius-card) border p-3 text-left transition learn:border-2 learn:p-4">
+                        class="rounded-(--radius-card) border p-3 text-left transition learn:border learn:p-4">
                         <x-icon :name="$icon" class="size-5 learn:size-7" />
                         <span class="mt-1.5 block font-bold learn:font-black">{{ __("flashcards.mode_{$key}") }}</span>
                         <span class="block text-xs opacity-80">{{ __("flashcards.mode_{$key}_hint") }}</span>
@@ -148,18 +148,18 @@
                             :style="`transform: translateX(${flip.drag}px) rotate(${tilt * 8}deg); transition: ${flip.dragging ? 'none' : 'transform .25s'}`"
                             x-on:click="cardClick()" x-on:pointerdown="cardDown($event)" x-on:pointermove="cardMove($event)"
                             x-on:pointerup="cardUp()" x-on:pointercancel="flip.dragging = false; flip.swiped = false; flip.drag = 0">
-                            <span class="pointer-events-none absolute top-5 left-5 z-10 -rotate-12 rounded-xl border-2 border-good px-3 py-1 text-lg font-extrabold text-good"
+                            <span class="pointer-events-none absolute top-5 left-5 z-10 -rotate-12 rounded-xl border border-good px-3 py-1 text-lg font-extrabold text-good"
                                 :style="`opacity: ${Math.max(0, tilt)}`">{{ __('flashcards.swipe_known') }}</span>
-                            <span class="pointer-events-none absolute top-5 right-5 z-10 rotate-12 rounded-xl border-2 border-warn px-3 py-1 text-lg font-extrabold text-warn"
+                            <span class="pointer-events-none absolute top-5 right-5 z-10 rotate-12 rounded-xl border border-warn px-3 py-1 text-lg font-extrabold text-warn"
                                 :style="`opacity: ${Math.max(0, -tilt)}`">{{ __('flashcards.swipe_again') }}</span>
 
                             <div class="relative size-full transition-transform duration-500 transform-3d" :class="flip.flipped && 'rotate-y-180'">
                                 {{-- Front and back swap their faces when the Vietnamese side is in front --}}
                                 @foreach (['front', 'back'] as $face)
                                     <div @class([
-                                        'absolute inset-0 flex flex-col items-center justify-center rounded-3xl border-2 p-8 text-center shadow-[0_6px_0_var(--color-line)] backface-hidden',
+                                        'absolute inset-0 flex flex-col items-center justify-center rounded-3xl border p-8 text-center shadow-[0_var(--lift)_0_var(--color-line)] backface-hidden',
                                         'border-line bg-surface' => $face === 'front',
-                                        'rotate-y-180 border-(--skill) bg-(--skill-soft) shadow-[0_6px_0_var(--skill)]' => $face === 'back',
+                                        'rotate-y-180 border-(--skill) bg-(--skill-soft) shadow-[0_var(--lift)_0_var(--skill)]' => $face === 'back',
                                     ])>
                                         @if ($face === 'front')
                                             <span x-show="isKnown(card.word)" class="absolute top-4 right-4 text-xl" :title="t('known_star')">⭐</span>
@@ -191,8 +191,8 @@
                         </div>
 
                         <div class="mt-6 flex items-center justify-center gap-3">
-                            <button type="button" x-on:click="decide(false)" class="rounded-xl border-2 border-warn/40 bg-warn-soft px-4 py-3 font-semibold text-warn transition hover:border-warn">
-                                😅 {{ __('flashcards.again') }}
+                            <button type="button" x-on:click="decide(false)" class="btn border border-warn/40 bg-warn-soft text-warn shadow-[0_var(--lift)_0_color-mix(in_oklab,var(--color-warn)_35%,transparent)] hover:border-warn">
+                                {{ __('flashcards.again') }}
                             </button>
                             <button type="button" x-on:click="turnCard()" class="btn-secondary size-12 rounded-full p-0" aria-label="{{ __('flashcards.flip') }}" title="{{ __('flashcards.flip') }}">
                                 <x-icon name="replay" class="size-5" />
@@ -200,8 +200,8 @@
                             <button type="button" x-on:click="speak(card.word)" class="btn-secondary size-12 rounded-full p-0" aria-label="{{ __('flashcards.listen') }}" title="{{ __('flashcards.listen') }}">
                                 <x-icon name="speaker" class="size-5" />
                             </button>
-                            <button type="button" x-on:click="decide(true)" class="rounded-xl border-2 border-good/40 bg-good-soft px-4 py-3 font-semibold text-good transition hover:border-good">
-                                {{ __('flashcards.got_it') }} 😎
+                            <button type="button" x-on:click="decide(true)" class="btn border border-good/40 bg-good-soft text-good shadow-[0_var(--lift)_0_color-mix(in_oklab,var(--color-good)_35%,transparent)] hover:border-good">
+                                {{ __('flashcards.got_it') }}
                             </button>
                         </div>
                         <p class="mt-3 hidden text-center text-xs text-ink-subtle sm:block">{{ __('flashcards.shortcuts') }}</p>
@@ -269,7 +269,7 @@
                                 <div>
                                     <p class="text-sm text-ink-muted">{{ __('flashcards.ask_listen') }}</p>
                                     <button type="button" x-on:click="speak(question.target.word)" aria-label="{{ __('flashcards.listen_again') }}"
-                                        class="mx-auto mt-4 grid size-24 place-items-center rounded-full bg-(--skill) text-white shadow-[0_5px_0_var(--skill-deep)] transition hover:scale-105 active:translate-y-[5px] active:shadow-none">
+                                        class="mx-auto mt-4 grid size-24 place-items-center rounded-full bg-(--skill) text-white shadow-[0_var(--lift)_0_var(--skill-deep)] transition hover:scale-105 active:translate-y-[5px] active:shadow-none">
                                         <x-icon name="speaker" class="size-10" />
                                     </button>
                                     <p class="mt-2 text-xs text-ink-subtle">{{ __('flashcards.listen_again') }}</p>
@@ -279,7 +279,7 @@
                             <div class="mt-6 grid gap-2.5 sm:grid-cols-2">
                                 <template x-for="option in question.options" :key="option.word">
                                     <button type="button" :disabled="quiz.picked !== null" x-on:click="quizChoose(option)"
-                                        class="rounded-2xl border-2 px-4 py-3.5 font-semibold transition" :class="quizOptionClass(option)"
+                                        class="rounded-2xl border px-4 py-3.5 font-semibold transition" :class="quizOptionClass(option)"
                                         x-text="quizLabel(option)"></button>
                                 </template>
                             </div>
@@ -370,7 +370,7 @@
                         <div x-show="!match.result" class="grid grid-cols-2 gap-3 sm:grid-cols-3">
                             <template x-for="tile in match.tiles" :key="tile.id">
                                 <button type="button" x-on:click="matchPick(tile, $event.timeStamp)" :disabled="match.matched.includes(tile.pair)"
-                                    class="flex min-h-24 flex-col items-center justify-center gap-1 rounded-2xl border-2 p-3 text-center font-semibold transition duration-300"
+                                    class="flex min-h-24 flex-col items-center justify-center gap-1 rounded-2xl border p-3 text-center font-semibold transition duration-300"
                                     :class="matchTileClass(tile)">
                                     <span x-show="tile.emoji" class="text-2xl" aria-hidden="true" x-text="tile.emoji"></span>
                                     <span :lang="tile.side === 'en' ? 'en' : 'vi'" :class="tile.side === 'en' ? 'text-lg' : 'text-sm text-ink-muted'" x-text="tile.text"></span>
@@ -459,7 +459,7 @@
                                 <div class="grid gap-2 sm:grid-cols-2">
                                     <template x-for="oi in asked.order" :key="oi">
                                         <button type="button" lang="en" :disabled="gram.picked !== null" x-on:click="practicePick(oi)"
-                                            class="rounded-xl border-2 px-4 py-2.5 text-left font-semibold transition" :class="practiceOptionClass(oi)"
+                                            class="rounded-xl border px-4 py-2.5 text-left font-semibold transition" :class="practiceOptionClass(oi)"
                                             x-text="asked.q.options[oi]"></button>
                                     </template>
                                 </div>

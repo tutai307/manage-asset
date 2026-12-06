@@ -14,7 +14,7 @@
             x-transition:leave-end="opacity-0"
             class="toast pointer-events-auto relative flex items-start gap-3 overflow-hidden bg-surface text-sm
                 rounded-md border border-line border-l-4 py-3 pr-2 pl-3 shadow-lg
-                learn:rounded-2xl learn:border-2 learn:border-l-2 learn:py-3.5 learn:pl-4 learn:border-(--toast) learn:font-bold learn:shadow-[0_4px_0_var(--toast)]"
+                learn:rounded-2xl learn:border learn:border-l learn:py-3.5 learn:pl-4 learn:border-(--toast) learn:font-bold learn:shadow-[0_var(--lift)_0_var(--toast)]"
             x-bind:style="`--toast: var(--color-${toast.type === 'error' ? 'bad' : (toast.type === 'info' ? 'brand-600' : 'good')}); border-left-color: var(--toast)`">
             <span class="mt-px shrink-0 text-(--toast)">
                 <template x-if="toast.type === 'success'"><x-icon name="check" class="size-5" /></template>

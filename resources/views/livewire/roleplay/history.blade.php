@@ -21,7 +21,7 @@
                 @php($done = $turns >= $max)
                 <li wire:key="conversation-{{ $conversation->id }}">
                     <a href="{{ route('conversations.show', $conversation) }}"
-                        class="flex items-center gap-4 transition @learn card p-4 hover:border-brand-200 active:translate-y-[3px] active:shadow-none @else px-4 py-3 hover:bg-ground @endlearn">
+                        class="flex items-center gap-4 transition @learn card p-4 hover:border-brand-200 active:translate-y-(--lift) active:shadow-none @else px-4 py-3 hover:bg-ground @endlearn">
                         <span class="text-lg learn:grid learn:size-12 learn:shrink-0 learn:place-items-center learn:rounded-2xl learn:bg-ground learn:text-2xl" aria-hidden="true">{{ $conversation->scenario->topic->emoji }}</span>
                         <div class="min-w-0 flex-1">
                             <p class="truncate text-sm font-medium learn:text-base learn:font-extrabold">{{ $conversation->scenario->title() }}</p>

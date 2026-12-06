@@ -103,6 +103,10 @@ Do not invent a second notification mechanism per screen.
     every action is labelled with text.
   - `learn`: warm ground, solid colour blocks, thick buttons with a solid base that press down
     (`btn-primary`, `btn-secondary`, `btn-skill`), large rounded cards, the student's companion.
+    Every border is 1px and every raised element stands on the same base: write it as
+    `shadow-[0_var(--lift)_0_<colour>]`, never a fixed pixel height and never `border-2`.
+- The brand mark is `<x-logo-mark>` (`raised` in the learn theme, `inverse` on a brand block);
+  `public/favicon.svg` is its fixed-colour copy. Never draw the logo inline.
   - Each skill has one fixed colour: put `data-skill="{{ $skill->value }}"` on an element and use
     `bg-(--skill)`, `bg-(--skill-soft)`, `text-(--skill-deep)`. Always next to the skill's name.
 - Both themes: **no gradients, no glass/blur, no blurred drop shadows on cards, no decorative

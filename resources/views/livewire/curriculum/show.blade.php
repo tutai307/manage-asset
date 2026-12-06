@@ -112,15 +112,15 @@
 
     {{-- Speaking: AI-made situations for this unit, practised by calling a companion --}}
     <section class="card overflow-hidden" data-skill="speaking" aria-labelledby="speaking-title">
-        <div class="flex flex-wrap items-center gap-4 border-b border-line px-5 py-4 learn:border-b-2 learn:bg-(--skill-soft)">
-            <span class="grid size-10 place-items-center rounded-md bg-(--skill-soft) text-(--skill) learn:size-12 learn:rounded-2xl learn:bg-(--skill) learn:text-white learn:shadow-[0_3px_0_var(--skill-deep)]"><x-icon name="microphone" /></span>
+        <div class="flex flex-wrap items-center gap-4 border-b border-line px-5 py-4 learn:border-b learn:bg-(--skill-soft)">
+            <span class="grid size-10 place-items-center rounded-md bg-(--skill-soft) text-(--skill) learn:size-12 learn:rounded-2xl learn:bg-(--skill) learn:text-white learn:shadow-[0_var(--lift)_0_var(--skill-deep)]"><x-icon name="microphone" /></span>
             <div class="min-w-0 flex-1">
                 <h2 id="speaking-title" class="section-title">{{ App\Enums\SkillType::Speaking->label() }}</h2>
                 <p class="text-sm text-ink-muted">{{ __('curriculum.speaking_hint') }}</p>
             </div>
             <div class="hidden -space-x-3 learn:flex" aria-hidden="true">
                 @foreach (App\Enums\Companion::cases() as $companion)
-                    <span class="grid size-12 place-items-center rounded-full bg-surface ring-2 ring-line">
+                    <span class="grid size-12 place-items-center rounded-full bg-surface ring-2 ring-surface">
                         <x-companion :companion="$companion" class="size-11" />
                     </span>
                 @endforeach
@@ -158,7 +158,7 @@
                         @if ($topic->roleplayScenarios->isNotEmpty())
                             <ul class="mt-3 grid gap-2 sm:grid-cols-2">
                                 @foreach ($topic->roleplayScenarios as $scenario)
-                                    <li wire:key="scenario-{{ $scenario->id }}" class="flex items-center gap-3 rounded-md border border-line px-3.5 py-2.5 learn:rounded-2xl learn:border-2 learn:bg-ground">
+                                    <li wire:key="scenario-{{ $scenario->id }}" class="flex items-center gap-3 rounded-md border border-line px-3.5 py-2.5 learn:rounded-2xl learn:border learn:bg-ground">
                                         <p class="min-w-0 flex-1 text-sm font-medium learn:font-extrabold">{{ $scenario->title() }}</p>
                                         <button type="button" wire:click="startRoleplay({{ $scenario->id }})" wire:loading.attr="disabled" wire:target="startRoleplay({{ $scenario->id }})"
                                             class="btn-skill px-3.5 py-1.5">
@@ -193,7 +193,7 @@
                 @php($list = $exercises[$skill->value] ?? collect())
                 <article wire:key="skill-{{ $skill->value }}" data-skill="{{ $skill->value }}" class="card flex flex-col">
                     <header class="flex items-center gap-3 px-5 pt-5">
-                        <span class="grid size-8 place-items-center rounded-md bg-(--skill-soft) text-(--skill-deep) learn:size-12 learn:rounded-2xl learn:bg-(--skill) learn:text-white learn:shadow-[0_3px_0_var(--skill-deep)]"><x-icon :name="$skill->icon()" class="size-4 learn:size-6" /></span>
+                        <span class="grid size-8 place-items-center rounded-md bg-(--skill-soft) text-(--skill-deep) learn:size-12 learn:rounded-2xl learn:bg-(--skill) learn:text-white learn:shadow-[0_var(--lift)_0_var(--skill-deep)]"><x-icon :name="$skill->icon()" class="size-4 learn:size-6" /></span>
                         <h3 class="font-semibold learn:text-lg learn:font-black">{{ $skill->label() }}</h3>
                         <span class="pill ml-auto bg-ground text-ink-muted tabular-nums">{{ $list->count() }}</span>
                     </header>

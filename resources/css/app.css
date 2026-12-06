@@ -107,9 +107,9 @@
 
     --radius-control: 0.875rem;
     --radius-card: 1.25rem;
-    --border-card: 2px;
-    --lift: 4px;
-    --card-shadow: 0 3px 0 var(--color-line);
+    --border-card: 1px;
+    --lift: 3px;
+    --card-shadow: 0 var(--lift) 0 var(--color-line);
     --control-py: 0.75rem;
     --control-px: 1.25rem;
     --control-weight: 800;
@@ -127,7 +127,8 @@
     display: none !important;
 }
 
-/* A bordered surface. In the learn theme it sits on a flat 3px "base"; nothing uses blur shadows. */
+/* A bordered surface. In the learn theme every border is 1px and every raised element, surface or
+   button, stands on the same solid base of --lift; nothing uses blur shadows. */
 @utility card {
     border-radius: var(--radius-card);
     border: var(--border-card) solid var(--color-line);

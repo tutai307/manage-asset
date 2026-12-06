@@ -89,6 +89,8 @@ window.flashcardStudy = ({ vocab, grammar, progress, canSave, labels }) => ({
 
     init() {
         this.flipRestart(range(this.vocab.length));
+        // Every word of the deck is fetched in the background, so each speaker tap plays at once.
+        window.prefetchSpeech?.(this.vocab.map((v) => v.word));
         this.onKey = (e) => this.flipKey(e);
         window.addEventListener('keydown', this.onKey);
     },
@@ -449,7 +451,7 @@ window.flashcardStudy = ({ vocab, grammar, progress, canSave, labels }) => ({
             return 'fc-shake border-bad bg-bad-soft';
         }
         if (m.selected === tile.id) {
-            return 'border-brand-600 bg-brand-50 shadow-[0_4px_0_var(--color-brand-600)]';
+            return 'border-brand-600 bg-brand-50 shadow-[0_var(--lift)_0_var(--color-brand-600)]';
         }
         return tile.side === 'en'
             ? 'border-line bg-surface hover:border-brand-200'

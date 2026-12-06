@@ -3,144 +3,95 @@ import './flashcards';
 import './feedback';
 
 /**
- * Read English aloud.
+ * Read English aloud in the student's companion voice (AM-038, AM-039).
  *
- * The browser's own voice is tried first. On some Windows machines Chrome and Edge accept the
- * utterance but never start speaking and never report an error, so a watchdog switches to Piper,
- * a voice model that runs inside the page (WebAssembly) and plays through ordinary audio. Only the
- * model files are downloaded; the text never leaves the browser.
+ * Every clip is made on the server by Piper and cached there as a file; the browser keeps it too,
+ * so a word plays instantly from the second time on, and most words were made before anyone
+ * asked. The layout gives the voice (`data-speech-url`) and the student's level speed
+ * (`data-speech-rate`); the speed changes the pace only, never the pitch.
  */
-const BROWSER_VOICE_TIMEOUT_MS = 1500;
-const PIPER_VOICE = 'en_US-hfc_female-medium';
-
-let browserVoiceBroken = !('speechSynthesis' in window);
 let request = 0;
 let currentAudio = null;
-const piperSessions = new Map();
-const loadedVoices = new Set();
-const clips = new Map();
 
-const notify = (message, type = 'info') => window.toast(message, type);
+const notify = (message, type) => {
+    if (message) {
+        window.dispatchEvent(new CustomEvent('notify', { detail: { message, type } }));
+    }
+};
+
+/** The same cleanup the server does, so one sentence always maps to one cached clip. */
+const spoken = (text) => String(text ?? '').replaceAll('**', '').replace(/\s+/g, ' ').trim();
+
+const pageVoice = () => ({
+    url: document.body.dataset.speechUrl,
+    rate: Number(document.body.dataset.speechRate) || 1,
+});
+
+const clipUrl = (text, voice) => `${voice.url}&t=${encodeURIComponent(spoken(text))}`;
+
+const clip = (text, voice) => {
+    const audio = new Audio(clipUrl(text, voice));
+    audio.preservesPitch = true;
+    audio.defaultPlaybackRate = voice.rate;
+    audio.playbackRate = voice.rate;
+    return audio;
+};
+
+window.stopSpeaking = () => {
+    request++;
+    currentAudio?.pause();
+    currentAudio = null;
+};
 
 /**
- * One Piper session per voice. The library keeps a single shared instance whose model is loaded
- * once, so the shared slot is cleared before a different voice is created.
+ * @param {string} text
+ * @param {{url: string, rate: number}} [voice] another voice than the page's, e.g. to try one out
  */
-const piper = (voiceId) => {
-    if (!piperSessions.has(voiceId)) {
-        const session = import('@mintplex-labs/piper-tts-web')
-            .then(({ TtsSession, WASM_BASE }) => {
-                TtsSession._instance = null;
+window.speakEnglish = async (text, voice = pageVoice()) => {
+    window.stopSpeaking();
+    const id = request;
 
-                return TtsSession.create({
-                    voiceId,
-                    // No onnxWasm: the runtime loads the copy Vite bundles with this app. The
-                    // library's default points at an older CDN build that no longer matches.
-                    wasmPaths: {
-                        onnxWasm: undefined,
-                        piperData: `${WASM_BASE}.data`,
-                        piperWasm: `${WASM_BASE}.wasm`,
-                    },
-                });
-            })
-            .then((created) => {
-                loadedVoices.add(voiceId);
-                return created;
-            })
-            .catch((error) => {
-                piperSessions.delete(voiceId);
-                throw error;
-            });
-
-        piperSessions.set(voiceId, session);
+    if (!spoken(text) || !voice.url) {
+        return;
     }
 
-    return piperSessions.get(voiceId);
-};
+    currentAudio = clip(text, voice);
 
-const synthesize = async (text, voiceId) => {
-    const key = `${voiceId}\n${text}`;
-
-    if (!clips.has(key)) {
-        const session = await piper(voiceId);
-        clips.set(key, URL.createObjectURL(await session.predict(text)));
-    }
-
-    return clips.get(key);
-};
-
-const speakWithPiper = async (text, id) => {
     try {
-        if (!loadedVoices.has(PIPER_VOICE)) {
-            notify(document.body.dataset.speechLoading);
-        }
-
-        const url = await synthesize(text, PIPER_VOICE);
-
-        if (id !== request) {
-            return;
-        }
-
-        currentAudio = new Audio(url);
         await currentAudio.play();
-    } catch {
-        if (id === request) {
+    } catch (error) {
+        if (id === request && error?.name !== 'AbortError') {
             notify(document.body.dataset.speechFailed, 'error');
         }
     }
 };
 
-window.stopSpeaking = () => {
-    request++;
-    window.speechSynthesis?.cancel();
-    currentAudio?.pause();
-    currentAudio = null;
-};
-
-window.speakEnglish = (text) => {
-    window.stopSpeaking();
-    const id = request;
-
-    if (browserVoiceBroken) {
-        speakWithPiper(text, id);
+/**
+ * Ask for clips before they are needed, a few at a time, so the next tap plays at once.
+ *
+ * @param {string[]} texts
+ */
+window.prefetchSpeech = async (texts, voice = pageVoice()) => {
+    if (!voice.url) {
         return;
     }
 
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'en-US';
-    utterance.rate = 0.9;
-
-    const voice = window.speechSynthesis.getVoices().find((v) => v.lang.startsWith('en'));
-    if (voice) {
-        utterance.voice = voice;
-    }
-
-    const fallBack = () => {
-        clearTimeout(watchdog);
-        if (id !== request) {
-            return;
-        }
-        browserVoiceBroken = true;
-        window.speechSynthesis.cancel();
-        speakWithPiper(text, id);
-    };
-
-    const watchdog = setTimeout(fallBack, BROWSER_VOICE_TIMEOUT_MS);
-    utterance.onstart = () => clearTimeout(watchdog);
-    utterance.onerror = (event) => {
-        if (event.error !== 'interrupted' && event.error !== 'canceled') {
-            fallBack();
+    const queue = [...new Set(texts.map(spoken).filter(Boolean))];
+    const worker = async () => {
+        while (queue.length) {
+            try {
+                await fetch(clipUrl(queue.shift(), voice), { credentials: 'same-origin', priority: 'low' });
+            } catch {
+                // Offline or refused: the clip is simply fetched when it is played.
+            }
         }
     };
 
-    // Chrome drops an utterance that is garbage-collected before it starts.
-    window.speakEnglish.utterance = utterance;
-    window.speechSynthesis.speak(utterance);
+    await Promise.all([worker(), worker(), worker()]);
 };
 
 /**
- * A companion's voice: always Piper, so the page owns the audio and can measure its loudness to
- * move the character's mouth.
+ * The call screen measures the companion's loudness to move its mouth.
  */
 let audioContext = null;
 
@@ -193,23 +144,13 @@ const meter = (audio, onLevel) => {
 
 /**
  * @param {string} text
- * @param {{voiceId: string, rate: number, preservesPitch: boolean}} voice
+ * @param {{url: string, rate: number}} voice
  * @param {(level: number) => void} onLevel
  * @returns {Promise<boolean>} true when the line played to the end, false when it was stopped
  */
 const speakAsCompanion = async (text, voice, onLevel) => {
     window.stopSpeaking();
-    const id = request;
-    const url = await synthesize(text, voice.voiceId);
-
-    if (id !== request) {
-        return false;
-    }
-
-    const audio = new Audio(url);
-    audio.preservesPitch = voice.preservesPitch;
-    audio.defaultPlaybackRate = voice.rate;
-    audio.playbackRate = voice.rate;
+    const audio = clip(text, voice);
     currentAudio = audio;
 
     const finished = new Promise((resolve, reject) => {
@@ -218,7 +159,7 @@ const speakAsCompanion = async (text, voice, onLevel) => {
         audio.onerror = reject;
     });
 
-    meter(audio, onLevel);
+    audio.addEventListener('playing', () => meter(audio, onLevel), { once: true });
     await audio.play();
 
     return finished;
@@ -264,6 +205,9 @@ window.companionCall = (messages) => ({
         if (this.$root.dataset.finished === '1') {
             this.state = 'ended';
         }
+
+        // The opening line is ready before the student presses Call.
+        window.prefetchSpeech([this.$root.dataset.opening], this.voice);
 
         try {
             this.subtitles = localStorage.getItem('companion-subtitles') !== 'off';
@@ -349,7 +293,8 @@ window.companionCall = (messages) => ({
         this.stopMicrophone();
         this.caption = text;
         this.heard = '';
-        this.state = loadedVoices.has(this.voice.voiceId) ? 'speaking' : 'loading';
+        // Until the first sound plays (a cached clip: a blink; a new sentence: about a second).
+        this.state = 'loading';
 
         let completed = false;
 

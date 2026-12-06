@@ -22,7 +22,7 @@
                             $allKnown = $total > 0 && $knownCount === $total;
                         @endphp
                         <li wire:key="deck-{{ $unit->id }}">
-                            <a href="{{ route('flashcards.show', $unit) }}" class="card flex h-full flex-col gap-4 p-4 transition hover:border-(--skill) active:translate-y-[3px] active:shadow-none">
+                            <a href="{{ route('flashcards.show', $unit) }}" class="card flex h-full flex-col gap-4 p-4 transition hover:border-(--skill) active:translate-y-(--lift) active:shadow-none">
                                 <div class="flex items-start gap-3.5">
                                     <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-(--skill-soft) text-3xl" aria-hidden="true">{{ $unit->emoji }}</span>
                                     <div class="min-w-0">

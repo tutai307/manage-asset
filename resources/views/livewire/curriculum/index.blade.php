@@ -17,7 +17,7 @@
                     @foreach ($termUnits as $unit)
                         @php($count = $unit->published_topics_count)
                         <li wire:key="unit-{{ $unit->id }}">
-                            <a href="{{ route('curriculum.show', $unit) }}" class="card flex h-full items-start gap-4 p-4 transition hover:border-brand-200 active:translate-y-[3px] active:shadow-none">
+                            <a href="{{ route('curriculum.show', $unit) }}" class="card flex h-full items-start gap-4 p-4 transition hover:border-brand-200 active:translate-y-(--lift) active:shadow-none">
                                 <span class="grid size-16 shrink-0 place-items-center rounded-2xl bg-brand-50 text-3xl" aria-hidden="true">{{ $unit->emoji }}</span>
                                 <div class="min-w-0 flex-1">
                                     <p class="text-xs font-black tracking-wide text-brand-600 uppercase tabular-nums">{{ $unit->label() }}</p>

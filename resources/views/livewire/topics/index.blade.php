@@ -18,7 +18,7 @@
                 @php($done = $topic->roleplay_scenarios_count > 0 && $topic->practised_scenarios_count >= $topic->roleplay_scenarios_count)
                 @php($progress = $topic->roleplay_scenarios_count > 0 ? round($topic->practised_scenarios_count / $topic->roleplay_scenarios_count * 100) : 0)
                 <li wire:key="topic-{{ $topic->id }}">
-                    <a href="{{ route('topics.show', $topic) }}" class="card flex h-full flex-col p-5 transition hover:border-brand-200 active:translate-y-[3px] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
+                    <a href="{{ route('topics.show', $topic) }}" class="card flex h-full flex-col p-5 transition hover:border-brand-200 active:translate-y-(--lift) active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
                         <div class="flex items-start justify-between gap-3">
                             <span @class(['grid size-14 place-items-center rounded-2xl text-3xl', 'bg-good-soft' => $done, 'bg-brand-50' => ! $done]) aria-hidden="true">{{ $topic->emoji }}</span>
                             @if ($done)

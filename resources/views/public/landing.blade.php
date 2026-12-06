@@ -65,7 +65,7 @@
         <ol class="divide-y divide-line border-y border-line">
             @foreach (__('landing.steps') as $i => $step)
                 <li class="flex gap-5 py-5">
-                    <span class="grid size-10 shrink-0 place-items-center rounded-full bg-brand-600 text-lg font-black text-white shadow-[0_3px_0_var(--color-brand-800)] tabular-nums">{{ $i + 1 }}</span>
+                    <span class="grid size-10 shrink-0 place-items-center rounded-full bg-brand-600 text-lg font-black text-white shadow-[0_var(--lift)_0_var(--color-brand-800)] tabular-nums">{{ $i + 1 }}</span>
                     <div>
                         <h3 class="text-lg font-black">{{ $step['title'] }}</h3>
                         <p class="mt-1 text-sm/6 text-ink-muted">{{ $step['body'] }}</p>
@@ -126,7 +126,7 @@
             <dl class="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach (App\Enums\SkillType::cases() as $skill)
                     <div class="flex gap-4" data-skill="{{ $skill->value }}">
-                        <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-(--skill) text-white shadow-[0_3px_0_var(--skill-deep)]"><x-icon :name="$skill->icon()" class="size-6" /></span>
+                        <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-(--skill) text-white shadow-[0_var(--lift)_0_var(--skill-deep)]"><x-icon :name="$skill->icon()" class="size-6" /></span>
                         <div>
                             <dt class="text-lg font-black">{{ $skill->label() }}</dt>
                             <dd class="mt-1 text-sm/6 text-ink-muted">{{ __("landing.skills.{$skill->value}") }}</dd>

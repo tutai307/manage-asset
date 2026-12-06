@@ -28,10 +28,10 @@
                     <button type="button" wire:click="chooseCompanion('{{ $option->value }}')" x-on:click="choosing = false"
                         aria-pressed="{{ $selected ? 'true' : 'false' }}"
                         @class([
-                            'flex h-full w-full flex-col items-center rounded-(--radius-card) border-2 p-3 text-center transition active:translate-y-[3px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600',
+                            'flex h-full w-full flex-col items-center rounded-(--radius-card) border p-3 text-center transition active:translate-y-(--lift) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600',
                             $stageTheme[$option->value],
-                            'border-brand-600 shadow-[0_4px_0_var(--color-brand-600)]' => $selected,
-                            'border-line shadow-[0_4px_0_var(--color-line)] hover:border-line-strong' => ! $selected,
+                            'border-brand-600 shadow-[0_var(--lift)_0_var(--color-brand-600)]' => $selected,
+                            'border-line shadow-[0_var(--lift)_0_var(--color-line)] hover:border-line-strong' => ! $selected,
                         ])>
                         <x-companion :companion="$option" class="size-24" />
                         <span class="mt-2 font-semibold learn:text-lg learn:font-black">{{ $option->name() }}</span>
@@ -54,7 +54,7 @@
                 failed: @js(__('roleplay.mic_failed')),
                 voiceFailed: @js(__('common.speech_failed')),
             })"
-            data-voice="{{ json_encode($companion->voice()) }}"
+            data-voice="{{ json_encode(['url' => $companion->speechUrl(), 'rate' => auth()->user()->learningLevel()->speechRate()]) }}"
             data-opening="{{ $lastLine }}"
             data-finished="{{ $finished ? '1' : '0' }}"
             x-on:companion-replied.window="onReply($event.detail)"
@@ -95,7 +95,7 @@
                     <span x-show="state === 'ready'" class="call-ring absolute inset-4 rounded-full bg-surface/70"></span>
                     <x-companion :companion="$companion" class="relative size-56 sm:size-64" />
                     <span x-show="state === 'thinking' || state === 'loading'" x-cloak
-                        class="absolute -top-2 right-2 flex gap-1 rounded-full bg-surface px-3 py-2 ring-2 ring-line" aria-hidden="true">
+                        class="absolute -top-2 right-2 flex gap-1 rounded-full bg-surface px-3 py-2 ring-1 ring-line" aria-hidden="true">
                         <span class="size-2 animate-bounce rounded-full bg-ink-subtle"></span>
                         <span class="size-2 animate-bounce rounded-full bg-ink-subtle [animation-delay:150ms]"></span>
                         <span class="size-2 animate-bounce rounded-full bg-ink-subtle [animation-delay:300ms]"></span>
@@ -178,7 +178,7 @@
 
                 @if ($hint)
                     {{-- AM-008 --}}
-                    <div x-show="inCall" class="mt-3 rounded-(--radius-control) border border-line bg-ground px-3.5 py-3 learn:border-2">
+                    <div x-show="inCall" class="mt-3 rounded-(--radius-control) border border-line bg-ground px-3.5 py-3 learn:border">
                         <p class="label-eyebrow">{{ __('companions.say_it') }}</p>
                         <p lang="en" class="mt-1 font-medium">{{ $hint['english'] }}</p>
                         @if ($hint['vietnamese'])

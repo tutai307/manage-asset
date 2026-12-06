@@ -1,6 +1,6 @@
 <div class="card p-8">
     <a href="{{ route('landing') }}" class="mb-6 flex w-fit items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 lg:hidden">
-        <span class="grid size-9 place-items-center rounded-md bg-brand-600 text-sm font-bold text-white learn:rounded-2xl learn:font-black">EB</span>
+        <x-logo-mark :raised="request()->routeIs('login')" class="size-9" />
         <span class="text-base font-bold learn:font-black learn:text-brand-700">{{ __('common.app_name') }}</span>
     </a>
 
