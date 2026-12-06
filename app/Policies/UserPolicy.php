@@ -12,6 +12,14 @@ class UserPolicy
         return $user->role->seesEverything();
     }
 
+    /**
+     * Only students have a learning companion and a level; staff hear the default voice.
+     */
+    public function chooseCompanion(User $user, User $target): bool
+    {
+        return $user->is($target) && ! $user->role->canTeach();
+    }
+
     public function resetTeacherPassword(User $user, User $target): bool
     {
         return $user->role->seesEverything() && $target->role === UserRole::Teacher;

@@ -1,6 +1,7 @@
 import './bootstrap';
 import './flashcards';
 import './feedback';
+import './companion';
 
 /**
  * Read English aloud in the student's companion voice (AM-038, AM-039).
@@ -37,10 +38,20 @@ const clip = (text, voice) => {
     return audio;
 };
 
+/** While a word is read aloud, every companion on the page talks along (see app.css). */
+const voiceOn = (on) => {
+    if (on) {
+        document.body.dataset.voice = 'on';
+    } else {
+        delete document.body.dataset.voice;
+    }
+};
+
 window.stopSpeaking = () => {
     request++;
     currentAudio?.pause();
     currentAudio = null;
+    voiceOn(false);
 };
 
 /**
@@ -56,6 +67,9 @@ window.speakEnglish = async (text, voice = pageVoice()) => {
     }
 
     currentAudio = clip(text, voice);
+    currentAudio.addEventListener('playing', () => id === request && voiceOn(true));
+    currentAudio.addEventListener('ended', () => id === request && voiceOn(false));
+    currentAudio.addEventListener('error', () => voiceOn(false));
 
     try {
         await currentAudio.play();

@@ -10,4 +10,7 @@ return [
     'password_reset' => 'Đã tạo mật khẩu mới cho :name.',
     'credentials_title' => 'Mật khẩu mới để gửi cho giáo viên',
     'credentials_hint' => 'Mật khẩu chỉ hiện một lần. Hãy chép lại ngay.',
+
+    'classes' => 'Lớp phụ trách',
+    'no_classes' => 'Chưa được phân công',
 ];

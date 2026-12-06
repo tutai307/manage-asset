@@ -26,7 +26,7 @@ class DatabaseSeeder extends Seeder
 
         $teacher = User::factory()->teacher()->create(['name' => 'Trần Thị Hoa', 'username' => 'gv.hoa']);
 
-        $classroom = Classroom::factory()->for($teacher, 'teacher')->create(['name' => '7A', 'grade' => 7]);
+        $classroom = Classroom::factory()->taughtBy($teacher)->create(['name' => '7A', 'grade' => 7]);
 
         app(CreateStudentAccounts::class)->handle($classroom, ['Nguyễn Văn An', 'Lê Thị Bình', 'Phạm Minh Châu']);
 

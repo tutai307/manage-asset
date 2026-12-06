@@ -50,8 +50,8 @@ class AssignPanel extends Component
             'classroomIds.required' => __('assignments.pick_class'),
         ], attributes: ['dueAt' => __('assignments.due')]);
 
-        $classrooms = Classroom::query()->visibleTo(auth()->user())->whereIn('id', $this->classroomIds)->get();
-        $classrooms->each(fn (Classroom $classroom) => Gate::authorize('update', $classroom));
+        $classrooms = Classroom::query()->taughtBy(auth()->user())->whereIn('id', $this->classroomIds)->get();
+        $classrooms->each(fn (Classroom $classroom) => Gate::authorize('teach', $classroom));
 
         $due = filled($this->dueAt) ? Carbon::parse($this->dueAt, config('app.display_timezone'))->utc() : null;
 
@@ -81,7 +81,7 @@ class AssignPanel extends Component
         $user = auth()->user();
 
         return view('livewire.assignments.assign-panel', [
-            'classrooms' => Classroom::query()->visibleTo($user)->orderBy('name')->get(['id', 'name', 'grade']),
+            'classrooms' => Classroom::query()->taughtBy($user)->orderBy('name')->get(['id', 'name', 'grade']),
             'assignments' => Assignment::query()
                 ->where('skill_exercise_id', $this->exerciseId)
                 ->whereHas('classroom', fn ($q) => $q->visibleTo($user))

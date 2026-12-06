@@ -29,6 +29,11 @@ class Show extends Component
         Gate::authorize('view', $topic);
 
         $this->topicId = $topic->id;
+
+        // AM-041: the page opens with the Vietnamese support that suits the student's level.
+        // Staff keep seeing everything.
+        $user = auth()->user();
+        $this->supportLevel = $user->role->canTeach() ? SupportLevel::Full : $user->learningLevel()->supportLevel();
     }
 
     public function setSupportLevel(string $level): void

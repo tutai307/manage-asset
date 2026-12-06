@@ -103,7 +103,7 @@ class QuestionTypesTest extends TestCase
         $exercise = SkillExercise::factory()->create(['skill' => SkillType::Language, 'passage' => null]);
         $exercise->questions()->create(['type' => QuestionType::Reorder, 'prompt' => 'school / go / I / to', 'answer' => 'I go to school', 'sort_order' => 1]);
 
-        Livewire::actingAs(User::factory()->teacher()->create())
+        Livewire::actingAs(User::factory()->englishTeacher()->create())
             ->test(EditExercise::class, ['exercise' => $exercise])
             ->set('questions.0.answer', 'I walk to school')
             ->call('save')
@@ -117,7 +117,7 @@ class QuestionTypesTest extends TestCase
         $exercise = SkillExercise::factory()->create(['skill' => SkillType::Language, 'passage' => null]);
         $exercise->questions()->create(['type' => QuestionType::Rewrite, 'prompt' => 'My house is small. (bigger)', 'answer' => 'Your house is bigger than mine.', 'needs_check' => true, 'sort_order' => 1]);
 
-        Livewire::actingAs(User::factory()->teacher()->create())
+        Livewire::actingAs(User::factory()->englishTeacher()->create())
             ->test(EditExercise::class, ['exercise' => $exercise])
             ->assertSee(__('skills.needs_check'))
             ->set('questions.0.accepted_answers', "Your house is bigger than my house.\n")

@@ -4,11 +4,14 @@ use App\Enums\AppLocale;
 use App\Http\Controllers\ExerciseSourceController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\LogoutController;
+use App\Http\Controllers\SpeechController;
+use App\Http\Middleware\EnsureCompanionChosen;
 use App\Livewire\Account\ChangePassword;
 use App\Livewire\Assignments;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\StaffLogin;
 use App\Livewire\Classrooms;
+use App\Livewire\Companion\ChooseCompanionPage;
 use App\Livewire\Curriculum;
 use App\Livewire\Dashboard;
 use App\Livewire\Flashcards;
@@ -30,10 +33,17 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
-    Route::livewire('/dashboard', Dashboard::class)->name('home');
     Route::post('/logout', LogoutController::class)->name('logout');
-
     Route::livewire('/account/password', ChangePassword::class)->name('account.password');
+    Route::livewire('/companion', ChooseCompanionPage::class)->name('companion.edit');
+
+    Route::get('/speech/{companion}', SpeechController::class)
+        ->middleware('throttle:speech')
+        ->name('speech');
+});
+
+Route::middleware(['auth', EnsureCompanionChosen::class])->group(function () {
+    Route::livewire('/dashboard', Dashboard::class)->name('home');
 
     Route::livewire('/teachers', Teachers\Index::class)
         ->middleware('can:manageTeachers,App\Models\User')
@@ -43,6 +53,8 @@ Route::middleware('auth')->group(function () {
         ->middleware('can:viewAny,App\Models\Classroom')
         ->name('classrooms.index');
     Route::livewire('/classrooms/{classroom}', Classrooms\Show::class)->name('classrooms.show');
+    Route::livewire('/classrooms/{classroom}/progress', Classrooms\Progress::class)->name('classrooms.progress');
+    Route::livewire('/classrooms/{classroom}/students/{student}', Classrooms\StudentProgress::class)->whereNumber('student')->name('classrooms.student');
 
     Route::livewire('/curriculum', Curriculum\Index::class)->name('curriculum.index');
     Route::livewire('/curriculum/{unit}', Curriculum\Show::class)->name('curriculum.show');

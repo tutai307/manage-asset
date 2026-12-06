@@ -44,6 +44,7 @@
                     <tr>
                         <th scope="col" class="px-5 py-3 font-medium">{{ __('teachers.name') }}</th>
                         <th scope="col" class="px-5 py-3 font-medium">{{ __('auth.username') }}</th>
+                        <th scope="col" class="px-5 py-3 font-medium">{{ __('teachers.classes') }}</th>
                         <th scope="col" class="px-5 py-3"><span class="sr-only">{{ __('common.actions') }}</span></th>
                     </tr>
                 </thead>
@@ -52,6 +53,16 @@
                         <tr wire:key="teacher-{{ $teacher->id }}">
                             <td class="px-5 py-3 font-medium">{{ $teacher->name }}</td>
                             <td class="px-5 py-3 font-mono text-ink-muted">{{ $teacher->username }}</td>
+                            {{-- AM-044: the classes each teacher works in, with the duty. --}}
+                            <td class="px-5 py-3 text-ink-muted">
+                                @forelse ($teacher->staffedClassrooms as $class)
+                                    <a href="{{ route('classrooms.show', $class) }}" class="pill mr-1 mb-1 bg-ground text-ink hover:bg-brand-50">
+                                        {{ $class->name }} · {{ App\Enums\ClassDuty::from($class->pivot->duty)->label() }}
+                                    </a>
+                                @empty
+                                    <span class="text-ink-subtle">{{ __('teachers.no_classes') }}</span>
+                                @endforelse
+                            </td>
                             <td class="px-5 py-3 text-right">
                                 <button type="button"
                                     wire:click="resetPassword({{ $teacher->id }})"

@@ -19,7 +19,7 @@ class SkillExercisePolicy
 
     public function create(User $user): bool
     {
-        return $user->role->canTeach();
+        return $user->teachesEnglish();
     }
 
     /**
@@ -27,7 +27,7 @@ class SkillExercisePolicy
      */
     public function update(User $user, SkillExercise $exercise): bool
     {
-        if (! $user->role->canTeach()) {
+        if (! $user->teachesEnglish()) {
             return false;
         }
 
@@ -40,7 +40,7 @@ class SkillExercisePolicy
      */
     public function delete(User $user, SkillExercise $exercise): bool
     {
-        if (! $user->role->canTeach()) {
+        if (! $user->teachesEnglish()) {
             return false;
         }
 
@@ -50,11 +50,11 @@ class SkillExercisePolicy
     }
 
     /**
-     * Give the exercise to a class. Which classes is checked per class (ClassroomPolicy::update).
+     * Give the exercise to a class. Which classes is checked per class (ClassroomPolicy::teach).
      */
     public function assign(User $user, SkillExercise $exercise): bool
     {
-        return $user->role->canTeach() && $this->visible($user, $exercise);
+        return $user->teachesEnglish() && $this->visible($user, $exercise);
     }
 
     /**

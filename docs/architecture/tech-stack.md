@@ -23,6 +23,7 @@ decided by an ADR before code depends on it. Installed versions are owned by `co
 | Formatter | Laravel Pint | Laravel preset, no custom rules. |
 | Authentication | Hand-rolled username sign-in | Students are minors without email addresses; teachers create their accounts (discovery Session 6). No starter kit. |
 | Hosting | Railway (Hobby plan), app + MySQL, Singapore region where the plan allows | The customer's choice (discovery Session 15). Railway runs behind a proxy, hence `trustProxies` in `bootstrap/app.php`. Servers are outside Vietnam; no student personal data goes to the AI either way. |
+| Speech | Piper (MIT) run on the server; clips cached as files | [ADR-0008](adr/0008-server-side-speech.md). Install with `php artisan speech:install`, pre-make lesson clips with `php artisan speech:warm`. |
 | Roles | `App\Enums\UserRole` + Policies | Three roles (admin, teacher, student) and class-scoped data. Small enough that a permissions package would add more than it removes. |
 
 ### The PHP 8.2 ceiling

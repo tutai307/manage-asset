@@ -4,11 +4,14 @@
     An original chibi character drawn in SVG, shaded with gradients for a soft 3D look. The call
     screen animates it through CSS only: `data-state` on an ancestor (idle | speaking | listening |
     thinking) and the `--mouth` custom property (0 closed … 1 open), driven by the voice's loudness.
+    Everywhere else it lives on its own: it looks around, tilts its head, hops and waves, talks while
+    a word is read aloud, and reacts when tapped (resources/js/companion.js). `--cmp-delay` starts
+    each drawing at a different point of its routine, so two companions never move in step.
     Gradient ids are unique per drawing, since one page can show the same character twice.
 --}}
 @php($id = 'cmp'.Illuminate\Support\Str::random(8))
 
-<svg viewBox="0 0 200 200" role="img" aria-label="{{ $companion->name() }}" {{ $attributes->merge(['class' => 'cmp cmp-'.$companion->value]) }}>
+<svg viewBox="0 0 200 200" role="img" aria-label="{{ $companion->name() }}" {{ $attributes->merge(['class' => 'cmp cmp-'.$companion->value, 'style' => '--cmp-delay: -'.random_int(0, 90) / 10 .'s']) }}>
     <defs>
         <filter id="{{ $id }}-blur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3.5" /></filter>
         <radialGradient id="{{ $id }}-eye" cx="38%" cy="32%" r="70%">
@@ -77,7 +80,7 @@
 
     <ellipse cx="100" cy="189" rx="50" ry="7" fill="#0F172A" opacity=".18" filter="url(#{{ $id }}-blur)" />
 
-    <g class="cmp-bob">
+    <g class="cmp-act"><g class="cmp-bob">
         @switch($companion)
             @case(App\Enums\Companion::Miu)
                 {{-- Miu: a cheerful orange kitten --}}
@@ -116,11 +119,13 @@
                 {{-- Robo: a clumsy, friendly little robot --}}
                 <rect x="70" y="146" width="60" height="40" rx="18" fill="url(#{{ $id }}-skin)" />
                 <circle cx="100" cy="166" r="8" fill="url(#{{ $id }}-glow)" class="cmp-light" filter="url(#{{ $id }}-neon)" />
-                <ellipse cx="62" cy="164" rx="9" ry="13" fill="url(#{{ $id }}-skin)" transform="rotate(20 62 164)" />
-                <ellipse cx="138" cy="164" rx="9" ry="13" fill="url(#{{ $id }}-skin)" transform="rotate(-20 138 164)" />
+                <g class="cmp-arm-l"><ellipse cx="62" cy="164" rx="9" ry="13" fill="url(#{{ $id }}-skin)" transform="rotate(20 62 164)" /></g>
+                <g class="cmp-arm-r"><ellipse cx="138" cy="164" rx="9" ry="13" fill="url(#{{ $id }}-skin)" transform="rotate(-20 138 164)" /></g>
                 <g class="cmp-head">
-                    <path d="M100 38 Q98 26 104 16" stroke="#94A3B8" stroke-width="4" fill="none" stroke-linecap="round" />
-                    <circle cx="104" cy="14" r="8" fill="url(#{{ $id }}-bulb)" class="cmp-light" />
+                    <g class="cmp-antenna">
+                        <path d="M100 38 Q98 26 104 16" stroke="#94A3B8" stroke-width="4" fill="none" stroke-linecap="round" />
+                        <circle cx="104" cy="14" r="8" fill="url(#{{ $id }}-bulb)" class="cmp-light" />
+                    </g>
                     <circle cx="30" cy="96" r="13" fill="url(#{{ $id }}-skin)" />
                     <circle cx="170" cy="96" r="13" fill="url(#{{ $id }}-skin)" />
                     <circle cx="30" cy="96" r="5" fill="url(#{{ $id }}-glow)" />
@@ -145,11 +150,11 @@
 
             @case(App\Enums\Companion::Dino)
                 {{-- Dino: a silly, hungry baby dinosaur --}}
-                <path d="M128 176 Q160 180 168 160 Q150 168 132 160 Z" fill="url(#{{ $id }}-skin)" />
+                <path class="cmp-tail" d="M128 176 Q160 180 168 160 Q150 168 132 160 Z" fill="url(#{{ $id }}-skin)" />
                 <ellipse cx="100" cy="164" rx="36" ry="27" fill="url(#{{ $id }}-skin)" />
                 <ellipse cx="100" cy="170" rx="21" ry="17" fill="url(#{{ $id }}-cream)" />
-                <ellipse cx="70" cy="156" rx="7" ry="10" fill="url(#{{ $id }}-skin)" transform="rotate(30 70 156)" />
-                <ellipse cx="130" cy="156" rx="7" ry="10" fill="url(#{{ $id }}-skin)" transform="rotate(-30 130 156)" />
+                <g class="cmp-arm-l"><ellipse cx="70" cy="156" rx="7" ry="10" fill="url(#{{ $id }}-skin)" transform="rotate(30 70 156)" /></g>
+                <g class="cmp-arm-r"><ellipse cx="130" cy="156" rx="7" ry="10" fill="url(#{{ $id }}-skin)" transform="rotate(-30 130 156)" /></g>
                 <ellipse cx="84" cy="188" rx="12" ry="6" fill="url(#{{ $id }}-skin)" />
                 <ellipse cx="116" cy="188" rx="12" ry="6" fill="url(#{{ $id }}-skin)" />
                 <g class="cmp-head">
@@ -206,5 +211,5 @@
                 </g>
                 @break
         @endswitch
-    </g>
+    </g></g>
 </svg>

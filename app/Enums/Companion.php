@@ -36,18 +36,35 @@ enum Companion: string
     }
 
     /**
-     * How the in-page voice (Piper) speaks for this character. `rate` above 1 with
-     * `preservesPitch` false makes the voice higher; below 1 makes it deeper.
+     * Where the browser fetches this companion's clips; the page adds `&t=<text>`.
+     */
+    public function speechUrl(): string
+    {
+        return route('speech', ['companion' => $this, 'v' => config('speech.version')]);
+    }
+
+    /**
+     * The voice for staff pages and for students who have not chosen a companion yet.
+     */
+    public static function default(): self
+    {
+        return self::Miu;
+    }
+
+    /**
+     * How the server-side voice (Piper) speaks for this character. `pitch` above 1 makes the voice
+     * higher and a little quicker, below 1 deeper and slower; `lengthScale` above 1 slows it down
+     * without changing the pitch. The student's level sets the final speed in the browser.
      *
-     * @return array{voiceId: string, rate: float, preservesPitch: bool}
+     * @return array{model: string, pitch: float, lengthScale: float}
      */
     public function voice(): array
     {
         return match ($this) {
-            self::Miu => ['voiceId' => 'en_US-hfc_female-medium', 'rate' => 1.1, 'preservesPitch' => false],
-            self::Robo => ['voiceId' => 'en_US-ryan-medium', 'rate' => 1.04, 'preservesPitch' => false],
-            self::Dino => ['voiceId' => 'en_US-joe-medium', 'rate' => 0.94, 'preservesPitch' => false],
-            self::Oli => ['voiceId' => 'en_GB-alba-medium', 'rate' => 0.9, 'preservesPitch' => true],
+            self::Miu => ['model' => 'en_US-hfc_female-medium', 'pitch' => 1.1, 'lengthScale' => 1.0],
+            self::Robo => ['model' => 'en_US-ryan-medium', 'pitch' => 1.04, 'lengthScale' => 1.0],
+            self::Dino => ['model' => 'en_US-joe-medium', 'pitch' => 0.94, 'lengthScale' => 1.0],
+            self::Oli => ['model' => 'en_GB-alba-medium', 'pitch' => 1.0, 'lengthScale' => 1.1],
         };
     }
 }

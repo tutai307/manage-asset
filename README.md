@@ -21,7 +21,11 @@ Requirements: PHP 8.2, Composer, Node.js, MySQL 8.
 4. `php artisan db:seed` (development only) loads the syllabus, starter topics and ready-made
    lessons for all 48 units with no AI calls, plus demo accounts — see
    [DatabaseSeeder](database/seeders/DatabaseSeeder.php) for their usernames.
-5. `composer run dev` starts the server, queue worker and Vite together.
+5. `php artisan speech:install` downloads the Piper voice program and the four companion voices
+   (about 270 MB, once); `php artisan speech:warm` then makes the spoken clips for all lesson text so
+   speaker buttons play at once ([ADR-0008](docs/architecture/adr/0008-server-side-speech.md)).
+   Without them the app works, but speaker buttons stay silent.
+6. `composer run dev` starts the server, queue worker and Vite together.
 
 Tests: `php artisan test` (runs on in-memory SQLite, never calls the real AI).
 

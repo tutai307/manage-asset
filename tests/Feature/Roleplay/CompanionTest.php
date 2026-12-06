@@ -5,6 +5,7 @@ namespace Tests\Feature\Roleplay;
 use App\Actions\Roleplay\StartRoleplay;
 use App\Enums\Companion;
 use App\Enums\MessageRole;
+use App\Enums\StudentLevel;
 use App\Livewire\Roleplay\ConversationPage;
 use App\Models\Conversation;
 use App\Models\RoleplayScenario;
@@ -65,14 +66,14 @@ class CompanionTest extends TestCase
 
     public function test_an_unknown_companion_is_ignored(): void
     {
-        $student = User::factory()->student()->create();
+        $student = User::factory()->student()->create(['companion' => Companion::Robo]);
         $conversation = $this->conversationFor($student, null);
 
         Livewire::actingAs($student)
             ->test(ConversationPage::class, ['conversation' => $conversation])
             ->call('chooseCompanion', 'pikachu');
 
-        $this->assertNull($student->fresh()->companion);
+        $this->assertSame(Companion::Robo, $student->fresh()->companion);
         $this->assertNull($conversation->fresh()->companion);
     }
 
@@ -150,13 +151,14 @@ class CompanionTest extends TestCase
 
     public function test_the_call_carries_the_companions_voice_and_the_line_to_open_with(): void
     {
-        $student = User::factory()->student()->create();
+        $student = User::factory()->student()->create(['level' => StudentLevel::Basic]);
         $conversation = $this->conversationFor($student, Companion::Dino);
 
+        // AM-038 / AM-041: the server-made voice of the conversation's companion, at the student's speed.
         $this->actingAs($student)
             ->get(route('conversations.show', $conversation))
             ->assertOk()
-            ->assertSee('data-voice="'.e(json_encode(Companion::Dino->voice())).'"', false)
+            ->assertSee('data-voice="'.e(json_encode(['url' => Companion::Dino->speechUrl(), 'rate' => 0.8])).'"', false)
             ->assertSee('data-opening="Hello! Can I help you?"', false)
             ->assertSee('data-finished="0"', false);
     }

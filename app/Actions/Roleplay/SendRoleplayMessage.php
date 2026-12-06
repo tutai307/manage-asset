@@ -29,7 +29,7 @@ class SendRoleplayMessage
             throw new RoleplayTurnLimitReachedException;
         }
 
-        $conversation->loadMissing('scenario.topic.sentencePatterns');
+        $conversation->loadMissing(['scenario.topic.sentencePatterns', 'user']);
         $history = $conversation->messages()->get();
 
         $messages = [['role' => 'system', 'content' => $this->systemPrompt($conversation)]];
@@ -51,7 +51,8 @@ class SendRoleplayMessage
     }
 
     /**
-     * Only the scenario and topic are sent to the provider — never the student's name or account.
+     * Only the scenario, the topic and the student's chosen level are sent to the provider — never
+     * the student's name or account.
      */
     private function systemPrompt(Conversation $conversation): string
     {
@@ -63,6 +64,9 @@ class SendRoleplayMessage
             ? "\nYou are {$conversation->companion->personality()} Keep this personality in every reply, while playing the role below.\n"
             : '';
 
+        // AM-041: the level the student chose sets length, difficulty and how mistakes are handled.
+        $level = $conversation->user->learningLevel()->conversationGuidance();
+
         return <<<PROMPT
         You are a friendly English conversation partner for Vietnamese lower-secondary students (age 11-15, CEFR A1-A2).
         {$character}
@@ -71,12 +75,12 @@ class SendRoleplayMessage
 
         Rules:
         - Stay in your role for the whole conversation.
-        - Your personality changes how you speak, never the level: keep it simple and on the situation.
+        - Your personality changes how you speak, never the level: keep to the level below and to the situation.
         - Your reply is read aloud: plain sentences only, no emojis, no markdown.
-        - Reply in simple English only, 1-2 short sentences, then usually ask a question to keep the conversation going.
+        - Reply in English only, then usually ask a question to keep the conversation going.
+        {$level}
         - Use vocabulary a 12-year-old learner knows. Prefer these useful sentences when natural:
         - {$patterns}
-        - Do not correct grammar explicitly; model the correct form naturally in your reply.
         - The setting is Vietnam: use dong for prices (e.g. "150,000 dong"), and places and food a Vietnamese student knows.
         - If the student writes something off-topic, rude or unsafe, do not engage with it. Politely bring the conversation back to the situation.
         - Never ask for or mention personal information such as full name, address, phone number or school.

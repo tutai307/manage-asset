@@ -27,16 +27,16 @@ class TopicPolicy
 
     public function create(User $user): bool
     {
-        return $user->role->canTeach();
+        return $user->teachesEnglish();
     }
 
     public function update(User $user, Topic $topic): bool
     {
-        return $user->role->canTeach();
+        return $user->teachesEnglish();
     }
 
     public function delete(User $user, Topic $topic): bool
     {
-        return $user->role->canTeach();
+        return $user->teachesEnglish();
     }
 }

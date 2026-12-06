@@ -43,7 +43,7 @@ class TeacherExerciseTest extends TestCase
 
     public function test_a_teacher_creates_an_empty_exercise_they_own_and_lands_in_the_editor(): void
     {
-        $teacher = User::factory()->teacher()->create();
+        $teacher = User::factory()->englishTeacher()->create();
         $unit = CurriculumUnit::factory()->create(['grade' => 8]);
 
         Livewire::actingAs($teacher)
@@ -63,7 +63,7 @@ class TeacherExerciseTest extends TestCase
 
     public function test_an_exercise_without_a_unit_keeps_the_chosen_grade(): void
     {
-        $teacher = User::factory()->teacher()->create();
+        $teacher = User::factory()->englishTeacher()->create();
 
         Livewire::actingAs($teacher)
             ->test(CreateExercise::class)
@@ -80,7 +80,7 @@ class TeacherExerciseTest extends TestCase
     {
         $unit = CurriculumUnit::factory()->create(['grade' => 6]);
 
-        Livewire::actingAs(User::factory()->teacher()->create())
+        Livewire::actingAs(User::factory()->englishTeacher()->create())
             ->test(CreateExercise::class)
             ->set('grade', 9)
             ->set('unitId', $unit->id)
@@ -99,17 +99,17 @@ class TeacherExerciseTest extends TestCase
 
     public function test_a_teachers_own_exercise_is_hidden_from_other_teachers_and_unassigned_students(): void
     {
-        $owner = User::factory()->teacher()->create();
+        $owner = User::factory()->englishTeacher()->create();
         $exercise = $this->ownedExercise($owner, ['status' => TopicStatus::Published]);
 
         $this->actingAs($owner)->get(route('exercises.show', $exercise))->assertOk()->assertSee('Kiểm tra 15 phút của cô Hoa');
-        $this->actingAs(User::factory()->teacher()->create())->get(route('exercises.show', $exercise))->assertNotFound();
+        $this->actingAs(User::factory()->englishTeacher()->create())->get(route('exercises.show', $exercise))->assertNotFound();
         $this->actingAs(User::factory()->student()->create())->get(route('exercises.show', $exercise))->assertNotFound();
     }
 
     public function test_an_owned_exercise_on_a_unit_does_not_appear_in_the_units_open_practice(): void
     {
-        $owner = User::factory()->teacher()->create();
+        $owner = User::factory()->englishTeacher()->create();
         $unit = CurriculumUnit::factory()->create(['grade' => 7]);
         $this->ownedExercise($owner, ['curriculum_unit_id' => $unit->id, 'status' => TopicStatus::Published]);
 
@@ -122,8 +122,8 @@ class TeacherExerciseTest extends TestCase
 
     public function test_only_the_owner_edits_their_exercise_while_open_practice_stays_shared(): void
     {
-        $owner = User::factory()->teacher()->create();
-        $other = User::factory()->teacher()->create();
+        $owner = User::factory()->englishTeacher()->create();
+        $other = User::factory()->englishTeacher()->create();
 
         $this->actingAs($other)->get(route('exercises.edit', $this->ownedExercise($owner)))->assertForbidden();
         $this->actingAs($other)->get(route('exercises.edit', SkillExercise::factory()->create()))->assertOk();
@@ -131,9 +131,9 @@ class TeacherExerciseTest extends TestCase
 
     public function test_an_assigned_student_opens_and_hands_in_an_exercise_without_a_unit(): void
     {
-        $teacher = User::factory()->teacher()->create();
+        $teacher = User::factory()->englishTeacher()->create();
         $exercise = $this->ownedExercise($teacher, ['status' => TopicStatus::Published]);
-        $classroom = Classroom::factory()->for($teacher, 'teacher')->create();
+        $classroom = Classroom::factory()->taughtBy($teacher)->create();
         $student = User::factory()->student()->create();
         $classroom->students()->attach($student);
         Assignment::factory()->create(['skill_exercise_id' => $exercise->id, 'classroom_id' => $classroom->id, 'assigned_by' => $teacher->id]);
@@ -155,7 +155,7 @@ class TeacherExerciseTest extends TestCase
         Http::fake();
         $unit = CurriculumUnit::factory()->create(['focus_approved' => true]);
 
-        Livewire::actingAs(User::factory()->teacher()->create())
+        Livewire::actingAs(User::factory()->englishTeacher()->create())
             ->test(UnitPage::class, ['unit' => $unit])
             ->call('generateExercise', 'language')
             ->assertSee(__('skills.language_is_written'));
@@ -165,7 +165,7 @@ class TeacherExerciseTest extends TestCase
 
     public function test_the_editor_shows_the_teachers_language_exercise_with_its_grade(): void
     {
-        $teacher = User::factory()->teacher()->create();
+        $teacher = User::factory()->englishTeacher()->create();
 
         Livewire::actingAs($teacher)
             ->test(EditExercise::class, ['exercise' => $this->ownedExercise($teacher)])

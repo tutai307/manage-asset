@@ -76,7 +76,7 @@ class CurriculumTest extends TestCase
     public function test_teacher_can_switch_between_grades(): void
     {
         $this->seed(CurriculumUnitSeeder::class);
-        $teacher = User::factory()->teacher()->create();
+        $teacher = User::factory()->englishTeacher()->create();
 
         Livewire::actingAs($teacher)
             ->test(Index::class)
@@ -101,7 +101,7 @@ class CurriculumTest extends TestCase
     public function test_teacher_publishes_and_unpublishes_a_lesson(): void
     {
         $this->seed(CurriculumUnitSeeder::class);
-        $teacher = User::factory()->teacher()->create();
+        $teacher = User::factory()->englishTeacher()->create();
         $unit = CurriculumUnit::where('grade', 8)->where('number', 8)->firstOrFail();
         $topic = Topic::factory()->draft()->for($unit, 'unit')->create();
 

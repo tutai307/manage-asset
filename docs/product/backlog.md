@@ -57,6 +57,16 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | 39 | AM-035 | Flashcards for each unit's vocabulary and grammar | Story | Must | 8 | In Sprint 3 |
 | 40 | AM-036 | Lively student interface | Story | Must | 13 | In Sprint |
 | 41 | AM-037 | Professional teacher and administrator interface | Story | Must | 8 | In Sprint |
+| 42 | AM-038 | Speech made on the server: every speaker button plays at once | Enabler | Must | 5 | In Sprint |
+| 43 | AM-039 | The companion's voice reads everything | Story | Must | 3 | In Sprint |
+| 44 | AM-040 | One companion for the whole learning journey | Story | Must | 3 | In Sprint |
+| 45 | AM-041 | Four student levels, chosen by the student | Story | Must | 5 | In Sprint |
+| 46 | AM-042 | Student home page follows the Global Success programme | Story | Must | 5 | In Sprint |
+| 47 | AM-043 | Teachers are assigned to classes by duty | Story | Must | 8 | In Sprint |
+| 48 | AM-044 | School leaders assign teachers on one page | Story | Must | 5 | In Sprint |
+| 49 | AM-045 | Class progress for English teachers and homeroom teachers | Story | Must | 5 | In Sprint |
+| 50 | AM-046 | Every kind of practice counts for the learning streak (bug) | Bug | Must | 3 | In Sprint |
+| 51 | AM-047 | Class streak race on the student home page | Story | Should | 3 | In Sprint |
 
 ---
 
@@ -70,10 +80,12 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | AM-E04 | AI content authoring with teacher approval | AM-009, AM-010 |
 | AM-E05 | Review and progress | AM-011, AM-012 |
 | AM-E06 | Trial and evidence | AM-013 |
-| AM-E07 | Syllabus-aligned practice (Global Success 6–9) | AM-016, AM-017, AM-022, AM-018, AM-019, AM-020, AM-023, AM-026, AM-027, AM-028, AM-029, AM-035 |
+| AM-E07 | Syllabus-aligned practice (Global Success 6–9) | AM-016, AM-017, AM-022, AM-018, AM-019, AM-020, AM-023, AM-026, AM-027, AM-028, AM-029, AM-035, AM-042 |
 | AM-E08 | Tests and exams | AM-021 |
 | AM-E09 | Public presence | AM-033, AM-034 |
 | AM-E10 | Interface redesign | AM-036, AM-037 |
+| AM-E11 | Learning companion and levels | AM-038, AM-039, AM-040, AM-041, AM-046, AM-047 |
+| AM-E12 | School staff and class assignment | AM-043, AM-044, AM-045 |
 
 ---
 
@@ -896,4 +908,300 @@ Scenario: Icons only where they help
   When I look at any teacher page
   Then icons appear in the navigation only, and every action is labelled with text
 ```
+
+---
+
+### AM-038 — Speech made on the server: every speaker button plays at once
+
+**Epic:** AM-E11 · **Status:** In Sprint · **Priority:** Must · **SP:** 5 · **Source:** customer request, 2026-12-06 (Session 23)
+
+As a student, I press a speaker button and hear the sentence at once, without waiting for a voice
+to download. Decision: [ADR-0008](../architecture/adr/0008-server-side-speech.md).
+
+```gherkin
+Scenario: a lesson word plays at once
+  Given the lesson clips were made with `php artisan speech:warm`
+  When I press the speaker next to a word
+  Then the word plays without a loading message
+
+Scenario: a new sentence is made once and then kept
+  Given nobody has heard this sentence in Robo's voice yet
+  When I ask to hear it
+  Then the server makes it, and every later request is served from the saved clip
+
+Scenario: no student data goes to the voice
+  When a clip is made
+  Then Piper receives only the text and the voice, never my name or username
+
+Scenario: the voice is not installed
+  When Piper or a voice model is missing on the server
+  Then the page says the voice could not play, and nothing else breaks
+```
+
+---
+
+### AM-039 — The companion's voice reads everything
+
+**Epic:** AM-E11 · **Status:** In Sprint · **Priority:** Must · **SP:** 3 · **Source:** customer request, 2026-12-06 (Session 23)
+
+As a student, I hear my companion's voice on every speaker button — new words, flashcards,
+examples, sentence patterns, listening passages, hints and the role-play call.
+
+```gherkin
+Scenario: one voice everywhere
+  Given my companion is Oli
+  When I press any speaker button in the app
+  Then I hear Oli's voice
+
+Scenario: staff hear a default voice
+  Given I am a teacher
+  Then speaker buttons use the default companion voice (Miu)
+```
+
+---
+
+### AM-040 — One companion for the whole learning journey
+
+**Epic:** AM-E11 · **Status:** In Sprint · **Priority:** Must · **SP:** 3 · **Source:** customer request, 2026-12-06 (Session 23)
+
+As a student, I choose one of the four companions (Miu, Robo, Dino, Oli) to go with me through all
+my learning, and I can switch to another one at any time.
+
+```gherkin
+Scenario: the first visit starts with the choice
+  Given I have not chosen a companion and a level
+  When I open any learning page
+  Then I am taken to "Your learning buddy" and must choose both before going on
+
+Scenario: hear before choosing
+  When I press "Hear the voice" under a companion
+  Then that companion greets me in its own voice
+
+Scenario: switch later
+  Given I chose Miu
+  When I open "Buddy & level" from the account menu and choose Robo
+  Then Robo reads everything and plays my next role-plays
+  And conversations already played keep the companion that played them
+
+Scenario: the companion is with me on every page
+  Then my companion's picture is shown next to my name in the menu
+```
+
+**Data:** `users.companion` (existing).
+
+---
+
+### AM-041 — Four student levels, chosen by the student
+
+**Epic:** AM-E11 · **Status:** In Sprint · **Priority:** Must · **SP:** 5 · **Source:** customer request, 2026-12-06 (Session 23)
+
+As a student, I choose my level — Basic, Average, Good or Excellent — so that my companion speaks
+and helps in a way that fits me. I can change it at any time.
+
+| Level | Speech speed | Role-play replies | Mistakes | Vietnamese |
+| --- | --- | --- | --- | --- |
+| Basic | 0.8× | one very short sentence, yes/no questions | never corrected, the right form is modelled | full support on sentence patterns, hints with Vietnamese |
+| Average | 0.9× | 1–2 short sentences | modelled, not pointed out | partial support, hints with Vietnamese |
+| Good | 1.0× | 1–2 sentences, open questions, some new words | modelled, with an occasional short note | partial support, hints in English only |
+| Excellent | 1.08× | 2–3 natural sentences, asks for reasons | pointed out briefly and kindly | English only, hints in English only |
+
+```gherkin
+Scenario: the level changes how the companion talks
+  Given my level is Basic
+  When I talk with my companion
+  Then it speaks slowly in one very short sentence and never corrects me
+
+Scenario: the review follows the level
+  Given my level is Excellent
+  When I ask for feedback on a role-play
+  Then every grammar or word-choice mistake is marked
+
+Scenario: sentence patterns open at my support
+  Given my level is Excellent
+  When I open a topic
+  Then the sentence patterns open in English only, and I can still switch the support
+```
+
+**Data:** `users.level`, nullable, values from `App\Enums\StudentLevel`. Students who chose a
+companion before levels existed are asked once for their level.
+
+---
+
+### AM-042 — Student home page follows the Global Success programme
+
+**Epic:** AM-E07 · **Status:** In Sprint · **Priority:** Must · **SP:** 5 · **Source:** customer request, 2026-12-06 (Session 24)
+
+As a student, my home page shows where I am in the Global Success programme, what to study today
+and the work my teacher assigned; conversation topics are only extra practice.
+
+```gherkin
+Scenario: the teacher sets the unit the class is studying
+  Given my teacher set my class to Unit 3
+  When I open the home page
+  Then it says "Today we study Unit 3" and today's tasks come from Unit 3
+
+Scenario: no unit set by the teacher
+  Then my current unit is the first unit of my grade I have not finished
+
+Scenario: a unit is finished
+  Given I marked at least 80% of a unit's words as known in its flashcards
+  And I got at least 2 stars in its vocabulary quiz
+  Then the unit shows as finished
+
+Scenario: today's tasks
+  Then I see up to three tasks: the words I do not know yet (or the quiz), the unit's exercises
+  I have not done, and speaking practice on the unit's topic
+  And assigned work is listed above, nearest due date first
+```
+
+**Data:** `classrooms.current_unit_id`, nullable, set by the class's teacher on the class page.
+
+---
+
+### AM-043 — Teachers are assigned to classes by duty
+
+**Epic:** AM-E12 · **Status:** In Sprint · **Priority:** Must · **SP:** 8 · **Source:** customer request, 2026-12-07 (Session 25)
+**Design:** [ADR-0009](../architecture/adr/0009-class-duties.md)
+
+As a school leader, I assign each teacher to classes with a duty — English teacher or homeroom
+teacher — so that each teacher can do exactly what their duty allows in that class.
+
+| Action | School leader (admin) | English teacher of the class | Homeroom teacher (not teaching English) |
+| --- | --- | --- | --- |
+| Create classes, assign teachers | yes | no | no |
+| See students, programme progress, exercise scores and assignments | every class | own classes | own classes, read only |
+| Set the current unit, assign, mark | yes | yes | no |
+| Author exercises, approve AI content | yes | yes | no |
+| Add students, reset student passwords | yes | yes | no |
+| Read AI conversations, written answers and feedback | as today | as today | no |
+
+```gherkin
+Scenario: a teacher sees only the classes they are assigned to
+  Given I am assigned to 7A as English teacher and to 6C as homeroom teacher
+  When I open "Classes"
+  Then I see 7A and 6C, each labelled with my duty, and no other class
+
+Scenario: a homeroom teacher only looks
+  Given I am the homeroom teacher of 6C and do not teach it English
+  When I open 6C
+  Then I see the students' programme progress and assignment scores
+  And I cannot add students, reset passwords, set the unit, assign work or read conversations
+
+Scenario: one person, two duties in one class
+  Given I am both English teacher and homeroom teacher of 7A
+  Then I have the English teacher's rights in 7A
+
+Scenario: several English teachers
+  Given 8B has two English teachers
+  Then both have the same rights in 8B
+
+Scenario: teachers no longer create classes
+  When I am a teacher
+  Then I cannot create a class; only a school leader can
+
+Scenario: nobody loses access when this ships
+  Given a teacher owned a class before this change
+  Then after the change they are its English teacher
+```
+
+**Data:** `classroom_staff` (classroom, user, duty). `classrooms.teacher_id` is copied into it and
+then dropped. A teacher with no English duty cannot author content.
+
+---
+
+### AM-044 — School leaders assign teachers on one page
+
+**Epic:** AM-E12 · **Status:** In Sprint · **Priority:** Must · **SP:** 5 · **Source:** customer request, 2026-12-07 (Session 25)
+
+As a school leader, I create classes and assign English teachers and the homeroom teacher on one
+page, and I see on the teacher list which classes each teacher has.
+
+```gherkin
+Scenario: assign teachers to a class
+  Given I am a school leader
+  When I open class 7A and choose two English teachers and one homeroom teacher
+  Then all three see 7A with their duty
+
+Scenario: one homeroom teacher per class
+  When I choose a homeroom teacher for a class that already has one
+  Then the new teacher replaces the old one
+
+Scenario: remove a teacher from a class
+  When I remove a teacher from 7A
+  Then 7A disappears from their class list, and their past assignments and marks stay
+
+Scenario: see a teacher's classes
+  When I open the teacher list
+  Then each teacher shows their classes and duties
+```
+
+The role "admin" is shown as "School leader / Administrator" (one role, customer decision).
+Assigning is done on the class page; creating teacher accounts is not part of this story.
+
+---
+
+### AM-045 — Class progress for English teachers and homeroom teachers
+
+**Epic:** AM-E12 · **Status:** In Sprint · **Priority:** Must · **SP:** 5 · **Source:** customer request, 2026-12-07 (Session 25)
+
+As an English teacher or homeroom teacher, I see how every student in my class is doing in the
+programme, so that I can encourage those who fall behind.
+
+```gherkin
+Scenario: the class progress table
+  When I open the progress of my class
+  Then each student has one row: units finished out of 12, words known, assignments done and their
+  scores, learning streak and last time active
+  And the list is paginated
+
+Scenario: one student in detail
+  When I open a student's row
+  Then I see their progress unit by unit and every assignment with its score and whether it was late
+  And a homeroom teacher sees no conversation or written-answer text
+
+Scenario: another class
+  When I try to open the progress of a class I am not assigned to
+  Then access is refused
+```
+
+### AM-046 — Every kind of practice counts for the learning streak (bug)
+
+**Epic:** AM-E11 · **Status:** In Sprint · **Priority:** Must · **SP:** 3 · **Source:** customer report, 2026-12-08 (Session 26)
+
+The streak only counted role-play messages and revealed sentence meanings, so a student who studied
+flashcards or did exercises was told they had no streak.
+
+```gherkin
+Scenario: any practice keeps the streak
+  Given I studied flashcards, took a word quiz, handed in an exercise, talked with my companion or
+  revealed a sentence meaning on a day
+  Then that day counts for my learning streak, in Vietnam's time zone
+
+Scenario: days studied before the fix
+  When the fix is installed
+  Then the days already recorded by exercises, conversations, sentence meanings and the latest
+  flashcard session count too
+```
+
+### AM-047 — Class streak race on the student home page
+
+**Epic:** AM-E11 · **Status:** In Sprint · **Priority:** Should · **SP:** 3 · **Source:** customer request, 2026-12-08 (Session 26)
+
+As a student, I see how my learning streak compares with my classmates', so that I want to
+practise every day.
+
+```gherkin
+Scenario: the race
+  When I open my home page
+  Then I see the five classmates with the longest current streak, with equal streaks sharing a rank
+  And my own place when I am not among them
+  And only names and streak lengths are shown, never scores or anything a student wrote
+
+Scenario: no class
+  Given I am in no class
+  Then no race is shown
+```
+
+@assumption The race is within the student's own class (not class against class) and shows
+classmates' full names, which they already know from school.
 

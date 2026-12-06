@@ -60,7 +60,7 @@ class GenerateUnitTopicTest extends TestCase
 
     public function test_teacher_generates_a_draft_pack_for_a_unit(): void
     {
-        $teacher = User::factory()->teacher()->create();
+        $teacher = User::factory()->englishTeacher()->create();
         $unit = $this->unit();
         $this->fakeGeneratedPack();
 
@@ -81,7 +81,7 @@ class GenerateUnitTopicTest extends TestCase
 
     public function test_the_prompt_states_the_grade_unit_and_level(): void
     {
-        $teacher = User::factory()->teacher()->create();
+        $teacher = User::factory()->englishTeacher()->create();
         $unit = $this->unit();
         $this->fakeGeneratedPack();
 
@@ -98,7 +98,7 @@ class GenerateUnitTopicTest extends TestCase
 
     public function test_generating_twice_creates_two_drafts_with_different_slugs(): void
     {
-        $teacher = User::factory()->teacher()->create();
+        $teacher = User::factory()->englishTeacher()->create();
         $unit = $this->unit();
         $this->fakeGeneratedPack();
 
@@ -113,7 +113,7 @@ class GenerateUnitTopicTest extends TestCase
 
     public function test_a_short_or_unparseable_answer_stores_nothing(): void
     {
-        $teacher = User::factory()->teacher()->create();
+        $teacher = User::factory()->englishTeacher()->create();
         $unit = $this->unit();
         Http::fake(['openrouter.ai/*' => Http::response(['choices' => [['message' => ['content' => '{"patterns": [{"english": "Hi", "vietnamese": "Chào"}], "scenarios": []}']]]])]);
 
@@ -128,7 +128,7 @@ class GenerateUnitTopicTest extends TestCase
 
     public function test_ai_failure_shows_a_message_and_stores_nothing(): void
     {
-        $teacher = User::factory()->teacher()->create();
+        $teacher = User::factory()->englishTeacher()->create();
         $unit = $this->unit();
         Http::fake(['openrouter.ai/*' => Http::response(['error' => 'overloaded'], 503)]);
 

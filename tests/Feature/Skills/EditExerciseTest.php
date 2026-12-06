@@ -24,7 +24,7 @@ class EditExerciseTest extends TestCase
 
     public function test_teacher_edits_the_passage_and_a_question(): void
     {
-        $teacher = User::factory()->teacher()->create();
+        $teacher = User::factory()->englishTeacher()->create();
         $exercise = $this->exercise();
         $question = ExerciseQuestion::factory()->for($exercise, 'exercise')->create();
 
@@ -52,7 +52,7 @@ class EditExerciseTest extends TestCase
 
     public function test_an_answer_outside_the_options_is_refused(): void
     {
-        $teacher = User::factory()->teacher()->create();
+        $teacher = User::factory()->englishTeacher()->create();
         $exercise = $this->exercise();
         ExerciseQuestion::factory()->for($exercise, 'exercise')->create();
 
@@ -67,7 +67,7 @@ class EditExerciseTest extends TestCase
 
     public function test_teacher_adds_and_removes_questions(): void
     {
-        $teacher = User::factory()->teacher()->create();
+        $teacher = User::factory()->englishTeacher()->create();
         $exercise = $this->exercise();
         $keep = ExerciseQuestion::factory()->for($exercise, 'exercise')->create();
         $drop = ExerciseQuestion::factory()->for($exercise, 'exercise')->gapFill()->create(['sort_order' => 2]);
@@ -90,7 +90,7 @@ class EditExerciseTest extends TestCase
 
     public function test_a_reading_exercise_cannot_be_saved_without_a_passage(): void
     {
-        $teacher = User::factory()->teacher()->create();
+        $teacher = User::factory()->englishTeacher()->create();
         $exercise = $this->exercise();
         ExerciseQuestion::factory()->for($exercise, 'exercise')->create();
 
@@ -103,7 +103,7 @@ class EditExerciseTest extends TestCase
 
     public function test_a_writing_task_keeps_its_prompt_and_length(): void
     {
-        $teacher = User::factory()->teacher()->create();
+        $teacher = User::factory()->englishTeacher()->create();
         $unit = CurriculumUnit::factory()->create(['focus_approved' => true]);
         $exercise = SkillExercise::factory()->writing()->for($unit, 'unit')->create();
 

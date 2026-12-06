@@ -94,6 +94,11 @@ class ConversationPage extends Component
 
         try {
             $this->hint = $suggestReply->handle($conversation);
+
+            // AM-041: from the "Good" level on, the hint is English only.
+            if (! auth()->user()->learningLevel()->showsVietnameseHints()) {
+                $this->hint['vietnamese'] = '';
+            }
         } catch (AiUnavailableException) {
             $this->hint = null;
             $this->error = __('roleplay.ai_unavailable');

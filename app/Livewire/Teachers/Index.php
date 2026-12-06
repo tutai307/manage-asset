@@ -44,7 +44,7 @@ class Index extends Component
         Gate::authorize('manageTeachers', User::class);
 
         return view('livewire.teachers.index', [
-            'teachers' => User::query()->where('role', UserRole::Teacher->value)->orderBy('name')->paginate(20),
+            'teachers' => User::query()->where('role', UserRole::Teacher->value)->with(['staffedClassrooms' => fn ($q) => $q->orderBy('name')])->orderBy('name')->paginate(20),
         ])->title(__('teachers.title'));
     }
 }

@@ -114,7 +114,7 @@ class FlashcardTest extends TestCase
             ->test(Study::class, ['unit' => $unit])
             ->assertViewHas('set', $this->seesDeck(false));
 
-        Livewire::actingAs(User::factory()->teacher()->create())
+        Livewire::actingAs(User::factory()->englishTeacher()->create())
             ->test(Study::class, ['unit' => $unit])
             ->assertViewHas('set', $this->seesDeck(true));
     }
@@ -131,7 +131,7 @@ class FlashcardTest extends TestCase
 
     public function test_teacher_drafts_a_deck_limited_to_the_unit_words_without_personal_data(): void
     {
-        $teacher = User::factory()->teacher()->create(['name' => 'Trần Thị Hoa', 'username' => 'gv.hoa']);
+        $teacher = User::factory()->englishTeacher()->create(['name' => 'Trần Thị Hoa', 'username' => 'gv.hoa']);
         $unit = $this->unit();
         $this->fakeDeck();
 
@@ -160,7 +160,7 @@ class FlashcardTest extends TestCase
         $unit = $this->unit();
         $unit->update(['focus_approved' => false]);
 
-        Livewire::actingAs(User::factory()->teacher()->create())
+        Livewire::actingAs(User::factory()->englishTeacher()->create())
             ->test(Study::class, ['unit' => $unit])
             ->call('generate')
             ->assertSet('error', __('curriculum.focus_required'));
@@ -173,7 +173,7 @@ class FlashcardTest extends TestCase
     {
         Http::fake(['openrouter.ai/*' => Http::response(['choices' => [['message' => ['content' => 'not json']]]])]);
 
-        Livewire::actingAs(User::factory()->teacher()->create())
+        Livewire::actingAs(User::factory()->englishTeacher()->create())
             ->test(Study::class, ['unit' => $this->unit()])
             ->call('generate')
             ->assertSet('error', __('flashcards.generate_failed'));
@@ -189,7 +189,7 @@ class FlashcardTest extends TestCase
             ->call('publish')
             ->assertForbidden();
 
-        $component = Livewire::actingAs(User::factory()->teacher()->create())->test(Study::class, ['unit' => $unit]);
+        $component = Livewire::actingAs(User::factory()->englishTeacher()->create())->test(Study::class, ['unit' => $unit]);
 
         $component->call('publish');
         $this->assertSame(TopicStatus::Published, $deck->fresh()->status);
@@ -234,7 +234,7 @@ class FlashcardTest extends TestCase
 
     public function test_a_teacher_preview_saves_no_progress(): void
     {
-        Livewire::actingAs(User::factory()->teacher()->create())
+        Livewire::actingAs(User::factory()->englishTeacher()->create())
             ->test(Study::class, ['unit' => $this->unit()])
             ->call('saveProgress', ['known' => ['shop']]);
 
@@ -249,7 +249,7 @@ class FlashcardTest extends TestCase
         FlashcardProgress::create(['user_id' => $student->id, 'curriculum_unit_id' => $unit->id, 'known' => ['shop'], 'quiz_stars' => 3]);
         $this->fakeDeck();
 
-        Livewire::actingAs(User::factory()->teacher()->create())->test(Study::class, ['unit' => $unit])->call('generate');
+        Livewire::actingAs(User::factory()->englishTeacher()->create())->test(Study::class, ['unit' => $unit])->call('generate');
 
         $this->assertSame(['shop'], FlashcardProgress::sole()->known);
     }

@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Enums\ClassDuty;
 use App\Enums\Companion;
+use App\Enums\StudentLevel;
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -28,6 +30,7 @@ class User extends Authenticatable
         'role',
         'locale',
         'companion',
+        'level',
     ];
 
     /**
@@ -48,15 +51,58 @@ class User extends Authenticatable
             'password' => 'hashed',
             'role' => UserRole::class,
             'companion' => Companion::class,
+            'level' => StudentLevel::class,
         ];
     }
 
     /**
-     * Classes this user teaches.
+     * The voice that reads everything aloud for this user: their companion's, or a default one for
+     * staff and for students who have not chosen yet.
      */
-    public function taughtClassrooms(): HasMany
+    public function speakingCompanion(): Companion
     {
-        return $this->hasMany(Classroom::class, 'teacher_id');
+        return $this->companion ?? Companion::default();
+    }
+
+    /**
+     * Students who have not chosen yet get the level the app was built for before levels existed.
+     */
+    public function learningLevel(): StudentLevel
+    {
+        return $this->level ?? StudentLevel::Average;
+    }
+
+    /**
+     * A student starts the journey by choosing a companion and a level.
+     */
+    public function mustChooseCompanion(): bool
+    {
+        return ! $this->role->canTeach() && ($this->companion === null || $this->level === null);
+    }
+
+    /**
+     * Classes this user works in as staff, with their duty in the pivot (AM-043).
+     */
+    public function staffedClassrooms(): BelongsToMany
+    {
+        return $this->belongsToMany(Classroom::class, 'classroom_staff')
+            ->withPivot('duty')
+            ->withTimestamps();
+    }
+
+    /**
+     * School leaders and anyone who teaches English to at least one class author lesson content;
+     * a homeroom teacher who does not teach English does not (AM-043).
+     */
+    public function teachesEnglish(): bool
+    {
+        if ($this->role->seesEverything()) {
+            return true;
+        }
+
+        // Asked by every authoring check on a page: one query per user per request.
+        return once(fn () => $this->role->canTeach()
+            && $this->staffedClassrooms()->wherePivot('duty', ClassDuty::EnglishTeacher->value)->exists());
     }
 
     /**

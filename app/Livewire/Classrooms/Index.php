@@ -26,9 +26,8 @@ class Index extends Component
         return [
             'name' => [
                 'required', 'string', 'max:50',
-                Rule::unique('classrooms', 'name')
-                    ->where('teacher_id', auth()->id())
-                    ->whereNull('deleted_at'),
+                // One school: class names are unique across the school.
+                Rule::unique('classrooms', 'name')->whereNull('deleted_at'),
             ],
             'grade' => ['nullable', 'integer', 'between:6,9'],
         ];
@@ -45,7 +44,7 @@ class Index extends Component
 
         $validated = $this->validate();
 
-        $classroom = auth()->user()->taughtClassrooms()->create([
+        $classroom = Classroom::create([
             'name' => trim($validated['name']),
             'grade' => $validated['grade'],
         ]);
@@ -58,7 +57,7 @@ class Index extends Component
     {
         $classrooms = Classroom::query()
             ->visibleTo(auth()->user())
-            ->with('teacher')
+            ->with(['staff' => fn ($q) => $q->orderBy('name')])
             ->withCount('students')
             ->orderBy('name')
             ->paginate(25);

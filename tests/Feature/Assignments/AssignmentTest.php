@@ -31,7 +31,7 @@ class AssignmentTest extends TestCase
         parent::setUp();
 
         $this->teacher = User::factory()->teacher()->create();
-        $this->classroom = Classroom::factory()->for($this->teacher, 'teacher')->create(['name' => '7A', 'grade' => 7]);
+        $this->classroom = Classroom::factory()->taughtBy($this->teacher)->create(['name' => '7A', 'grade' => 7]);
         $this->student = User::factory()->student()->create(['name' => 'Lê Minh Châu']);
         $this->classroom->students()->attach($this->student);
     }

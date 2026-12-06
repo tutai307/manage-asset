@@ -1,6 +1,6 @@
 # ADR-0006 — In-page Piper voice when the browser's voice does not start
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0008](0008-server-side-speech.md)
 - **Date:** 2026-10-21
 - **Deciders:** delivery lead, customer
 

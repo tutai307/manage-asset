@@ -24,7 +24,7 @@ class DemoClassSeederTest extends TestCase
         $classroom = Classroom::where('name', '6A')->sole();
 
         $this->assertSame(6, $classroom->grade);
-        $this->assertSame('gv.giaovien', $classroom->teacher->username);
+        $this->assertSame(['gv.giaovien'], $classroom->englishTeachers()->pluck('username')->all());
         $this->assertSame(30, $classroom->students()->count());
     }
 
@@ -63,7 +63,7 @@ class DemoClassSeederTest extends TestCase
 
         $this->assertTrue(Hash::check('chosen-by-admin', $admin->fresh()->password));
         $this->assertTrue(Hash::check('chosen-by-teacher', $teacher->fresh()->password));
-        $this->assertSame($teacher->id, Classroom::where('name', '6A')->sole()->teacher_id);
+        $this->assertSame([$teacher->id], Classroom::where('name', '6A')->sole()->englishTeachers()->pluck('users.id')->all());
     }
 
     public function test_a_missing_student_is_added_without_touching_the_others(): void

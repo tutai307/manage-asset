@@ -10,4 +10,7 @@ return [
     'password_reset' => 'New password created for :name.',
     'credentials_title' => 'New password to pass on to the teacher',
     'credentials_hint' => 'Passwords are shown only once. Copy them now.',
+
+    'classes' => 'Classes',
+    'no_classes' => 'Not assigned yet',
 ];

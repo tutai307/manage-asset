@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Actions\Classrooms\CreateStudentAccounts;
+use App\Enums\ClassDuty;
 use App\Enums\UserRole;
 use App\Models\Classroom;
 use App\Models\User;
@@ -40,10 +41,8 @@ class DemoClassSeeder extends Seeder
             $this->ensureStaffAccount('admin', 'Quản trị', UserRole::Admin);
             $teacher = $this->ensureStaffAccount('gv.giaovien', 'Giáo viên', UserRole::Teacher);
 
-            $classroom = Classroom::firstOrCreate(
-                ['teacher_id' => $teacher->id, 'name' => '6A'],
-                ['grade' => 6],
-            );
+            $classroom = Classroom::firstOrCreate(['name' => '6A'], ['grade' => 6]);
+            $classroom->staff()->syncWithoutDetaching([$teacher->id => ['duty' => ClassDuty::EnglishTeacher->value]]);
 
             $enrolled = $classroom->students()->withTrashed()->pluck('name')->all();
             $missing = array_values(array_diff(self::STUDENT_NAMES, $enrolled));

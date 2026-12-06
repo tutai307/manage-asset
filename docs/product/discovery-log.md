@@ -424,3 +424,96 @@ stars were mentioned in the option the customer chose, but the app stores no poi
 for earning them is a business rule, so none are shown until the customer decides it.
 
 **Backlog impact:** AM-036 and AM-037 created under new epic AM-E10.
+
+---
+
+## 2026-12-06 — Session 23: one companion for the whole journey, levels, instant voice
+
+**Learned — from the customer:**
+- The student should choose one of the four AI companions to accompany them through the whole
+  learning journey, and be able to switch to another one.
+- The chosen companion's voice must be the voice of every word and sound in the app, new words
+  included.
+- The companion should behave differently at four student levels, from weak to strong.
+- Loading the companions' voices is far too slow; sound must play smoothly and at once.
+
+**Diagnosis shared with the customer:** each companion voice ran inside the student's browser and
+downloaded about 60 MB on first use, then made every sentence on the student's own computer; word
+buttons used another, fixed voice.
+
+**Decided — confirmed by the customer:**
+- The **student chooses their own level**; four levels named plainly: Cơ bản, Trung bình, Khá, Giỏi
+  (Basic, Average, Good, Excellent).
+- A level changes **speech speed, sentence length and difficulty, Vietnamese support and how
+  mistakes are corrected** (all four offered aspects).
+- Speech is **made on the server and cached** (free, same voices), not by a paid voice service.
+
+**Assumptions made (told to the customer):** the student chooses the companion on the first visit
+and can change it from the account menu; staff pages use a default voice; students who already had
+a companion keep it and only pick a level; the three Vietnamese-support buttons on topic pages stay
+and only their starting position follows the level.
+
+**Backlog impact:** AM-038, AM-039, AM-040 and AM-041 created under new epic AM-E11.
+[ADR-0008](../architecture/adr/0008-server-side-speech.md) supersedes ADR-0006.
+
+---
+
+## 2026-12-06 — Session 24: the home page follows the school programme
+
+**Learned — from the customer:** the student home page should follow progress through the Global
+Success programme; the conversation topics are only extra practice. It should show how far the
+student is in the programme, suggest what to study today, and show assigned work.
+
+**Decided — confirmed by the customer:**
+- The unit being studied is **set by the teacher for the class**; without one, it is the first unit
+  the student has not finished.
+- A unit is **finished** when the student knows at least 80% of its words in the flashcards **and**
+  reaches at least 2 stars in its vocabulary quiz. Skill exercises do not count towards it.
+
+**Assumptions made:** today's plan has at most three tasks (words or quiz, the unit's open
+exercises, speaking on the unit's topic); a student ahead of the class is offered the next unit.
+
+**Backlog impact:** AM-042 created under AM-E07.
+
+---
+
+## 2026-12-07 — Session 25: teachers assigned to classes, homeroom teachers
+
+**Learned — from the customer:** teachers must be assigned to classes and managed by the school
+leadership (BGH) or the administrator. A class also has a homeroom teacher (GVCN); when the
+homeroom teacher does not teach English, they may only view the students and their learning in
+that class.
+
+**Decided — confirmed by the customer:**
+- School leadership and administrator are **one role** (the existing admin role, renamed).
+- **Only the class's English teacher** adds students and resets student passwords (answer as given;
+  see open question below).
+- A homeroom teacher who does not teach English sees **programme progress** and **exercise scores and
+  assignments** only — not AI conversations, not written answers.
+- A class may have **several English teachers** with equal rights.
+
+**Assumptions made:** a duty is per class, so one person can be English teacher of one class and
+homeroom teacher of another; English teacher rights win when both duties are held in one class; one
+homeroom teacher per class; teachers stop creating classes; existing class owners become the class's
+English teacher.
+
+**Follow-up, same day:** the school leader keeps adding students and resetting their passwords;
+who may read AI conversations stays as it is today (only the student).
+
+**Backlog impact:** AM-043, AM-044 and AM-045 created under new epic AM-E12.
+[ADR-0009](../architecture/adr/0009-class-duties.md) proposed.
+
+## 2026-12-08 — Session 26: streak bug and the class streak race
+
+**Customer report:** a student who had studied was told they had no streak.
+**Cause found:** the streak counted only role-play messages and revealed sentence meanings; flashcards,
+word quizzes and exercises were ignored, and flashcard progress kept only its latest day.
+**Decision:** every kind of practice records a learning day; past days are recovered where the data
+still exists.
+
+**Request:** a streak race by class.
+**Interpretation (@assumption, to confirm):** classmates race within their own class on the student
+home page, showing names and streak lengths only.
+
+**Backlog impact:** AM-046 (bug) and AM-047 created under AM-E11.
+

@@ -66,7 +66,7 @@ class ReadExerciseFromUploadTest extends TestCase
 
     public function test_a_photo_of_the_teachers_test_becomes_a_draft_they_own_with_doubtful_questions_marked(): void
     {
-        $teacher = User::factory()->teacher()->create();
+        $teacher = User::factory()->englishTeacher()->create();
         $this->fakeReading($this->readTest());
 
         $this->upload($teacher, [UploadedFile::fake()->image('de-kiem-tra.jpg', 1200, 1600)])
@@ -95,7 +95,7 @@ class ReadExerciseFromUploadTest extends TestCase
 
     public function test_only_the_image_is_sent_never_the_teachers_name(): void
     {
-        $teacher = User::factory()->teacher()->create(['name' => 'Nguyễn Thị Hoa', 'username' => 'gv.nguyenthihoa']);
+        $teacher = User::factory()->englishTeacher()->create(['name' => 'Nguyễn Thị Hoa', 'username' => 'gv.nguyenthihoa']);
         $this->fakeReading($this->readTest());
 
         $this->upload($teacher, [UploadedFile::fake()->image('de.png')])->call('readUpload');
@@ -125,7 +125,7 @@ class ReadExerciseFromUploadTest extends TestCase
         $withExif = substr($jpeg, 0, 2)."\xFF\xE1".pack('n', strlen($exif) + 2).$exif.substr($jpeg, 2);
         $file = UploadedFile::fake()->createWithContent('photo.jpg', $withExif);
 
-        $this->upload(User::factory()->teacher()->create(), [$file])->call('readUpload');
+        $this->upload(User::factory()->englishTeacher()->create(), [$file])->call('readUpload');
 
         $stored = Storage::disk('local')->get(SkillExercise::sole()->source_files['files'][0]);
         $this->assertStringNotContainsString('GPS-SECRET', $stored);
@@ -137,7 +137,7 @@ class ReadExerciseFromUploadTest extends TestCase
     {
         Http::fake();
 
-        $this->upload(User::factory()->teacher()->create(), [UploadedFile::fake()->image('de.jpg')], confirm: false)
+        $this->upload(User::factory()->englishTeacher()->create(), [UploadedFile::fake()->image('de.jpg')], confirm: false)
             ->call('readUpload')
             ->assertHasErrors(['confirmOwn', 'confirmNoStudents']);
 
@@ -149,7 +149,7 @@ class ReadExerciseFromUploadTest extends TestCase
     {
         Http::fake();
 
-        $this->upload(User::factory()->teacher()->create(), [
+        $this->upload(User::factory()->englishTeacher()->create(), [
             UploadedFile::fake()->image('page1.jpg'),
             UploadedFile::fake()->create('de.pdf', 100, 'application/pdf'),
         ])->call('readUpload')->assertHasErrors('files');
@@ -161,7 +161,7 @@ class ReadExerciseFromUploadTest extends TestCase
     {
         Http::fake();
 
-        $this->upload(User::factory()->teacher()->create(), [UploadedFile::fake()->create('de.docx', 50)])
+        $this->upload(User::factory()->englishTeacher()->create(), [UploadedFile::fake()->create('de.docx', 50)])
             ->call('readUpload')
             ->assertHasErrors('files.0');
 
@@ -172,7 +172,7 @@ class ReadExerciseFromUploadTest extends TestCase
     {
         $this->fakeReading($this->readTest());
 
-        $this->upload(User::factory()->teacher()->create(), [UploadedFile::fake()->createWithContent('de.pdf', "%PDF-1.4\n%fake test\n")])
+        $this->upload(User::factory()->englishTeacher()->create(), [UploadedFile::fake()->createWithContent('de.pdf', "%PDF-1.4\n%fake test\n")])
             ->call('readUpload')
             ->assertHasNoErrors();
 
@@ -183,7 +183,7 @@ class ReadExerciseFromUploadTest extends TestCase
     {
         Http::fake(['openrouter.ai/*' => Http::response([], 503)]);
 
-        $this->upload(User::factory()->teacher()->create(), [UploadedFile::fake()->image('de.jpg')])
+        $this->upload(User::factory()->englishTeacher()->create(), [UploadedFile::fake()->image('de.jpg')])
             ->call('readUpload')
             ->assertSee(__('skills.upload_failed'));
 
@@ -195,7 +195,7 @@ class ReadExerciseFromUploadTest extends TestCase
     {
         $this->fakeReading([...$this->readTest(), 'questions' => []]);
 
-        $this->upload(User::factory()->teacher()->create(), [UploadedFile::fake()->image('de.jpg')])
+        $this->upload(User::factory()->englishTeacher()->create(), [UploadedFile::fake()->image('de.jpg')])
             ->call('readUpload')
             ->assertSee(__('skills.upload_empty'));
 
@@ -204,7 +204,7 @@ class ReadExerciseFromUploadTest extends TestCase
 
     public function test_a_page_that_looks_like_the_textbook_is_flagged_in_the_editor(): void
     {
-        $teacher = User::factory()->teacher()->create();
+        $teacher = User::factory()->englishTeacher()->create();
         $this->fakeReading([...$this->readTest(), 'looks_like_textbook' => true]);
 
         $this->upload($teacher, [UploadedFile::fake()->image('de.jpg')])->call('readUpload');
@@ -218,14 +218,14 @@ class ReadExerciseFromUploadTest extends TestCase
 
     public function test_only_the_owner_can_open_the_original_file(): void
     {
-        $teacher = User::factory()->teacher()->create();
+        $teacher = User::factory()->englishTeacher()->create();
         $this->fakeReading($this->readTest());
         $this->upload($teacher, [UploadedFile::fake()->image('de.jpg')])->call('readUpload');
         $exercise = SkillExercise::sole();
 
         $this->actingAs($teacher)->get(route('exercises.source', [$exercise, 0]))->assertOk()->assertHeader('Content-Type', 'image/jpeg');
         $this->actingAs($teacher)->get(route('exercises.source', [$exercise, 5]))->assertNotFound();
-        $this->actingAs(User::factory()->teacher()->create())->get(route('exercises.source', [$exercise, 0]))->assertForbidden();
+        $this->actingAs(User::factory()->englishTeacher()->create())->get(route('exercises.source', [$exercise, 0]))->assertForbidden();
         $this->actingAs(User::factory()->student()->create())->get(route('exercises.source', [$exercise, 0]))->assertForbidden();
     }
 }

@@ -2,10 +2,18 @@
 
 namespace App\Livewire\Classrooms;
 
+use App\Actions\Classrooms\AssignStaff;
 use App\Actions\Classrooms\CreateStudentAccounts;
+use App\Actions\Classrooms\RemoveStaff;
 use App\Actions\Classrooms\ResetStudentPassword;
+use App\Actions\Classrooms\SetCurrentUnit;
+use App\Enums\ClassDuty;
+use App\Enums\UserRole;
 use App\Models\Classroom;
+use App\Models\CurriculumUnit;
+use App\Models\User;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -16,6 +24,11 @@ class Show extends Component
 
     #[Locked]
     public int $classroomId;
+
+    /** AM-044: the teacher and duty a school leader is about to assign. */
+    public string $staffUserId = '';
+
+    public string $staffDuty = 'english_teacher';
 
     /** One student name per line. */
     public string $studentNames = '';
@@ -66,6 +79,60 @@ class Show extends Component
         $this->dispatch('notify', message: __('classrooms.students_added', ['count' => $names->count()]));
     }
 
+    /**
+     * AM-042: the Global Success unit the class is studying; an empty value clears it.
+     */
+    public function setCurrentUnit(string $unitId, SetCurrentUnit $setCurrentUnit): void
+    {
+        $classroom = $this->classroom();
+        Gate::authorize('teach', $classroom);
+
+        $unit = $unitId === ''
+            ? null
+            : CurriculumUnit::query()->forGrade($classroom->grade)->findOrFail((int) $unitId);
+
+        $setCurrentUnit->handle($classroom, $unit);
+
+        $this->dispatch('notify', message: $unit
+            ? __('classrooms.current_unit_saved', ['unit' => $unit->label(), 'title' => $unit->title()])
+            : __('classrooms.current_unit_cleared'));
+    }
+
+    /**
+     * AM-044: a school leader gives a teacher a duty in this class.
+     */
+    public function assignStaff(AssignStaff $assignStaff): void
+    {
+        $classroom = $this->classroom();
+        Gate::authorize('assignStaff', $classroom);
+
+        $validated = $this->validate(
+            [
+                'staffUserId' => ['required', 'integer', Rule::exists('users', 'id')->where('role', UserRole::Teacher->value)->whereNull('deleted_at')],
+                'staffDuty' => ['required', Rule::enum(ClassDuty::class)],
+            ],
+            attributes: ['staffUserId' => __('classrooms.staff_teacher'), 'staffDuty' => __('classrooms.staff_duty')],
+        );
+
+        $teacher = User::query()->findOrFail($validated['staffUserId']);
+        $duty = ClassDuty::from($validated['staffDuty']);
+        $assignStaff->handle($classroom, $teacher, $duty);
+
+        $this->reset('staffUserId');
+        $this->dispatch('notify', message: __('classrooms.staff_assigned', ['name' => $teacher->name, 'duty' => $duty->label()]));
+    }
+
+    public function removeStaff(int $userId, string $duty, RemoveStaff $removeStaff): void
+    {
+        $classroom = $this->classroom();
+        Gate::authorize('assignStaff', $classroom);
+
+        $teacher = $classroom->staff()->where('users.id', $userId)->firstOrFail();
+        $removeStaff->handle($classroom, $teacher, ClassDuty::from($duty));
+
+        $this->dispatch('notify', message: __('classrooms.staff_removed', ['name' => $teacher->name]));
+    }
+
     public function resetPassword(int $studentId, ResetStudentPassword $resetStudentPassword): void
     {
         $classroom = $this->classroom();
@@ -89,6 +156,16 @@ class Show extends Component
         return view('livewire.classrooms.show', [
             'classroom' => $classroom,
             'students' => $classroom->students()->orderBy('name')->paginate(50),
+            'units' => CurriculumUnit::query()->forGrade($classroom->grade)->inOrder()->get(['id', 'grade', 'number', 'title_en', 'title_vi']),
+            'canTeach' => Gate::allows('teach', $classroom),
+            'canManageStudents' => Gate::allows('manageStudents', $classroom),
+            'myDuties' => $classroom->dutiesOf(auth()->user()),
+            'staff' => $classroom->staff()->orderBy('name')->get(['users.id', 'users.name']),
+            'canAssignStaff' => Gate::allows('assignStaff', $classroom),
+            'teachers' => Gate::allows('assignStaff', $classroom)
+                ? User::query()->where('role', UserRole::Teacher->value)->orderBy('name')->get(['id', 'name', 'username'])
+                : collect(),
+            'duties' => ClassDuty::cases(),
         ])->title(__('classrooms.class_name', ['name' => $classroom->name]));
     }
 

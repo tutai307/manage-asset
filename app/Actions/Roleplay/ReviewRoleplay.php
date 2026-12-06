@@ -3,6 +3,7 @@
 namespace App\Actions\Roleplay;
 
 use App\Enums\MessageRole;
+use App\Enums\StudentLevel;
 use App\Exceptions\AiUnavailableException;
 use App\Models\Conversation;
 use App\Models\ConversationMessage;
@@ -38,7 +39,7 @@ class ReviewRoleplay
         }
 
         $messages = [
-            ['role' => 'system', 'content' => $this->systemPrompt()],
+            ['role' => 'system', 'content' => $this->systemPrompt($conversation->user->learningLevel())],
             ['role' => 'user', 'content' => $this->sentenceList($sentences)],
         ];
 
@@ -80,13 +81,16 @@ class ReviewRoleplay
         });
     }
 
-    private function systemPrompt(): string
+    private function systemPrompt(StudentLevel $level): string
     {
-        return <<<'PROMPT'
+        // AM-041: how strictly sentences are marked follows the level the student chose.
+        $strictness = $level->reviewGuidance();
+
+        return <<<PROMPT
         You are an English teacher marking short sentences written by a Vietnamese lower-secondary student (CEFR A1-A2) during a role-play.
 
         For each numbered sentence, decide whether it is good enough for a real conversation.
-        Be encouraging: small slips that a listener would still understand count as good.
+        {$strictness}
 
         Reply with JSON only, no markdown fence, in exactly this shape:
         {

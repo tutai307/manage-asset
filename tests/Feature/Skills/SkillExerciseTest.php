@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Skills;
 
+use App\Enums\Companion;
 use App\Enums\SkillType;
 use App\Enums\TopicStatus;
 use App\Livewire\Curriculum\Show as UnitPage;
@@ -62,7 +63,7 @@ class SkillExerciseTest extends TestCase
 
     public function test_teacher_generates_a_reading_exercise_limited_to_the_unit_vocabulary(): void
     {
-        $teacher = User::factory()->teacher()->create();
+        $teacher = User::factory()->englishTeacher()->create();
         $unit = $this->unitWithFocus();
         $this->fakeReadingExercise();
 
@@ -89,7 +90,7 @@ class SkillExerciseTest extends TestCase
     public function test_generation_is_refused_until_the_teacher_has_entered_the_unit_vocabulary(): void
     {
         Http::fake();
-        $teacher = User::factory()->teacher()->create();
+        $teacher = User::factory()->englishTeacher()->create();
         $unit = CurriculumUnit::factory()->create(['focus_approved' => false]);
 
         Livewire::actingAs($teacher)
@@ -103,7 +104,7 @@ class SkillExerciseTest extends TestCase
 
     public function test_a_question_whose_answer_is_missing_from_its_options_is_dropped(): void
     {
-        $teacher = User::factory()->teacher()->create();
+        $teacher = User::factory()->englishTeacher()->create();
         $unit = $this->unitWithFocus();
         $payload = json_encode([
             'title_en' => 'A shopping trip', 'title_vi' => 'Đi mua sắm',
@@ -126,7 +127,7 @@ class SkillExerciseTest extends TestCase
 
     public function test_unparseable_answer_stores_nothing(): void
     {
-        $teacher = User::factory()->teacher()->create();
+        $teacher = User::factory()->englishTeacher()->create();
         $unit = $this->unitWithFocus();
         Http::fake(['openrouter.ai/*' => Http::response(['choices' => [['message' => ['content' => 'Here you go!']]]])]);
 
@@ -232,7 +233,7 @@ class SkillExerciseTest extends TestCase
 
     public function test_teacher_previews_but_cannot_hand_in(): void
     {
-        $teacher = User::factory()->teacher()->create();
+        $teacher = User::factory()->englishTeacher()->create();
         $exercise = SkillExercise::factory()->for($this->unitWithFocus(), 'unit')->create();
         $question = ExerciseQuestion::factory()->for($exercise, 'exercise')->create();
 
@@ -313,13 +314,14 @@ class SkillExerciseTest extends TestCase
     {
         $exercise = SkillExercise::factory()->listening()->for($this->unitWithFocus(), 'unit')->create();
 
-        // stopSpeaking() also stops the in-page voice used when the browser's own voice never starts.
+        // AM-039: the passage is read in the student's companion voice, at their level's speed.
         $this->actingAs($this->studentInGrade())
             ->get(route('exercises.show', $exercise))
             ->assertOk()
             ->assertSee('x-on:click="stopSpeaking()"', false)
-            ->assertDontSee('speechSynthesis.cancel()', false)
-            ->assertSee('data-speech-loading="'.e(__('common.speech_loading')).'"', false)
+            ->assertDontSee('speechSynthesis', false)
+            ->assertSee('data-speech-url="'.e(Companion::Miu->speechUrl()).'"', false)
+            ->assertSee('data-speech-rate="0.9"', false)
             ->assertSee('data-speech-failed="'.e(__('common.speech_failed')).'"', false);
     }
 }

@@ -4,28 +4,23 @@ namespace App\Policies;
 
 use App\Models\Assignment;
 use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 
 class AssignmentPolicy
 {
     /**
-     * A teacher sees results only for their own classes; an administrator for every class.
+     * Results are seen by everyone who may see the class's progress, homeroom teachers included.
      */
     public function view(User $user, Assignment $assignment): bool
     {
-        return $this->ownsClass($user, $assignment);
+        return Gate::forUser($user)->allows('viewProgress', $assignment->classroom);
     }
 
+    /**
+     * Withdrawing an assignment is teaching the class.
+     */
     public function delete(User $user, Assignment $assignment): bool
     {
-        return $this->ownsClass($user, $assignment);
-    }
-
-    private function ownsClass(User $user, Assignment $assignment): bool
-    {
-        if (! $user->role->canTeach()) {
-            return false;
-        }
-
-        return $user->role->seesEverything() || $assignment->classroom->teacher_id === $user->id;
+        return Gate::forUser($user)->allows('teach', $assignment->classroom);
     }
 }

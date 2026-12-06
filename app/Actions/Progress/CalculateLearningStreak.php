@@ -2,9 +2,7 @@
 
 namespace App\Actions\Progress;
 
-use App\Enums\MessageRole;
-use App\Models\ConversationMessage;
-use App\Models\PatternReveal;
+use App\Models\LearningDay;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -13,7 +11,7 @@ class CalculateLearningStreak
 {
     /**
      * Number of consecutive days, ending today or yesterday, on which the student practised
-     * (sent a role-play message or revealed a sentence meaning).
+     * anything: flashcards, a quiz, an exercise, a role-play message or a sentence meaning.
      */
     public function handle(User $student, ?CarbonImmutable $today = null): int
     {
@@ -21,7 +19,7 @@ class CalculateLearningStreak
         $today = ($today ?? CarbonImmutable::now($timezone))->startOfDay();
         $since = $today->subDays(60);
 
-        $activeDays = $this->activeDays($student, $since, $timezone);
+        $activeDays = $this->activeDays($student, $since);
 
         return self::countStreak($activeDays, $today);
     }
@@ -46,22 +44,12 @@ class CalculateLearningStreak
     /**
      * @return Collection<int, string>
      */
-    private function activeDays(User $student, CarbonImmutable $since, string $timezone): Collection
+    private function activeDays(User $student, CarbonImmutable $since): Collection
     {
-        $messageTimes = ConversationMessage::query()
-            ->where('role', MessageRole::Student->value)
-            ->where('created_at', '>=', $since->utc())
-            ->whereHas('conversation', fn ($query) => $query->where('user_id', $student->id))
-            ->pluck('created_at');
-
-        $revealTimes = PatternReveal::query()
+        return LearningDay::query()
             ->where('user_id', $student->id)
-            ->where('created_at', '>=', $since->utc())
-            ->pluck('created_at');
-
-        return $messageTimes->concat($revealTimes)
-            ->map(fn ($time) => $time->copy()->setTimezone($timezone)->toDateString())
-            ->unique()
-            ->values();
+            ->where('day', '>=', $since->toDateString())
+            ->pluck('day')
+            ->map(fn ($day) => $day->toDateString());
     }
 }

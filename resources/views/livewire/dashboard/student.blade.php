@@ -1,19 +1,24 @@
 @php
     $student = auth()->user();
-    $companion = $student->companion ?? App\Enums\Companion::Miu;
+    $companion = $student->speakingCompanion();
     $maxTurns = App\Models\Conversation::MAX_STUDENT_TURNS;
+    $current = $program['current'];
+    $currentUnit = $current['unit'] ?? null;
+    $plan = $program['plan'];
+    $unitCount = $program['units']->count();
 
-    // One clear next step: what the teacher is waiting for, then what was left half-way, then something new.
-    $unfinished = $recentConversations->first(fn ($c) => $c->student_turns < $maxTurns);
+    // AM-042: what the teacher is waiting for comes first, then today's task in the programme.
     $nextAssignment = $pendingAssignments->first();
-    $nextTopic = $suggestedTopics->first();
+    $firstTask = $plan[0] ?? null;
 
     [$nextText, $nextLabel, $nextUrl] = match (true) {
         $nextAssignment !== null => [__('dashboard.next_assignment', ['title' => $nextAssignment->exercise->title()]), __('dashboard.cta_assignment'), route('exercises.show', $nextAssignment->exercise)],
-        $unfinished !== null => [__('dashboard.next_conversation', ['title' => $unfinished->scenario->title()]), __('dashboard.cta_continue'), route('conversations.show', $unfinished)],
-        $nextTopic !== null => [__('dashboard.next_topic', ['title' => $nextTopic->title()]), __('dashboard.cta_topic'), route('topics.show', $nextTopic)],
+        $currentUnit !== null && $current['done'] => [__('dashboard.today_unit_done', ['unit' => $currentUnit->label()]), __('dashboard.cta_today'), $firstTask['url'] ?? route('curriculum.show', $currentUnit)],
+        $currentUnit !== null => [__('dashboard.today_unit', ['unit' => $currentUnit->label(), 'title' => $currentUnit->title()]), __('dashboard.cta_today'), $firstTask['url'] ?? route('curriculum.show', $currentUnit)],
         default => [__('dashboard.next_curriculum'), __('dashboard.cta_curriculum'), route('curriculum.index')],
     };
+
+    $unfinished = $recentConversations->first(fn ($c) => $c->student_turns < $maxTurns);
 @endphp
 
 <div class="space-y-8 sm:space-y-10">
@@ -45,33 +50,7 @@
             class="pointer-events-none absolute -right-6 -bottom-8 size-44 opacity-90 sm:right-4 sm:bottom-[-1.5rem] sm:size-60 sm:opacity-100" />
     </section>
 
-    {{-- Progress: four numbers, each in its own colour. --}}
-    <section aria-label="{{ __('dashboard.your_progress') }}">
-        <dl class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            @foreach ([
-                ['brand', 'book', __('dashboard.stat_topics'), $stats['topics'], '/ '.$totalTopics],
-                ['speaking', 'chat', __('dashboard.stat_roleplays'), $stats['roleplays'], null],
-                ['writing', 'send', __('dashboard.stat_messages'), $stats['messages'], null],
-                ['language', 'eye', __('dashboard.stat_reveals'), $stats['reveals'], null],
-            ] as [$tone, $icon, $label, $value, $suffix])
-                <div data-skill="{{ $tone }}" class="card flex items-center gap-3.5 p-4">
-                    <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-(--skill-soft) text-(--skill)">
-                        <x-icon :name="$icon" class="size-6" />
-                    </span>
-                    <div class="flex min-w-0 flex-col">
-                        <dt class="order-2 text-[13px] leading-tight font-bold text-ink-muted">{{ $label }}</dt>
-                        <dd class="order-1 flex items-baseline gap-1">
-                            <span class="text-2xl font-black tabular-nums">{{ $value }}</span>
-                            @if ($suffix)
-                                <span class="text-sm font-bold text-ink-subtle tabular-nums">{{ $suffix }}</span>
-                            @endif
-                        </dd>
-                    </div>
-                </div>
-            @endforeach
-        </dl>
-    </section>
-
+    {{-- Work the teacher assigned, nearest due date first. --}}
     @if ($pendingAssignments->isNotEmpty())
         <section aria-labelledby="assigned-title">
             <div class="mb-3 flex items-center justify-between gap-4">
@@ -83,7 +62,7 @@
             </div>
             <ul class="space-y-3">
                 @foreach ($pendingAssignments as $assignment)
-                    @php($skill = $assignment->exercise->skill)
+                    @php $skill = $assignment->exercise->skill; @endphp
                     <li wire:key="pending-{{ $assignment->id }}" data-skill="{{ $skill->value }}" class="card flex flex-wrap items-center gap-4 p-4">
                         <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-(--skill) text-white shadow-[0_var(--lift)_0_var(--skill-deep)]">
                             <x-icon :name="$skill->icon()" class="size-6" />
@@ -105,40 +84,39 @@
     @endif
 
     <div class="grid gap-8 lg:grid-cols-5">
-        <section class="lg:col-span-3" aria-labelledby="continue-title">
-            <div class="mb-3 flex items-center justify-between gap-4">
-                <h2 id="continue-title" class="text-xl font-black">{{ __('dashboard.continue') }}</h2>
-                <a href="{{ route('conversations.index') }}" class="btn-quiet">{{ __('dashboard.see_all') }}</a>
+        {{-- Today's tasks in the unit being studied. --}}
+        <section class="lg:col-span-3" aria-labelledby="today-title">
+            <div class="mb-3 flex items-baseline justify-between gap-4">
+                <h2 id="today-title" class="text-xl font-black">{{ __('dashboard.today_title') }}</h2>
+                @if ($currentUnit)
+                    <span class="text-sm font-bold text-ink-subtle">{{ __('dashboard.today_in_unit', ['unit' => $currentUnit->label()]) }}</span>
+                @endif
             </div>
 
-            @if ($recentConversations->isEmpty())
-                <div class="card flex flex-col items-center p-8 text-center">
-                    <span class="grid size-14 place-items-center rounded-2xl bg-skill-speaking-soft text-skill-speaking">
-                        <x-icon name="chat" class="size-7" />
-                    </span>
-                    <p class="mt-3 text-lg font-extrabold">{{ __('dashboard.no_conversations') }}</p>
-                    <p class="mt-1 text-sm font-semibold text-ink-muted">{{ __('dashboard.no_conversations_hint') }}</p>
-                    <a href="{{ route('topics.index') }}" class="btn-primary mt-5">{{ __('dashboard.start_learning') }}</a>
-                </div>
+            @if ($plan === [])
+                <p class="card p-6 text-sm font-semibold text-ink-muted">{{ __('dashboard.today_nothing') }}</p>
             @else
                 <ul class="space-y-3">
-                    @foreach ($recentConversations as $conversation)
-                        @php($progress = min(100, round($conversation->student_turns / $maxTurns * 100)))
-                        <li wire:key="recent-{{ $conversation->id }}">
-                            <a href="{{ route('conversations.show', $conversation) }}" class="card flex items-center gap-4 p-4 transition hover:border-brand-200 active:translate-y-(--lift) active:shadow-none">
-                                <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-ground text-2xl" aria-hidden="true">{{ $conversation->scenario->topic->emoji }}</span>
+                    @foreach ($plan as $task)
+                        @php
+                            [$tone, $icon, $title, $hint] = match ($task['kind']) {
+                                'words' => ['language', 'sparkles', __('dashboard.task_words', ['count' => $task['count']]), __('dashboard.task_words_hint')],
+                                'quiz' => ['language', 'check', __('dashboard.task_quiz', ['stars' => $task['stars']]), __('dashboard.task_quiz_hint')],
+                                'exercise' => [$task['exercise']->skill->value, $task['exercise']->skill->icon(), $task['exercise']->title(), __('dashboard.task_exercise_hint', ['skill' => $task['exercise']->skill->label()])],
+                                'speaking' => ['speaking', 'chat', __('dashboard.task_speaking', ['title' => $task['topic']->title()]), __('dashboard.task_speaking_hint')],
+                                'next_unit' => ['brand', 'academic', __('dashboard.task_next_unit', ['unit' => $task['unit']->label(), 'title' => $task['unit']->title()]), __('dashboard.task_next_unit_hint')],
+                            };
+                        @endphp
+                        <li wire:key="task-{{ $loop->index }}" data-skill="{{ $tone }}">
+                            <a href="{{ $task['url'] }}" class="card flex items-center gap-4 p-4 transition hover:border-(--skill) active:translate-y-(--lift) active:shadow-none">
+                                <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-(--skill) text-white shadow-[0_var(--lift)_0_var(--skill-deep)]">
+                                    <x-icon :name="$icon" class="size-6" />
+                                </span>
                                 <div class="min-w-0 flex-1">
-                                    <p class="truncate font-extrabold">{{ $conversation->scenario->title() }}</p>
-                                    <p class="truncate text-sm font-semibold text-ink-subtle">
-                                        {{ $conversation->scenario->topic->title() }} · {{ $conversation->updated_at->locale(app()->getLocale())->diffForHumans() }}
-                                    </p>
-                                    <div class="mt-2 flex items-center gap-2.5">
-                                        <div class="h-2.5 flex-1 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuenow="{{ $progress }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ __('roleplay.turns_label') }}">
-                                            <div class="h-full rounded-full bg-skill-speaking" style="width: {{ $progress }}%"></div>
-                                        </div>
-                                        <span class="text-xs font-extrabold text-ink-subtle tabular-nums">{{ $conversation->student_turns }}/{{ $maxTurns }}</span>
-                                    </div>
+                                    <p class="font-extrabold">{{ $title }}</p>
+                                    <p class="text-sm font-semibold text-ink-subtle">{{ $hint }}</p>
                                 </div>
+                                <x-icon name="arrow-right" class="size-5 text-(--skill-deep)" />
                             </a>
                         </li>
                     @endforeach
@@ -146,27 +124,164 @@
             @endif
         </section>
 
-        <section class="lg:col-span-2" aria-labelledby="suggested-title">
-            <h2 id="suggested-title" class="mb-3 text-xl font-black">{{ __('dashboard.suggested') }}</h2>
+        {{-- Progress: four numbers about the programme. --}}
+        <section class="lg:col-span-2" aria-label="{{ __('dashboard.your_progress') }}">
+            <h2 class="mb-3 text-xl font-black">{{ __('dashboard.your_progress') }}</h2>
+            <dl class="grid grid-cols-2 gap-3">
+                @foreach ([
+                    ['brand', 'academic', __('dashboard.stat_units'), $stats['units'], '/ '.$unitCount],
+                    ['language', 'sparkles', __('dashboard.stat_words'), $stats['words'], null],
+                    ['reading', 'check', __('dashboard.stat_exercises'), $stats['exercises'], null],
+                    ['speaking', 'chat', __('dashboard.stat_roleplays'), $stats['roleplays'], null],
+                ] as [$tone, $icon, $label, $value, $suffix])
+                    <div data-skill="{{ $tone }}" class="card flex flex-col gap-2 p-4">
+                        <span class="grid size-10 place-items-center rounded-xl bg-(--skill-soft) text-(--skill)">
+                            <x-icon :name="$icon" class="size-5" />
+                        </span>
+                        <div class="flex flex-col">
+                            <dt class="order-2 text-[13px] leading-tight font-bold text-ink-muted">{{ $label }}</dt>
+                            <dd class="order-1 flex items-baseline gap-1">
+                                <span class="text-2xl font-black tabular-nums">{{ $value }}</span>
+                                @if ($suffix)
+                                    <span class="text-sm font-bold text-ink-subtle tabular-nums">{{ $suffix }}</span>
+                                @endif
+                            </dd>
+                        </div>
+                    </div>
+                @endforeach
+            </dl>
 
-            @if ($suggestedTopics->isEmpty())
-                <p class="card p-6 text-sm font-semibold text-ink-muted">{{ __('dashboard.all_topics_done') }}</p>
-            @else
-                <ul class="space-y-3">
-                    @foreach ($suggestedTopics as $topic)
-                        <li wire:key="suggested-{{ $topic->id }}">
-                            <a href="{{ route('topics.show', $topic) }}" class="card flex items-center gap-4 p-4 transition hover:border-brand-200 active:translate-y-(--lift) active:shadow-none">
-                                <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-2xl" aria-hidden="true">{{ $topic->emoji }}</span>
-                                <div class="min-w-0 flex-1">
-                                    <p class="truncate font-extrabold">{{ $topic->title() }}</p>
-                                    <p class="text-sm font-semibold text-ink-subtle">{{ trans_choice('topics.pattern_count', $topic->sentence_patterns_count, ['count' => $topic->sentence_patterns_count]) }}</p>
-                                </div>
-                                <x-icon name="arrow-right" class="size-5 text-brand-600" />
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
+            {{-- The class streak race: who has practised the most days in a row. --}}
+            @if ($race)
+                <div class="card mt-4 p-4" data-skill="language" aria-labelledby="race-title">
+                    <h3 id="race-title" class="flex items-center gap-2 font-black">
+                        <x-icon name="fire" class="size-5 text-(--skill)" />
+                        {{ __('dashboard.race_title', ['class' => $race['classroom']]) }}
+                    </h3>
+
+                    @if ($race['leaders']->isEmpty())
+                        <p class="mt-2 text-sm font-semibold text-ink-muted">{{ __('dashboard.race_empty') }}</p>
+                    @else
+                        <ol class="mt-3 space-y-1.5">
+                            @foreach ($race['leaders'] as $row)
+                                <li wire:key="race-{{ $row['id'] }}" @class([
+                                    'flex items-center gap-3 rounded-xl px-3 py-2 text-sm',
+                                    'bg-(--skill-soft) font-extrabold' => $row['id'] === $race['me']['id'],
+                                    'font-semibold' => $row['id'] !== $race['me']['id'],
+                                ])>
+                                    <span class="w-6 text-center font-black tabular-nums">{{ match ($row['rank']) { 1 => '🥇', 2 => '🥈', 3 => '🥉', default => $row['rank'] } }}</span>
+                                    <span class="min-w-0 flex-1 truncate">{{ $row['name'] }}@if ($row['id'] === $race['me']['id']) <span class="text-ink-subtle">({{ __('dashboard.race_you') }})</span>@endif</span>
+                                    <span class="flex items-center gap-1 font-black tabular-nums text-(--skill-deep)"><x-icon name="fire" class="size-4" />{{ $row['streak'] }}</span>
+                                </li>
+                            @endforeach
+                        </ol>
+                    @endif
+
+                    @unless ($race['leaders']->contains('id', $race['me']['id']))
+                        <p class="mt-3 border-t border-line pt-3 text-sm font-semibold text-ink-muted">
+                            {{ $race['me']['streak'] > 0
+                                ? __('dashboard.race_me', ['rank' => $race['me']['rank'], 'total' => $race['total'], 'count' => $race['me']['streak']])
+                                : __('dashboard.race_me_none') }}
+                        </p>
+                    @endunless
+                </div>
             @endif
         </section>
     </div>
+
+    {{-- The Global Success programme of the grade: where the student is. --}}
+    @if ($unitCount > 0)
+        <section aria-labelledby="program-title" class="card p-5 sm:p-6">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <h2 id="program-title" class="text-xl font-black">{{ __('dashboard.program_title', ['grade' => $program['grade']]) }}</h2>
+                    <p class="mt-1 text-sm font-semibold text-ink-muted">
+                        {{ $program['setByTeacher'] && $currentUnit ? __('dashboard.program_set_by_teacher', ['unit' => $currentUnit->label()]) : __('dashboard.program_auto') }}
+                        {{ __('dashboard.program_done_rule') }}
+                    </p>
+                </div>
+                <a href="{{ route('curriculum.index') }}" class="btn-quiet">{{ __('dashboard.see_all') }}</a>
+            </div>
+
+            @php $percent = (int) round($program['doneCount'] / $unitCount * 100); @endphp
+            <div class="mt-4 flex items-center gap-3">
+                <div class="h-3 flex-1 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuenow="{{ $percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ __('dashboard.stat_units') }}">
+                    <div class="h-full rounded-full bg-good transition-all" style="width: {{ $percent }}%"></div>
+                </div>
+                <span class="text-sm font-extrabold tabular-nums">{{ $program['doneCount'] }}/{{ $unitCount }}</span>
+            </div>
+
+            <ol class="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+                @foreach ($program['units'] as $row)
+                    @php
+                        $isCurrent = $currentUnit?->is($row['unit']);
+                        $state = $row['done'] ? 'done' : ($isCurrent ? 'current' : 'todo');
+                    @endphp
+                    <li wire:key="unit-{{ $row['unit']->id }}">
+                        <a href="{{ route('curriculum.show', $row['unit']) }}" @if ($isCurrent) aria-current="step" @endif
+                            @class([
+                                'flex h-full items-center gap-3 rounded-2xl border-2 p-3 transition hover:border-brand-600',
+                                'border-good/40 bg-good/5' => $state === 'done',
+                                'border-brand-600 bg-brand-50 shadow-[0_var(--lift)_0_var(--color-brand-600)]' => $state === 'current',
+                                'border-line bg-surface' => $state === 'todo',
+                            ])>
+                            <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-ground text-xl" aria-hidden="true">{{ $row['unit']->emoji }}</span>
+                            <span class="min-w-0 flex-1">
+                                <span class="flex items-center gap-1.5 text-xs font-extrabold">
+                                    {{ $row['unit']->label() }}
+                                    @if ($state === 'done')
+                                        <span class="inline-flex items-center gap-0.5 text-good"><x-icon name="check" class="size-3.5" /> {{ __('dashboard.unit_done') }}</span>
+                                    @elseif ($state === 'current')
+                                        <span class="text-brand-700">· {{ __('dashboard.unit_current') }}</span>
+                                    @else
+                                        <span class="sr-only">{{ __('dashboard.unit_todo') }}</span>
+                                    @endif
+                                </span>
+                                <span class="block truncate text-sm font-bold">{{ $row['unit']->title() }}</span>
+                                @if ($row['words'] > 0)
+                                    <span class="block text-xs font-semibold text-ink-subtle tabular-nums">{{ __('dashboard.unit_words', ['known' => $row['known'], 'total' => $row['words']]) }}</span>
+                                @endif
+                            </span>
+                        </a>
+                    </li>
+                @endforeach
+            </ol>
+        </section>
+    @endif
+
+    {{-- Conversation topics: extra practice beyond the school programme. --}}
+    <section aria-labelledby="practice-title">
+        <div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <div>
+                <h2 id="practice-title" class="text-lg font-black">{{ __('dashboard.practice_title') }}</h2>
+                <p class="text-sm font-semibold text-ink-muted">{{ __('dashboard.practice_hint') }}</p>
+            </div>
+            <a href="{{ route('topics.index') }}" class="btn-quiet">{{ __('dashboard.see_all') }}</a>
+        </div>
+
+        <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            @if ($unfinished)
+                <li wire:key="practice-continue">
+                    <a href="{{ route('conversations.show', $unfinished) }}" class="card flex h-full items-center gap-3 p-3.5 transition hover:border-brand-200">
+                        <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-skill-speaking-soft text-xl" aria-hidden="true">{{ $unfinished->scenario->topic->emoji }}</span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block truncate text-sm font-extrabold">{{ __('dashboard.practice_continue', ['title' => $unfinished->scenario->title()]) }}</span>
+                            <span class="block text-xs font-semibold text-ink-subtle tabular-nums">{{ $unfinished->student_turns }}/{{ $maxTurns }}</span>
+                        </span>
+                    </a>
+                </li>
+            @endif
+            @foreach ($suggestedTopics as $topic)
+                <li wire:key="suggested-{{ $topic->id }}">
+                    <a href="{{ route('topics.show', $topic) }}" class="card flex h-full items-center gap-3 p-3.5 transition hover:border-brand-200">
+                        <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-xl" aria-hidden="true">{{ $topic->emoji }}</span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block truncate text-sm font-extrabold">{{ $topic->title() }}</span>
+                            <span class="block text-xs font-semibold text-ink-subtle">{{ trans_choice('topics.pattern_count', $topic->sentence_patterns_count, ['count' => $topic->sentence_patterns_count]) }}</span>
+                        </span>
+                    </a>
+                </li>
+            @endforeach
+        </ul>
+    </section>
 </div>

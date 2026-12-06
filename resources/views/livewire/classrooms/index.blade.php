@@ -4,6 +4,8 @@
         <p class="mt-1 text-sm text-ink-muted">{{ __('classrooms.subtitle') }}</p>
     </header>
 
+    {{-- AM-043: only school leaders create classes. --}}
+    @can('create', App\Models\Classroom::class)
     <section class="card p-5">
         <h2 class="font-semibold">{{ __('classrooms.create') }}</h2>
 
@@ -30,6 +32,7 @@
             </button>
         </form>
     </section>
+    @endcan
 
     <section>
         <h2 class="mb-3 section-title">
@@ -59,7 +62,13 @@
                                 </td>
                                 <td class="px-5 py-3 text-ink-muted tabular-nums">{{ $classroom->grade ?? '—' }}</td>
                                 <td class="px-5 py-3 text-ink-muted tabular-nums">{{ $classroom->students_count }}</td>
-                                <td class="px-5 py-3 text-ink-muted">{{ $classroom->teacher->name }}</td>
+                                <td class="px-5 py-3 text-ink-muted">
+                                    @forelse ($classroom->staff as $member)
+                                        <span class="block">{{ $member->name }} <span class="text-ink-subtle">· {{ App\Enums\ClassDuty::from($member->pivot->duty)->label() }}</span></span>
+                                    @empty
+                                        <span class="text-ink-subtle">{{ __('classrooms.no_staff') }}</span>
+                                    @endforelse
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>

@@ -2,13 +2,13 @@
 
 namespace App\Livewire;
 
+use App\Actions\Progress\BuildStreakRace;
+use App\Actions\Progress\BuildStudentProgram;
 use App\Actions\Progress\CalculateLearningStreak;
 use App\Enums\MessageRole;
 use App\Models\Assignment;
 use App\Models\Classroom;
 use App\Models\Conversation;
-use App\Models\ConversationMessage;
-use App\Models\PatternReveal;
 use App\Models\Topic;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -25,26 +25,26 @@ class Dashboard extends Component
                 ->title(__('nav.dashboard'));
         }
 
-        return view('livewire.dashboard.student', $this->studentData($user, $calculateStreak))
+        return view('livewire.dashboard.student', $this->studentData($user, $calculateStreak, app(BuildStudentProgram::class)))
             ->title(__('nav.dashboard'));
     }
 
-    private function studentData(User $student, CalculateLearningStreak $calculateStreak): array
+    private function studentData(User $student, CalculateLearningStreak $calculateStreak, BuildStudentProgram $buildProgram): array
     {
         $studentTurns = fn ($query) => $query->where('role', MessageRole::Student->value);
+        $program = $buildProgram->handle($student);
 
         return [
             'streak' => $calculateStreak->handle($student),
+            'race' => app(BuildStreakRace::class)->handle($student),
+            // AM-042: the Global Success programme comes first; topics are extra practice.
+            'program' => $program,
             'stats' => [
+                'units' => $program['doneCount'],
+                'words' => $program['units']->sum('known'),
+                'exercises' => $student->exerciseAttempts()->distinct()->count('skill_exercise_id'),
                 'roleplays' => $student->conversations()->count(),
-                'messages' => ConversationMessage::query()
-                    ->where('role', MessageRole::Student->value)
-                    ->whereHas('conversation', fn ($q) => $q->where('user_id', $student->id))
-                    ->count(),
-                'topics' => Topic::query()->published()->practisedBy($student)->count(),
-                'reveals' => PatternReveal::query()->where('user_id', $student->id)->count(),
             ],
-            'totalTopics' => Topic::query()->published()->count(),
             // AM-028: what the teacher is waiting for, nearest due date first.
             'pendingAssignments' => Assignment::query()
                 ->whereIn('classroom_id', $student->classrooms()->select('classrooms.id'))

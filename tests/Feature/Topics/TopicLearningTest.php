@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Topics;
 
+use App\Enums\StudentLevel;
 use App\Enums\SupportLevel;
 use App\Livewire\Topics\Index;
 use App\Livewire\Topics\Show;
@@ -29,7 +30,8 @@ class TopicLearningTest extends TestCase
 
     public function test_student_sees_english_and_vietnamese_at_full_support(): void
     {
-        $student = User::factory()->student()->create();
+        // AM-041: a Basic-level student opens the page with full Vietnamese support.
+        $student = User::factory()->student()->create(['level' => StudentLevel::Basic]);
         $topic = $this->shoppingTopic();
 
         $this->actingAs($student)
@@ -97,7 +99,7 @@ class TopicLearningTest extends TestCase
 
     public function test_teacher_can_preview_a_draft_topic(): void
     {
-        $teacher = User::factory()->teacher()->create();
+        $teacher = User::factory()->englishTeacher()->create();
         $draft = Topic::factory()->draft()->create(['slug' => 'weather', 'title_en' => 'Weather']);
 
         $this->actingAs($teacher)->get(route('topics.show', $draft))->assertOk()->assertSee('Weather');
@@ -118,7 +120,7 @@ class TopicLearningTest extends TestCase
     public function test_student_is_not_allowed_to_update_a_topic(): void
     {
         $student = User::factory()->student()->create();
-        $teacher = User::factory()->teacher()->create();
+        $teacher = User::factory()->englishTeacher()->create();
         $topic = $this->shoppingTopic();
 
         $this->assertTrue($student->cannot('update', $topic));

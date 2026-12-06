@@ -13,17 +13,17 @@ class FlashcardDeckPolicy
      */
     public function create(User $user): bool
     {
-        return $user->role->canTeach();
+        return $user->teachesEnglish();
     }
 
     public function update(User $user, FlashcardDeck $deck): bool
     {
-        return $user->role->canTeach();
+        return $user->teachesEnglish();
     }
 
     public function delete(User $user, FlashcardDeck $deck): bool
     {
-        return $user->role->canTeach();
+        return $user->teachesEnglish();
     }
 
     /**

@@ -53,7 +53,7 @@ class DashboardTest extends TestCase
     public function test_teacher_dashboard_shows_only_their_own_classes_and_students(): void
     {
         $teacher = User::factory()->teacher()->create();
-        $classroom = Classroom::factory()->for($teacher, 'teacher')->create(['name' => '7A']);
+        $classroom = Classroom::factory()->taughtBy($teacher)->create(['name' => '7A']);
         // Explicit content everywhere: faker text on the page could otherwise collide with the assertions.
         $topic = Topic::factory()->create(['title_vi' => 'Mua sắm', 'title_en' => 'Shopping']);
         $scenario = RoleplayScenario::factory()->for($topic)->create(['title_vi' => 'Mua áo phông']);

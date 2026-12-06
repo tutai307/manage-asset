@@ -33,7 +33,7 @@ class UnitPageActionsTest extends TestCase
         parent::setUp();
 
         $this->unit = CurriculumUnit::factory()->create(['grade' => 7]);
-        $this->teacher = User::factory()->teacher()->create();
+        $this->teacher = User::factory()->englishTeacher()->create();
     }
 
     private function ownedExercise(array $attributes = []): SkillExercise
@@ -77,7 +77,7 @@ class UnitPageActionsTest extends TestCase
     {
         $exercise = $this->ownedExercise();
         $shipped = SkillExercise::factory()->create(['curriculum_unit_id' => $this->unit->id]);
-        $other = User::factory()->teacher()->create();
+        $other = User::factory()->englishTeacher()->create();
 
         Livewire::actingAs($other)->test(UnitPage::class, ['unit' => $this->unit])->call('deleteExercise', $exercise->id)->assertForbidden();
         Livewire::actingAs($other)->test(UnitPage::class, ['unit' => $this->unit])->call('deleteExercise', $shipped->id)->assertForbidden();
