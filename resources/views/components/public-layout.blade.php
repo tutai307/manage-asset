@@ -16,16 +16,17 @@
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 
         @vite('resources/css/app.css')
     </head>
-    <body class="flex min-h-screen flex-col bg-ground font-sans text-ink antialiased">
-        <header class="sticky top-0 z-30 border-b border-line bg-surface">
+    {{-- The public face uses the student interface: it is what a student will see. --}}
+    <body data-theme="learn" class="flex min-h-screen flex-col bg-ground font-sans text-ink antialiased">
+        <header class="sticky top-0 z-30 border-b-2 border-line bg-surface">
             <div class="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3 sm:gap-4 sm:px-8">
                 <a href="{{ route('landing') }}" class="flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
-                    <span class="grid size-9 place-items-center rounded-lg bg-brand-600 text-sm font-bold text-white">EB</span>
-                    <span class="hidden text-base font-bold sm:inline">{{ __('common.app_name') }}</span>
+                    <span class="grid size-10 place-items-center rounded-2xl bg-brand-600 text-sm font-black text-white shadow-[0_3px_0_var(--color-brand-800)]">EB</span>
+                    <span class="hidden text-lg font-black text-brand-700 sm:inline">{{ __('common.app_name') }}</span>
                 </a>
 
                 <div class="ml-auto">
@@ -44,7 +45,7 @@
             {{ $slot }}
         </div>
 
-        <footer class="border-t border-line bg-surface">
+        <footer class="border-t-2 border-line bg-surface">
             <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-3 px-4 py-6 text-sm text-ink-muted sm:px-8">
                 <p>{{ __('common.app_name') }} · {{ __('auth.school_line') }}</p>
             </div>

@@ -3,21 +3,22 @@
     $lastLine = $conversation->messages->where('role', App\Enums\MessageRole::Assistant)->last()?->content;
     $initial = mb_strtoupper(mb_substr(Illuminate\Support\Str::afterLast(auth()->user()->name, ' '), 0, 1));
     $stageTheme = [
-        'miu' => 'from-orange-100 to-amber-50',
-        'robo' => 'from-sky-100 to-slate-100',
-        'dino' => 'from-lime-100 to-emerald-50',
-        'oli' => 'from-indigo-100 to-violet-50',
+        // One solid backdrop per companion, from the shared palette.
+        'miu' => 'bg-skill-language-soft',
+        'robo' => 'bg-skill-writing-soft',
+        'dino' => 'bg-skill-reading-soft',
+        'oli' => 'bg-skill-listening-soft',
     ];
 @endphp
 
-<div class="mx-auto max-w-3xl space-y-6" x-data="{ choosing: @js(! $companion) }">
-    <a href="{{ route('topics.show', $conversation->scenario->topic) }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted transition hover:text-ink">
+<div class="mx-auto max-w-3xl space-y-6" data-skill="speaking" x-data="{ choosing: @js(! $companion) }">
+    <a href="{{ route('topics.show', $conversation->scenario->topic) }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted transition hover:text-ink learn:font-extrabold">
         <x-icon name="arrow-left" class="size-4" /> {{ $conversation->scenario->topic->title() }}
     </a>
 
     {{-- AM-024: choose the cartoon companion; remembered for the next role-play --}}
     <section x-show="choosing" x-cloak class="card p-5" aria-labelledby="choose-title">
-        <h2 id="choose-title" class="font-semibold">{{ __('companions.choose_title') }}</h2>
+        <h2 id="choose-title" class="section-title">{{ __('companions.choose_title') }}</h2>
         <p class="mt-1 text-sm text-ink-muted">{{ __('companions.choose_hint') }}</p>
 
         <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -27,16 +28,16 @@
                     <button type="button" wire:click="chooseCompanion('{{ $option->value }}')" x-on:click="choosing = false"
                         aria-pressed="{{ $selected ? 'true' : 'false' }}"
                         @class([
-                            'flex h-full w-full flex-col items-center rounded-xl border bg-gradient-to-b p-3 text-center transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600',
+                            'flex h-full w-full flex-col items-center rounded-(--radius-card) border-2 p-3 text-center transition active:translate-y-[3px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600',
                             $stageTheme[$option->value],
-                            'border-brand-600 ring-2 ring-brand-600' => $selected,
-                            'border-line' => ! $selected,
+                            'border-brand-600 shadow-[0_4px_0_var(--color-brand-600)]' => $selected,
+                            'border-line shadow-[0_4px_0_var(--color-line)] hover:border-line-strong' => ! $selected,
                         ])>
                         <x-companion :companion="$option" class="size-24" />
-                        <span class="mt-2 font-semibold">{{ $option->name() }}</span>
+                        <span class="mt-2 font-semibold learn:text-lg learn:font-black">{{ $option->name() }}</span>
                         <span class="text-xs text-ink-muted">{{ $option->tagline() }}</span>
                         @if ($selected)
-                            <span class="mt-2 rounded-full bg-brand-600 px-2 py-0.5 text-xs font-semibold text-white">{{ __('companions.chosen') }}</span>
+                            <span class="pill mt-2 bg-brand-600 text-white">{{ __('companions.chosen') }}</span>
                         @endif
                     </button>
                 </li>
@@ -62,7 +63,7 @@
             <header class="flex items-start gap-3 border-b border-line px-5 py-4">
                 <span class="text-2xl" aria-hidden="true">{{ $conversation->scenario->topic->emoji }}</span>
                 <div class="min-w-0 flex-1">
-                    <h1 class="font-semibold">{{ $conversation->scenario->title() }}</h1>
+                    <h1 class="font-semibold learn:text-lg learn:font-black">{{ $conversation->scenario->title() }}</h1>
                     <p class="text-sm text-ink-muted">{{ $conversation->scenario->situation() }}</p>
                     {{-- Role names are English prompt text, so they are only shown in the English interface. --}}
                     @if (App\Enums\AppLocale::current() === App\Enums\AppLocale::English)
@@ -72,15 +73,15 @@
                     @endif
                 </div>
                 <p class="shrink-0 text-right text-xs text-ink-subtle">
-                    <span class="block text-base font-semibold text-ink tabular-nums">{{ $turnsUsed }}/{{ $maxTurns }}</span>
+                    <span class="block text-base font-semibold text-ink tabular-nums learn:text-xl learn:font-black learn:text-(--skill-deep)">{{ $turnsUsed }}/{{ $maxTurns }}</span>
                     {{ __('roleplay.turns_label') }}
                 </p>
             </header>
 
             {{-- The stage: the companion, its subtitle, and the student's own tile --}}
             <div x-bind:data-state="state"
-                class="relative flex min-h-[23rem] flex-col items-center justify-center bg-gradient-to-b px-4 pt-12 pb-16 {{ $stageTheme[$companion->value] }}">
-                <p class="absolute top-3 left-3 flex items-center gap-2 rounded-full bg-surface/85 px-3 py-1 text-xs font-semibold" role="status" aria-live="polite">
+                class="relative flex min-h-[23rem] flex-col items-center justify-center px-4 pt-12 pb-16 {{ $stageTheme[$companion->value] }}">
+                <p class="absolute top-3 left-3 flex items-center gap-2 rounded-full bg-surface px-3 py-1 text-xs font-semibold learn:font-extrabold" role="status" aria-live="polite">
                     <span x-show="inCall" class="size-2 rounded-full bg-good"></span>
                     <span x-show="state === 'ready' || state === 'ended'">{{ $companion->name() }}</span>
                     <span x-show="state === 'loading'" x-cloak>{{ __('companions.state_loading', ['name' => $companion->name()]) }}</span>
@@ -94,7 +95,7 @@
                     <span x-show="state === 'ready'" class="call-ring absolute inset-4 rounded-full bg-surface/70"></span>
                     <x-companion :companion="$companion" class="relative size-56 sm:size-64" />
                     <span x-show="state === 'thinking' || state === 'loading'" x-cloak
-                        class="absolute -top-2 right-2 flex gap-1 rounded-full bg-surface px-3 py-2 shadow" aria-hidden="true">
+                        class="absolute -top-2 right-2 flex gap-1 rounded-full bg-surface px-3 py-2 ring-2 ring-line" aria-hidden="true">
                         <span class="size-2 animate-bounce rounded-full bg-ink-subtle"></span>
                         <span class="size-2 animate-bounce rounded-full bg-ink-subtle [animation-delay:150ms]"></span>
                         <span class="size-2 animate-bounce rounded-full bg-ink-subtle [animation-delay:300ms]"></span>
@@ -102,7 +103,7 @@
                 </div>
 
                 <p x-show="subtitles && caption && inCall" x-cloak x-text="caption" lang="en"
-                    class="mt-4 max-w-md rounded-xl bg-ink/80 px-4 py-2 text-center text-[15px]/6 text-white"></p>
+                    class="mt-4 max-w-md rounded-2xl bg-ink px-4 py-2 text-center text-[15px]/6 text-white learn:text-base learn:font-bold"></p>
 
                 {{-- The student's own tile. What they say is not shown: the call is face to face,
                      and only the companion has subtitles. A ring runs down before it is sent. --}}
@@ -112,7 +113,7 @@
                         <span class="w-1 animate-pulse rounded-full bg-brand-600 [animation-delay:150ms]" style="height: 100%"></span>
                         <span class="w-1 animate-pulse rounded-full bg-brand-600 [animation-delay:300ms]" style="height: 65%"></span>
                     </span>
-                    <span class="relative grid size-14 shrink-0 place-items-center rounded-full p-1 shadow"
+                    <span class="relative grid size-14 shrink-0 place-items-center rounded-full p-1"
                         x-bind:style="sendCountdown > 0 ? `background: conic-gradient(var(--color-brand-600) ${sendCountdown * 360}deg, transparent 0)` : ''"
                         title="{{ __('roleplay.you') }}">
                         <span x-show="state === 'listening'" x-cloak class="call-ring absolute inset-0 rounded-full bg-brand-400"></span>
@@ -123,13 +124,13 @@
 
             <div class="border-t border-line px-5 py-4">
                 @if ($error)
-                    <p role="alert" class="mb-3 rounded-lg bg-bad-soft px-3.5 py-2.5 text-sm text-bad">{{ $error }}</p>
+                    <p role="alert" class="mb-3 rounded-(--radius-control) bg-bad-soft px-3.5 py-2.5 text-sm font-medium text-bad">{{ $error }}</p>
                 @endif
-                <p x-show="error" x-cloak x-text="error" role="alert" class="mb-3 rounded-lg bg-bad-soft px-3.5 py-2.5 text-sm text-bad"></p>
+                <p x-show="error" x-cloak x-text="error" role="alert" class="mb-3 rounded-(--radius-control) bg-bad-soft px-3.5 py-2.5 text-sm font-medium text-bad"></p>
 
                 {{-- Before the call --}}
                 <div x-show="state === 'ready'" class="flex flex-col items-center gap-2 text-center">
-                    <button type="button" x-on:click="start()" class="btn-primary bg-good px-6 py-3 text-base hover:bg-good/90">
+                    <button type="button" x-on:click="start()" class="btn-good px-7 py-3.5 text-base">
                         <x-icon name="phone" /> {{ __('companions.call_start', ['name' => $companion->name()]) }}
                     </button>
                     <p class="text-sm text-ink-subtle">{{ __('companions.call_start_hint') }}</p>
@@ -170,14 +171,14 @@
                         <span wire:loading.remove wire:target="suggest">{{ __('roleplay.hint') }}</span>
                         <span wire:loading wire:target="suggest">{{ __('roleplay.hint_loading') }}</span>
                     </button>
-                    <button type="button" x-on:click="end()" class="btn-primary bg-bad hover:bg-bad/90">
+                    <button type="button" x-on:click="end()" class="btn-bad">
                         <x-icon name="phone" class="size-4 rotate-[135deg]" /> {{ __('companions.call_end') }}
                     </button>
                 </div>
 
                 @if ($hint)
                     {{-- AM-008 --}}
-                    <div x-show="inCall" class="mt-3 rounded-lg border border-line bg-ground px-3.5 py-3">
+                    <div x-show="inCall" class="mt-3 rounded-(--radius-control) border border-line bg-ground px-3.5 py-3 learn:border-2">
                         <p class="label-eyebrow">{{ __('companions.say_it') }}</p>
                         <p lang="en" class="mt-1 font-medium">{{ $hint['english'] }}</p>
                         @if ($hint['vietnamese'])
@@ -207,7 +208,7 @@
                 </div>
 
                 {{-- After the call --}}
-                <div x-show="state === 'ended'" x-cloak class="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-good-soft px-4 py-3">
+                <div x-show="state === 'ended'" x-cloak class="flex flex-wrap items-center justify-between gap-3 rounded-(--radius-control) bg-good-soft px-4 py-3">
                     <p class="text-sm font-medium text-good">{{ $finished ? __('roleplay.finished') : __('companions.call_ended') }}</p>
                     <div class="flex flex-wrap gap-2">
                         @if ($canReview)
@@ -264,14 +265,14 @@
         <section class="card overflow-hidden" id="review">
             <header class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
                 <div>
-                    <h2 class="font-semibold">{{ __('review.title') }}</h2>
+                    <h2 class="section-title">{{ __('review.title') }}</h2>
                     <p class="text-sm text-ink-muted">
                         {{ __('review.scored', ['good' => $review->good_count, 'total' => $review->reviewed_count]) }} ·
                         <time datetime="{{ $review->created_at->toIso8601String() }}">{{ $review->created_at->setTimezone(config('app.display_timezone'))->format('d/m/Y H:i') }}</time>
                     </p>
                 </div>
                 @if ($review->reviewed_count > 0)
-                    <p class="rounded-full bg-ground px-3 py-1 text-sm font-semibold tabular-nums">{{ $review->good_count }}/{{ $review->reviewed_count }}</p>
+                    <p class="pill bg-good px-3 py-1 text-sm text-white tabular-nums">{{ $review->good_count }}/{{ $review->reviewed_count }}</p>
                 @endif
             </header>
 

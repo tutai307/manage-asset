@@ -1,38 +1,42 @@
 <div class="space-y-6">
-    <header class="border-b border-line pb-6">
-        <h1 class="text-2xl font-bold tracking-tight">{{ __('nav.conversations') }}</h1>
-        <p class="mt-1 text-sm text-ink-muted">{{ trans_choice('history.subtitle', $conversations->total(), ['count' => $conversations->total()]) }}</p>
+    <header class="page-header">
+        <h1 class="page-title">{{ __('nav.conversations') }}</h1>
+        <p class="mt-1 text-sm text-ink-muted learn:text-base learn:font-semibold">{{ trans_choice('history.subtitle', $conversations->total(), ['count' => $conversations->total()]) }}</p>
     </header>
 
     @if ($conversations->isEmpty())
-        <div class="card p-10 text-center">
-            <p class="font-medium">{{ __('dashboard.no_conversations') }}</p>
+        <div class="card flex flex-col items-center p-10 text-center">
+            <span class="hidden size-14 place-items-center rounded-2xl bg-skill-speaking-soft text-skill-speaking learn:grid">
+                <x-icon name="chat" class="size-7" />
+            </span>
+            <p class="font-medium learn:mt-3 learn:text-lg learn:font-black">{{ __('dashboard.no_conversations') }}</p>
             <p class="mt-1 text-sm text-ink-muted">{{ __('dashboard.no_conversations_hint') }}</p>
-            <a href="{{ route('topics.index') }}" class="btn-primary mt-4">{{ __('dashboard.start_learning') }}</a>
+            <a href="{{ route('topics.index') }}" class="btn-primary mt-5">{{ __('dashboard.start_learning') }}</a>
         </div>
     @else
-        <ul class="card divide-y divide-line" wire:loading.class="opacity-60">
+        <ul class="@learn space-y-3 @else card divide-y divide-line @endlearn" wire:loading.class="opacity-60">
             @foreach ($conversations as $conversation)
                 @php($turns = $conversation->student_turns)
-                @php($done = $turns >= App\Models\Conversation::MAX_STUDENT_TURNS)
+                @php($max = App\Models\Conversation::MAX_STUDENT_TURNS)
+                @php($done = $turns >= $max)
                 <li wire:key="conversation-{{ $conversation->id }}">
-                    <a href="{{ route('conversations.show', $conversation) }}" class="flex items-center gap-4 px-5 py-4 transition hover:bg-ground">
-                        <span class="grid size-10 shrink-0 place-items-center rounded-lg bg-ground text-xl" aria-hidden="true">{{ $conversation->scenario->topic->emoji }}</span>
+                    <a href="{{ route('conversations.show', $conversation) }}"
+                        class="flex items-center gap-4 transition @learn card p-4 hover:border-brand-200 active:translate-y-[3px] active:shadow-none @else px-4 py-3 hover:bg-ground @endlearn">
+                        <span class="text-lg learn:grid learn:size-12 learn:shrink-0 learn:place-items-center learn:rounded-2xl learn:bg-ground learn:text-2xl" aria-hidden="true">{{ $conversation->scenario->topic->emoji }}</span>
                         <div class="min-w-0 flex-1">
-                            <p class="truncate font-medium">{{ $conversation->scenario->title() }}</p>
-                            <p class="truncate text-sm text-ink-subtle">
+                            <p class="truncate text-sm font-medium learn:text-base learn:font-extrabold">{{ $conversation->scenario->title() }}</p>
+                            <p class="truncate text-xs text-ink-subtle learn:text-sm learn:font-semibold">
                                 {{ $conversation->scenario->topic->title() }} ·
                                 <time datetime="{{ $conversation->updated_at->toIso8601String() }}">{{ $conversation->updated_at->setTimezone(config('app.display_timezone'))->format('d/m/Y H:i') }}</time>
                             </p>
                         </div>
                         <span @class([
-                            'hidden shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium sm:inline-block',
+                            'pill hidden font-medium sm:inline-flex learn:font-extrabold',
                             'bg-good-soft text-good' => $done,
-                            'border border-line text-ink-muted' => ! $done,
+                            'bg-ground text-ink-muted' => ! $done,
                         ])>
-                            {{ $done ? __('history.finished') : __('history.in_progress', ['used' => $turns, 'max' => App\Models\Conversation::MAX_STUDENT_TURNS]) }}
+                            {{ $done ? __('history.finished') : __('history.in_progress', ['used' => $turns, 'max' => $max]) }}
                         </span>
-                        <x-icon name="arrow-right" class="size-4 text-ink-subtle" />
                     </a>
                 </li>
             @endforeach

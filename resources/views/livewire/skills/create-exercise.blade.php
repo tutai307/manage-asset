@@ -1,11 +1,11 @@
 <div class="mx-auto max-w-3xl space-y-6">
-    <header class="border-b border-line pb-5">
-        <h1 class="text-2xl font-bold tracking-tight">{{ __('skills.create_title') }}</h1>
+    <header class="page-header">
+        <h1 class="page-title">{{ __('skills.create_title') }}</h1>
         <p class="mt-1 text-sm text-ink-muted">{{ __('skills.create_hint') }}</p>
     </header>
 
     @if ($error)
-        <p role="alert" class="rounded-lg bg-bad-soft px-4 py-3 text-sm text-bad">{{ $error }}</p>
+        <p role="alert" class="rounded-(--radius-control) bg-bad-soft px-4 py-3 text-sm font-medium text-bad">{{ $error }}</p>
     @endif
 
     {{-- Who it is for --}}
@@ -43,11 +43,11 @@
     {{-- How --}}
     <fieldset class="grid gap-3 sm:grid-cols-2">
         <legend class="mb-2 text-sm font-semibold">{{ __('skills.method') }}</legend>
-        @foreach (['upload' => 'sparkles', 'manual' => 'pencil'] as $value => $icon)
+        @foreach (['upload', 'manual'] as $value)
             <label wire:key="method-{{ $value }}" class="card flex cursor-pointer gap-3 p-4 transition hover:border-line-strong has-checked:border-brand-600 has-checked:ring-2 has-checked:ring-brand-100">
                 <input type="radio" wire:model.live="method" value="{{ $value }}" class="mt-1 size-4 text-brand-600 focus:ring-brand-100">
                 <span>
-                    <span class="flex items-center gap-2 font-semibold"><x-icon :name="$icon" class="size-4 text-brand-600" /> {{ __("skills.method_{$value}") }}</span>
+                    <span class="font-semibold">{{ __("skills.method_{$value}") }}</span>
                     <span class="mt-1 block text-sm text-ink-muted">{{ __("skills.method_{$value}_hint") }}</span>
                 </span>
             </label>
@@ -56,19 +56,19 @@
 
     @if ($method === 'manual')
         <button type="button" wire:click="createBlank" wire:loading.attr="disabled" wire:target="createBlank" class="btn-primary">
-            <x-icon name="plus" class="size-4" /> {{ __('skills.create_manual_button') }}
+            {{ __('skills.create_manual_button') }}
         </button>
     @else
         <form wire:submit="readUpload" class="card space-y-5 p-5">
             @unless (in_array(App\Enums\SkillType::from($skill), $uploadSkills, true))
-                <p class="rounded-lg bg-warn-soft px-4 py-3 text-sm">{{ __('skills.upload_skill_hint') }}</p>
+                <p class="rounded-(--radius-control) bg-warn-soft px-4 py-3 text-sm font-medium">{{ __('skills.upload_skill_hint') }}</p>
             @endunless
 
             <div>
                 <label for="files" class="mb-1.5 block text-sm font-medium">{{ __('skills.files') }}</label>
                 <p class="mb-2 text-sm text-ink-subtle">{{ __('skills.files_hint') }}</p>
                 <input wire:model="files" id="files" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf"
-                    class="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:font-semibold file:text-brand-700 hover:file:bg-brand-100">
+                    class="block w-full text-sm file:mr-3 file:rounded-(--radius-control) file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:font-semibold file:text-brand-700 hover:file:bg-brand-100">
                 <p wire:loading wire:target="files" class="mt-2 text-sm text-ink-subtle">…</p>
                 @error('files') <p class="mt-1.5 text-sm text-bad">{{ $message }}</p> @enderror
                 @error('files.*') <p class="mt-1.5 text-sm text-bad">{{ $message }}</p> @enderror
@@ -107,7 +107,7 @@
 
             <div class="flex flex-wrap items-center gap-3">
                 <button type="submit" wire:loading.attr="disabled" wire:target="readUpload,files" class="btn-primary">
-                    <x-icon name="sparkles" class="size-4" /> {{ __('skills.read_upload') }}
+                    {{ __('skills.read_upload') }}
                 </button>
                 <p wire:loading wire:target="readUpload" class="text-sm text-ink-muted" role="status">{{ __('skills.reading_upload') }}</p>
             </div>

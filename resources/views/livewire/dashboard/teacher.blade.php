@@ -1,13 +1,10 @@
-<div class="space-y-10">
-    <header class="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
+<div class="space-y-8">
+    <header class="page-header flex flex-wrap items-end justify-between gap-4">
         <div>
-            <p class="text-sm text-ink-muted">{{ __('dashboard.hello') }}</p>
-            <h1 class="text-2xl font-bold tracking-tight">{{ auth()->user()->name }}</h1>
-            <p class="mt-1 text-sm text-ink-muted">{{ __('dashboard.teacher_intro') }}</p>
+            <h1 class="page-title">{{ __('nav.dashboard') }}</h1>
+            <p class="mt-1 text-sm text-ink-muted">{{ __('dashboard.hello') }}, {{ auth()->user()->name }}. {{ __('dashboard.teacher_intro') }}</p>
         </div>
-        <a href="{{ route('classrooms.index') }}" class="btn-primary">
-            <x-icon name="plus" class="size-4" /> {{ __('classrooms.create') }}
-        </a>
+        <a href="{{ route('classrooms.index') }}" class="btn-primary">{{ __('classrooms.create') }}</a>
     </header>
 
     <section aria-label="{{ __('dashboard.overview') }}">
@@ -19,9 +16,9 @@
         ]" />
     </section>
 
-    <div class="grid gap-10 lg:grid-cols-5">
+    <div class="grid gap-8 lg:grid-cols-5">
         <section class="lg:col-span-3">
-            <h2 class="mb-3 text-lg font-semibold">{{ __('dashboard.recent_activity') }}</h2>
+            <h2 class="mb-3 section-title">{{ __('dashboard.recent_activity') }}</h2>
 
             @if ($recentActivity->isEmpty())
                 <div class="card p-8 text-center">
@@ -31,8 +28,8 @@
             @else
                 <ul class="card divide-y divide-line">
                     @foreach ($recentActivity as $conversation)
-                        <li wire:key="activity-{{ $conversation->id }}" class="flex items-center gap-4 px-5 py-3.5">
-                            <span class="grid size-9 shrink-0 place-items-center rounded-full bg-brand-50 text-sm font-semibold text-brand-700" aria-hidden="true">
+                        <li wire:key="activity-{{ $conversation->id }}" class="flex items-center gap-3 px-4 py-2.5">
+                            <span class="grid size-7 shrink-0 place-items-center rounded-full bg-ground text-xs font-semibold text-ink-muted ring-1 ring-line" aria-hidden="true">
                                 {{ mb_strtoupper(mb_substr(Illuminate\Support\Str::afterLast($conversation->user->name, ' '), 0, 1)) }}
                             </span>
                             <div class="min-w-0 flex-1">
@@ -54,7 +51,7 @@
         <section class="lg:col-span-2 space-y-6">
             <div>
                 <div class="mb-3 flex items-baseline justify-between gap-4">
-                    <h2 class="text-lg font-semibold">{{ __('classrooms.title') }}</h2>
+                    <h2 class="section-title">{{ __('classrooms.title') }}</h2>
                     <a href="{{ route('classrooms.index') }}" class="btn-quiet">{{ __('dashboard.see_all') }}</a>
                 </div>
 
@@ -64,10 +61,9 @@
                     <ul class="card divide-y divide-line">
                         @foreach ($classrooms as $classroom)
                             <li wire:key="class-{{ $classroom->id }}">
-                                <a href="{{ route('classrooms.show', $classroom) }}" class="flex items-center gap-4 px-5 py-3.5 transition hover:bg-ground">
-                                    <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-ground text-sm font-semibold">{{ $classroom->name }}</span>
-                                    <p class="flex-1 text-sm text-ink-muted">{{ trans_choice('classrooms.student_total', $classroom->students_count, ['count' => $classroom->students_count]) }}</p>
-                                    <x-icon name="arrow-right" class="size-4 text-ink-subtle" />
+                                <a href="{{ route('classrooms.show', $classroom) }}" class="flex items-center justify-between gap-4 px-4 py-2.5 text-sm transition hover:bg-ground">
+                                    <span class="font-semibold text-brand-700">{{ $classroom->name }}</span>
+                                    <span class="text-ink-muted tabular-nums">{{ trans_choice('classrooms.student_total', $classroom->students_count, ['count' => $classroom->students_count]) }}</span>
                                 </a>
                             </li>
                         @endforeach
@@ -75,13 +71,9 @@
                 @endif
             </div>
 
-            <a href="{{ route('topics.index') }}" class="card flex items-center gap-4 px-5 py-4 transition hover:bg-ground">
-                <x-icon name="book" class="text-brand-600" />
-                <div class="flex-1">
-                    <p class="font-medium">{{ __('dashboard.topic_library') }}</p>
-                    <p class="text-sm text-ink-subtle">{{ trans_choice('dashboard.published_topics', $publishedTopics, ['count' => $publishedTopics]) }}</p>
-                </div>
-                <x-icon name="arrow-right" class="size-4 text-ink-subtle" />
+            <a href="{{ route('topics.index') }}" class="card flex items-center justify-between gap-4 px-4 py-3 text-sm transition hover:bg-ground">
+                <span class="font-medium">{{ __('dashboard.topic_library') }}</span>
+                <span class="text-ink-muted tabular-nums">{{ trans_choice('dashboard.published_topics', $publishedTopics, ['count' => $publishedTopics]) }}</span>
             </a>
         </section>
     </div>

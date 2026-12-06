@@ -37,4 +37,8 @@ return [
     'attempts' => 'Attempts',
     'last_attempt' => 'Last attempt',
     'class_average' => 'Class average',
+
+    'col_exercise' => 'Exercise',
+    'col_class' => 'Class',
+    'col_progress' => 'Progress',
 ];

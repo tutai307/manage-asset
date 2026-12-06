@@ -6,31 +6,41 @@
 @source '../**/*.js';
 
 /*
- * Design tokens.
+ * Two interfaces, chosen by role (AM-036, AM-037). The layout puts data-theme on <body>:
  *
- * Ground and lines are cool neutrals biased towards the brand hue, so greys read as chosen
- * rather than inherited. One accent (brand, a steel blue) carries interactive meaning; the
- * semantic colours below are reserved for state and are never used as decoration.
+ *   work  — teachers and administrators. Neutral surfaces, one accent, dense, flat.
+ *   learn — students. Warm ground, solid colour blocks, thick buttons that press down.
+ *
+ * Every token below is a CSS variable, so the learn theme only overrides values and the same
+ * markup serves both. Where a screen needs a different layout per theme, use the `learn:` and
+ * `work:` variants. Neither theme uses gradients, glass or decorative emoji (discovery Session 8).
  */
+@custom-variant learn (&:where([data-theme='learn'], [data-theme='learn'] *));
+@custom-variant work (&:where([data-theme='work'], [data-theme='work'] *));
+
 @theme {
     --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 
-    --color-ground: oklch(0.977 0.004 230);
+    --color-ground: oklch(0.975 0.002 255);
     --color-surface: #ffffff;
-    --color-line: oklch(0.912 0.006 230);
-    --color-line-strong: oklch(0.85 0.008 230);
+    --color-line: oklch(0.918 0.004 255);
+    --color-line-strong: oklch(0.86 0.006 255);
 
-    --color-ink: oklch(0.26 0.02 245);
-    --color-ink-muted: oklch(0.52 0.015 245);
-    --color-ink-subtle: oklch(0.64 0.012 245);
+    --color-ink: oklch(0.24 0.012 260);
+    --color-ink-muted: oklch(0.5 0.012 260);
+    --color-ink-subtle: oklch(0.63 0.01 260);
 
-    --color-brand-50: oklch(0.965 0.017 225);
-    --color-brand-100: oklch(0.925 0.035 225);
-    --color-brand-200: oklch(0.86 0.06 225);
-    --color-brand-600: oklch(0.52 0.115 231);
-    --color-brand-700: oklch(0.44 0.105 233);
-    --color-brand-900: oklch(0.29 0.07 235);
+    --color-brand-50: oklch(0.97 0.014 258);
+    --color-brand-100: oklch(0.93 0.032 258);
+    --color-brand-200: oklch(0.86 0.065 258);
+    --color-brand-300: oklch(0.77 0.1 258);
+    --color-brand-400: oklch(0.66 0.14 258);
+    --color-brand-500: oklch(0.57 0.16 258);
+    --color-brand-600: oklch(0.5 0.16 260);
+    --color-brand-700: oklch(0.43 0.145 262);
+    --color-brand-800: oklch(0.36 0.12 263);
+    --color-brand-900: oklch(0.27 0.08 265);
 
     /* Reserved for state only. */
     --color-good: oklch(0.55 0.12 155);
@@ -39,35 +49,211 @@
     --color-warn-soft: oklch(0.96 0.045 85);
     --color-bad: oklch(0.55 0.17 22);
     --color-bad-soft: oklch(0.96 0.03 22);
+
+    /* One fixed colour per skill. Always shown with the skill's name, never alone. */
+    --color-skill-language: oklch(0.72 0.17 55);
+    --color-skill-language-soft: oklch(0.96 0.04 70);
+    --color-skill-language-deep: oklch(0.5 0.14 45);
+    --color-skill-reading: oklch(0.66 0.16 150);
+    --color-skill-reading-soft: oklch(0.96 0.04 150);
+    --color-skill-reading-deep: oklch(0.45 0.12 152);
+    --color-skill-listening: oklch(0.6 0.19 295);
+    --color-skill-listening-soft: oklch(0.96 0.03 295);
+    --color-skill-listening-deep: oklch(0.43 0.17 295);
+    --color-skill-speaking: oklch(0.65 0.2 10);
+    --color-skill-speaking-soft: oklch(0.96 0.03 10);
+    --color-skill-speaking-deep: oklch(0.47 0.17 10);
+    --color-skill-writing: oklch(0.68 0.13 220);
+    --color-skill-writing-soft: oklch(0.96 0.03 220);
+    --color-skill-writing-deep: oklch(0.45 0.11 225);
+
+    --font-display: var(--font-sans);
 }
+
+/* Shape of the work theme: small radii, hairline borders, nothing lifts. */
+:root {
+    --radius-control: 0.375rem;
+    --radius-card: 0.5rem;
+    --border-card: 1px;
+    --lift: 0px;
+    --card-shadow: none;
+    --control-py: 0.5rem;
+    --control-px: 0.875rem;
+    --control-weight: 500;
+}
+
+[data-theme='learn'] {
+    --font-sans: 'Nunito', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
+
+    --color-ground: oklch(0.975 0.012 90);
+    --color-line: oklch(0.905 0.014 85);
+    --color-line-strong: oklch(0.84 0.018 85);
+
+    --color-ink: oklch(0.27 0.045 265);
+    --color-ink-muted: oklch(0.47 0.035 265);
+    --color-ink-subtle: oklch(0.6 0.025 265);
+
+    --color-brand-50: oklch(0.96 0.03 255);
+    --color-brand-100: oklch(0.92 0.055 255);
+    --color-brand-200: oklch(0.85 0.095 255);
+    --color-brand-300: oklch(0.77 0.14 255);
+    --color-brand-400: oklch(0.69 0.17 255);
+    --color-brand-500: oklch(0.63 0.19 256);
+    --color-brand-600: oklch(0.58 0.2 258);
+    --color-brand-700: oklch(0.51 0.2 260);
+    --color-brand-800: oklch(0.43 0.18 262);
+    --color-brand-900: oklch(0.31 0.12 265);
+
+    --radius-control: 0.875rem;
+    --radius-card: 1.25rem;
+    --border-card: 2px;
+    --lift: 4px;
+    --card-shadow: 0 3px 0 var(--color-line);
+    --control-py: 0.75rem;
+    --control-px: 1.25rem;
+    --control-weight: 800;
+}
+
+/* Sets --skill, --skill-soft and --skill-deep for anything inside, e.g. bg-(--skill). */
+[data-skill='language'] { --skill: var(--color-skill-language); --skill-soft: var(--color-skill-language-soft); --skill-deep: var(--color-skill-language-deep); }
+[data-skill='reading'] { --skill: var(--color-skill-reading); --skill-soft: var(--color-skill-reading-soft); --skill-deep: var(--color-skill-reading-deep); }
+[data-skill='listening'] { --skill: var(--color-skill-listening); --skill-soft: var(--color-skill-listening-soft); --skill-deep: var(--color-skill-listening-deep); }
+[data-skill='speaking'] { --skill: var(--color-skill-speaking); --skill-soft: var(--color-skill-speaking-soft); --skill-deep: var(--color-skill-speaking-deep); }
+[data-skill='writing'] { --skill: var(--color-skill-writing); --skill-soft: var(--color-skill-writing-soft); --skill-deep: var(--color-skill-writing-deep); }
+[data-skill='brand'] { --skill: var(--color-brand-600); --skill-soft: var(--color-brand-50); --skill-deep: var(--color-brand-800); }
 
 [x-cloak] {
     display: none !important;
 }
 
-/* A bordered surface. Shadow is spent only on things that float (menus, toasts). */
+/* A bordered surface. In the learn theme it sits on a flat 3px "base"; nothing uses blur shadows. */
 @utility card {
-    @apply rounded-xl border border-line bg-surface;
+    border-radius: var(--radius-card);
+    border: var(--border-card) solid var(--color-line);
+    background-color: var(--color-surface);
+    box-shadow: var(--card-shadow);
+}
+
+/* Buttons share one shape. --lift is 0 in the work theme and a solid base in the learn theme. */
+@utility btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-control);
+    padding: var(--control-py) var(--control-px);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--control-weight);
+    transition: background-color 0.15s, border-color 0.15s, transform 0.08s, box-shadow 0.08s;
+    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:opacity-50;
+
+    &:active:not(:disabled) {
+        transform: translateY(var(--lift));
+        box-shadow: none;
+    }
 }
 
 @utility btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply btn bg-brand-600 text-white hover:bg-brand-700;
+    box-shadow: 0 var(--lift) 0 var(--color-brand-800);
 }
 
 @utility btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-line-strong hover:bg-ground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600;
+    @apply btn border border-line-strong bg-surface text-ink hover:bg-ground;
+    box-shadow: 0 var(--lift) 0 var(--color-line-strong);
+}
+
+/* A button in a skill's colour; needs data-skill on it or an ancestor. */
+@utility btn-skill {
+    @apply btn text-white;
+    background-color: var(--skill);
+    box-shadow: 0 var(--lift) 0 var(--skill-deep);
+
+    &:hover:not(:disabled) {
+        filter: brightness(1.05);
+    }
+}
+
+/* Start and end a call: state colours, with a base in the same hue. */
+@utility btn-good {
+    @apply btn bg-good text-white hover:brightness-105;
+    box-shadow: 0 var(--lift) 0 oklch(0.42 0.1 155);
+}
+
+@utility btn-bad {
+    @apply btn bg-bad text-white hover:brightness-105;
+    box-shadow: 0 var(--lift) 0 oklch(0.42 0.14 22);
 }
 
 @utility btn-quiet {
-    @apply inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-brand-700 transition hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600;
+    @apply inline-flex items-center gap-1.5 rounded-(--radius-control) px-2.5 py-1.5 text-sm font-semibold text-brand-700 transition hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600;
 }
 
 @utility form-input {
-    @apply block w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-ink transition placeholder:text-ink-subtle focus:border-brand-600 focus:ring-2 focus:ring-brand-100 focus:outline-none;
+    @apply block w-full rounded-(--radius-control) bg-surface px-3 py-2 text-ink transition placeholder:text-ink-subtle focus:border-brand-600 focus:ring-2 focus:ring-brand-100 focus:outline-none;
+    border: var(--border-card) solid var(--color-line-strong);
 }
 
 @utility label-eyebrow {
     @apply text-xs font-semibold tracking-wide text-ink-subtle uppercase;
+}
+
+/* Page heading: compact and ruled for teachers, large and open for students. */
+@utility page-header {
+    @apply border-b border-line pb-5 learn:border-0 learn:pb-1;
+}
+
+@utility page-title {
+    @apply text-xl font-semibold tracking-tight learn:text-3xl learn:font-black;
+}
+
+/* Section heading inside a page. */
+@utility section-title {
+    @apply text-base font-semibold learn:text-xl learn:font-black;
+}
+
+/* Every data table: tinted header, even cell padding, hairline rows. */
+@utility data-table {
+    @apply w-full text-left text-sm;
+
+    & thead {
+        @apply border-b border-line bg-ground text-xs text-ink-muted;
+    }
+
+    & th {
+        @apply px-4 py-2.5 font-medium whitespace-nowrap;
+    }
+
+    & td {
+        @apply px-4 py-2.5;
+    }
+
+    & tbody tr {
+        @apply border-b border-line last:border-0;
+    }
+}
+
+/* A short status or category label. Colour comes from the surrounding text and background classes. */
+@utility pill {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap;
+}
+
+/* The learn theme's answer feedback and new-content entrance. */
+@keyframes learn-rise {
+    0% { transform: translateY(8px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+}
+
+@utility rise {
+    animation: learn-rise 0.35s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rise {
+        animation: none;
+    }
 }
 
 /*
@@ -212,6 +398,89 @@
 @media (prefers-reduced-motion: reduce) {
     .fc-shake,
     .fc-pop {
+        animation: none;
+    }
+}
+
+/*
+ * Loading feedback (resources/js/feedback.js).
+ *
+ * The bar runs along the top while any request is pending. Livewire marks the element that sent a
+ * request with data-loading, so every button and form shows a spinner without per-screen code.
+ */
+#loading-bar {
+    position: fixed;
+    inset: 0 auto auto 0;
+    z-index: 60;
+    height: 3px;
+    width: 0;
+    background-color: var(--color-brand-600);
+    opacity: 0;
+    pointer-events: none;
+}
+
+[data-theme='learn'] #loading-bar {
+    height: 4px;
+    border-radius: 0 9999px 9999px 0;
+}
+
+#loading-bar[data-active] {
+    width: 85%;
+    opacity: 1;
+    transition: width 8s cubic-bezier(0.1, 0.7, 0.2, 1), opacity 0.1s;
+}
+
+#loading-bar[data-done] {
+    width: 100%;
+    opacity: 0;
+    transition: width 0.2s ease-out, opacity 0.3s 0.15s;
+}
+
+@keyframes spin-once {
+    to { transform: rotate(360deg); }
+}
+
+:is(button, a)[data-loading],
+form[data-loading] button[type='submit'] {
+    cursor: progress;
+    opacity: 0.85;
+    pointer-events: none;
+}
+
+:is(button, a)[data-loading]::before,
+form[data-loading] button[type='submit']::before {
+    content: '';
+    display: inline-block;
+    flex-shrink: 0;
+    width: 1em;
+    height: 1em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 9999px;
+    vertical-align: -0.125em;
+    animation: spin-once 0.7s linear infinite;
+}
+
+/* How long a toast has left; it stops while the pointer rests on the toast. */
+@keyframes toast-timer {
+    from { width: 100%; }
+    to { width: 0; }
+}
+
+.toast-timer {
+    animation: toast-timer linear forwards;
+}
+
+.toast:hover .toast-timer {
+    animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #loading-bar[data-active] {
+        transition: none;
+    }
+
+    .toast-timer {
         animation: none;
     }
 }

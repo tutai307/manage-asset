@@ -23,4 +23,9 @@ return [
         'partial' => 'Gợi ý',
         'english' => 'Chỉ tiếng Anh',
     ],
+
+    'col_topic' => 'Chủ đề',
+    'col_patterns' => 'Mẫu câu',
+    'col_scenarios' => 'Tình huống',
+    'col_status' => 'Trạng thái',
 ];

@@ -14,4 +14,7 @@ return [
         'teacher' => 'Giáo viên',
         'student' => 'Học sinh',
     ],
+
+    'close' => 'Đóng',
+    'offline' => 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại nhé.',
 ];

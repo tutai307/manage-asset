@@ -6,117 +6,176 @@
 
         <title>{{ $title ?? config('app.name') }} · {{ __('common.app_name') }}</title>
 
+        @php($user = auth()->user())
+        {{-- The interface follows the role, not the page (AM-036, AM-037). --}}
+        @php($learn = ! $user->role->canTeach()) {{-- Same rule as @learn in AppServiceProvider. --}}
+
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+        @if ($learn)
+            <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+        @else
+            <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+        @endif
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
 
         @livewireStyles
     </head>
-    <body class="min-h-screen bg-ground font-sans text-ink antialiased" x-data="{ sidebarOpen: false }"
-        data-speech-loading="{{ __('common.speech_loading') }}" data-speech-failed="{{ __('common.speech_failed') }}" x-on:keydown.escape.window="sidebarOpen = false">
-        @php($user = auth()->user())
+    <body data-theme="{{ $learn ? 'learn' : 'work' }}" class="min-h-screen bg-ground font-sans text-ink antialiased" x-data="{ sidebarOpen: false }"
+        data-speech-loading="{{ __('common.speech_loading') }}" data-speech-failed="{{ __('common.speech_failed') }}" data-offline="{{ __('common.offline') }}" x-on:keydown.escape.window="sidebarOpen = false">
+        <div id="loading-bar" aria-hidden="true"></div>
 
         <div x-show="sidebarOpen" x-cloak x-transition.opacity x-on:click="sidebarOpen = false"
             class="fixed inset-0 z-30 bg-ink/30 lg:hidden"></div>
 
         <aside id="sidebar"
-            class="fixed inset-y-0 left-0 z-40 flex w-68 flex-col border-r border-line bg-surface transition-transform duration-200 lg:translate-x-0"
+            @class([
+                'fixed inset-y-0 left-0 z-40 flex flex-col bg-surface transition-transform duration-200 lg:translate-x-0',
+                'w-72 border-r-2 border-line' => $learn,
+                'w-60 border-r border-line' => ! $learn,
+            ])
             x-bind:class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
             aria-label="{{ __('common.main_nav') }}">
 
-            <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+            <div @class(['flex items-center justify-between gap-3', 'px-5 pt-6 pb-4' => $learn, 'h-14 border-b border-line px-4' => ! $learn])>
                 <a href="{{ route('home') }}" class="flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
-                    <span class="grid size-9 place-items-center rounded-lg bg-brand-600 text-sm font-bold text-white">EB</span>
-                    <span class="text-base font-bold">{{ __('common.app_name') }}</span>
+                    @if ($learn)
+                        <span class="grid size-11 place-items-center rounded-2xl bg-brand-600 text-base font-black text-white shadow-[0_4px_0_var(--color-brand-800)]">EB</span>
+                        <span class="text-xl font-black tracking-tight text-brand-700">{{ __('common.app_name') }}</span>
+                    @else
+                        <span class="grid size-7 place-items-center rounded-md bg-ink text-[11px] font-bold text-white">EB</span>
+                        <span class="text-sm font-semibold">{{ __('common.app_name') }}</span>
+                    @endif
                 </a>
                 <button type="button" class="rounded-lg p-2 text-ink-muted hover:bg-ground lg:hidden" x-on:click="sidebarOpen = false" aria-label="{{ __('nav.close_menu') }}">
                     <x-icon name="x" />
                 </button>
             </div>
 
-            <nav class="flex-1 space-y-6 overflow-y-auto px-3 py-5">
-                <div class="space-y-0.5">
-                    <p class="label-eyebrow px-3 pb-2">{{ __('nav.section_learn') }}</p>
-                    <x-nav-link :href="route('home')" icon="home" :active="request()->routeIs('home')">{{ __('nav.dashboard') }}</x-nav-link>
+            <nav @class(['flex-1 overflow-y-auto', 'space-y-1.5 px-4 py-3' => $learn, 'space-y-5 px-2.5 py-4' => ! $learn])>
+                @if ($learn)
+                    <x-nav-link :href="route('home')" icon="home" :active="request()->routeIs('home')">{{ __('nav.home') }}</x-nav-link>
                     <x-nav-link :href="route('curriculum.index')" icon="academic" :active="request()->routeIs('curriculum.*')">{{ __('nav.curriculum') }}</x-nav-link>
                     <x-nav-link :href="route('flashcards.index')" icon="sparkles" :active="request()->routeIs('flashcards.*')">{{ __('nav.flashcards') }}</x-nav-link>
                     <x-nav-link :href="route('topics.index')" icon="book" :active="request()->routeIs('topics.*')">{{ __('nav.topics') }}</x-nav-link>
                     <x-nav-link :href="route('conversations.index')" icon="chat" :active="request()->routeIs('conversations.*')">{{ __('nav.conversations') }}</x-nav-link>
-                    @unless ($user->role->canTeach())
-                        <x-nav-link :href="route('assignments.index')" icon="check" :active="request()->routeIs('assignments.*')">{{ __('nav.assigned') }}</x-nav-link>
-                    @endunless
-                </div>
+                    <x-nav-link :href="route('assignments.index')" icon="check" :active="request()->routeIs('assignments.*')">{{ __('nav.assigned') }}</x-nav-link>
+                @else
+                    <x-nav-link :href="route('home')" icon="home" :active="request()->routeIs('home')">{{ __('nav.dashboard') }}</x-nav-link>
 
-                @can('viewAny', App\Models\Classroom::class)
+                    @can('viewAny', App\Models\Classroom::class)
+                        <div class="space-y-0.5">
+                            <p class="px-2.5 pb-1 text-[11px] font-semibold tracking-wider text-ink-subtle uppercase">{{ __('nav.section_teach') }}</p>
+                            <x-nav-link :href="route('classrooms.index')" icon="user-group" :active="request()->routeIs('classrooms.*')">{{ __('nav.classrooms') }}</x-nav-link>
+                            <x-nav-link :href="route('assignments.index')" icon="check" :active="request()->routeIs('assignments.*')">{{ __('nav.assignments') }}</x-nav-link>
+                            <x-nav-link :href="route('exercises.create')" icon="plus" :active="request()->routeIs('exercises.create')">{{ __('nav.new_exercise') }}</x-nav-link>
+                            @can('manageTeachers', App\Models\User::class)
+                                <x-nav-link :href="route('teachers.index')" icon="identification" :active="request()->routeIs('teachers.*')">{{ __('nav.teachers') }}</x-nav-link>
+                            @endcan
+                        </div>
+                    @endcan
+
                     <div class="space-y-0.5">
-                        <p class="label-eyebrow px-3 pb-2">{{ __('nav.section_teach') }}</p>
-                        <x-nav-link :href="route('classrooms.index')" icon="users" :active="request()->routeIs('classrooms.*')">{{ __('nav.classrooms') }}</x-nav-link>
-                        <x-nav-link :href="route('assignments.index')" icon="check" :active="request()->routeIs('assignments.*')">{{ __('nav.assignments') }}</x-nav-link>
-                        <x-nav-link :href="route('exercises.create')" icon="plus" :active="request()->routeIs('exercises.create')">{{ __('nav.new_exercise') }}</x-nav-link>
-                        @can('manageTeachers', App\Models\User::class)
-                            <x-nav-link :href="route('teachers.index')" icon="users" :active="request()->routeIs('teachers.*')">{{ __('nav.teachers') }}</x-nav-link>
-                        @endcan
+                        <p class="px-2.5 pb-1 text-[11px] font-semibold tracking-wider text-ink-subtle uppercase">{{ __('nav.section_content') }}</p>
+                        <x-nav-link :href="route('curriculum.index')" icon="academic" :active="request()->routeIs('curriculum.*')">{{ __('nav.curriculum') }}</x-nav-link>
+                        <x-nav-link :href="route('flashcards.index')" icon="sparkles" :active="request()->routeIs('flashcards.*')">{{ __('nav.flashcards') }}</x-nav-link>
+                        <x-nav-link :href="route('topics.index')" icon="book" :active="request()->routeIs('topics.*')">{{ __('nav.topics') }}</x-nav-link>
+                        <x-nav-link :href="route('conversations.index')" icon="chat" :active="request()->routeIs('conversations.*')">{{ __('nav.conversations_staff') }}</x-nav-link>
                     </div>
-                @endcan
+                @endif
             </nav>
 
-            <div class="border-t border-line p-3">
-                <div class="flex items-center justify-between gap-2 px-2 pb-3">
-                    <span class="text-xs font-medium text-ink-subtle">{{ __('common.language') }}</span>
-                    <x-locale-switcher />
-                </div>
-
-                <div class="flex items-center gap-3 rounded-lg px-2 py-2">
-                    <span class="grid size-9 shrink-0 place-items-center rounded-full bg-brand-50 text-sm font-semibold text-brand-700">
-                        {{ mb_strtoupper(mb_substr(Illuminate\Support\Str::afterLast($user->name, ' '), 0, 1)) }}
-                    </span>
-                    <div class="min-w-0 flex-1">
-                        <p class="truncate text-sm font-semibold">{{ $user->name }}</p>
-                        <p class="truncate text-xs text-ink-subtle">{{ $user->role->label() }}</p>
+            {{-- Account: one button that opens a short, labelled menu. --}}
+            <div @class(['relative', 'p-4' => $learn, 'border-t border-line p-2.5' => ! $learn]) x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
+                <div x-show="open" x-cloak x-transition.origin.bottom
+                    @class([
+                        'absolute inset-x-2.5 bottom-full z-10 mb-1 overflow-hidden bg-surface py-1',
+                        'rounded-2xl border-2 border-line shadow-[0_4px_0_var(--color-line)]' => $learn,
+                        'rounded-md border border-line shadow-lg' => ! $learn,
+                    ])>
+                    <div class="flex items-center justify-between gap-2 px-3 py-2">
+                        <span class="text-xs font-medium text-ink-subtle">{{ __('common.language') }}</span>
+                        <x-locale-switcher />
                     </div>
-                    <a href="{{ route('account.password') }}" class="rounded-lg p-2 text-ink-subtle transition hover:bg-ground hover:text-ink" title="{{ __('nav.change_password') }}" aria-label="{{ __('nav.change_password') }}">
-                        <x-icon name="key" />
-                    </a>
+                    <a href="{{ route('account.password') }}" class="block px-3 py-2 text-sm hover:bg-ground">{{ __('nav.change_password') }}</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" class="rounded-lg p-2 text-ink-subtle transition hover:bg-ground hover:text-bad" title="{{ __('auth.sign_out') }}" aria-label="{{ __('auth.sign_out') }}">
-                            <x-icon name="logout" />
-                        </button>
+                        <button type="submit" class="block w-full px-3 py-2 text-left text-sm text-bad hover:bg-bad-soft">{{ __('auth.sign_out') }}</button>
                     </form>
                 </div>
+
+                <button type="button" x-on:click="open = ! open" x-bind:aria-expanded="open" aria-haspopup="true"
+                    @class([
+                        'flex w-full items-center gap-3 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600',
+                        'rounded-2xl border-2 border-line px-3 py-2.5 hover:bg-ground' => $learn,
+                        'rounded-md px-2 py-1.5 hover:bg-ground' => ! $learn,
+                    ])>
+                    <span @class([
+                        'grid shrink-0 place-items-center rounded-full font-bold',
+                        'size-10 bg-brand-100 text-base text-brand-700' => $learn,
+                        'size-7 bg-ground text-xs text-ink-muted ring-1 ring-line' => ! $learn,
+                    ])>
+                        {{ mb_strtoupper(mb_substr(Illuminate\Support\Str::afterLast($user->name, ' '), 0, 1)) }}
+                    </span>
+                    <span class="min-w-0 flex-1">
+                        <span @class(['block truncate', 'text-sm font-extrabold' => $learn, 'text-[13px] font-medium' => ! $learn])>{{ $user->name }}</span>
+                        <span class="block truncate text-xs text-ink-subtle">{{ $user->role->label() }}</span>
+                    </span>
+                    <span class="sr-only">{{ __('nav.account_menu') }}</span>
+                </button>
             </div>
         </aside>
 
-        <div class="lg:pl-68">
-            <header class="sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-surface px-4 py-3 lg:hidden">
+        <div @class(['lg:pl-72' => $learn, 'lg:pl-60' => ! $learn])>
+            <header @class([
+                'sticky top-0 z-20 flex items-center gap-3 bg-surface px-4 lg:hidden',
+                'border-b-2 border-line py-3' => $learn,
+                'h-14 border-b border-line' => ! $learn,
+            ])>
                 <button type="button" class="rounded-lg p-2 text-ink-muted hover:bg-ground" x-on:click="sidebarOpen = true"
                     aria-controls="sidebar" x-bind:aria-expanded="sidebarOpen" aria-label="{{ __('nav.open_menu') }}">
                     <x-icon name="menu" class="size-6" />
                 </button>
-                <span class="font-bold">{{ __('common.app_name') }}</span>
+                <span @class(['font-black text-brand-700' => $learn, 'text-sm font-semibold' => ! $learn])>{{ __('common.app_name') }}</span>
             </header>
 
-            <main class="mx-auto max-w-5xl px-4 py-8 sm:px-8 sm:py-10">
+            <main @class([
+                'mx-auto px-4',
+                'max-w-5xl pt-6 pb-28 sm:px-8 sm:pt-10 lg:pb-12' => $learn,
+                'max-w-6xl py-6 sm:px-8 sm:py-8' => ! $learn,
+            ])>
                 {{ $slot }}
             </main>
         </div>
 
-        {{-- The single notification mechanism: components dispatch "notify". --}}
-        <div
-            x-data="{ show: false, message: '', timer: null }"
-            x-on:notify.window="message = $event.detail.message; show = true; clearTimeout(timer); timer = setTimeout(() => show = false, 4000)"
-            x-show="show"
-            x-cloak
-            x-transition
-            role="status"
-            aria-live="polite"
-            class="fixed right-4 bottom-4 z-50 flex max-w-sm items-center gap-2.5 rounded-lg border border-line bg-surface px-4 py-3 text-sm font-medium shadow-lg"
-        >
-            <x-icon name="check" class="size-5 text-good" />
-            <span x-text="message"></span>
-        </div>
+        @if ($learn)
+            {{-- Phones: the five places a student goes most, always one tap away. --}}
+            <nav class="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t-2 border-line bg-surface px-1 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] lg:hidden" aria-label="{{ __('common.main_nav') }}">
+                @foreach ([
+                    ['home', 'home', 'home', __('nav.home')],
+                    ['curriculum.index', 'curriculum.*', 'academic', __('nav.short_curriculum')],
+                    ['flashcards.index', 'flashcards.*', 'sparkles', __('nav.short_flashcards')],
+                    ['topics.index', 'topics.*', 'book', __('nav.short_topics')],
+                    ['assignments.index', 'assignments.*', 'check', __('nav.short_assigned')],
+                ] as [$route, $pattern, $icon, $label])
+                    @php($here = request()->routeIs($pattern))
+                    <a href="{{ route($route) }}" @if ($here) aria-current="page" @endif
+                        @class([
+                            'flex flex-col items-center gap-0.5 rounded-xl py-1 text-[11px] font-extrabold transition',
+                            'text-brand-700' => $here,
+                            'text-ink-subtle hover:text-ink' => ! $here,
+                        ])>
+                        <span @class(['grid h-7 w-12 place-items-center rounded-full', 'bg-brand-100' => $here])>
+                            <x-icon :name="$icon" class="size-5" />
+                        </span>
+                        {{ $label }}
+                    </a>
+                @endforeach
+            </nav>
+        @endif
+
+        <x-toaster />
 
         @livewireScripts
     </body>

@@ -1,72 +1,82 @@
 <div class="space-y-8">
-    <header class="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
+    <header class="page-header flex flex-wrap items-end justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold tracking-tight">{{ __('flashcards.title') }}</h1>
-            <p class="mt-1 max-w-prose text-sm text-ink-muted">{{ __('flashcards.subtitle') }}</p>
+            <h1 class="page-title">{{ __('flashcards.title') }}</h1>
+            <p class="mt-1 max-w-prose text-sm text-ink-muted learn:text-base learn:font-semibold">{{ __('flashcards.subtitle') }}</p>
         </div>
 
-        @if ($canChooseGrade)
-            <div role="group" aria-label="{{ __('curriculum.choose_grade') }}" class="inline-flex rounded-lg border border-line p-0.5">
-                @foreach ($grades as $g)
-                    <button type="button" wire:click="setGrade({{ $g }})" aria-pressed="{{ (int) $grade === $g ? 'true' : 'false' }}"
-                        @class([
-                            'rounded-md px-3 py-1.5 text-sm transition',
-                            'bg-brand-600 font-semibold text-white' => (int) $grade === $g,
-                            'font-medium text-ink-muted hover:text-ink' => (int) $grade !== $g,
-                        ])>
-                        {{ __('curriculum.grade_short', ['grade' => $g]) }}
-                    </button>
-                @endforeach
-            </div>
-        @else
-            <p class="rounded-lg bg-brand-50 px-3 py-1.5 text-sm font-medium text-brand-700">{{ __('curriculum.grade_n', ['grade' => $grade]) }}</p>
-        @endif
+        <x-grade-picker :grades="$grades" :grade="$grade" :can-choose="$canChooseGrade" />
     </header>
 
     @foreach ($units as $term => $termUnits)
-        <section>
-            <h2 class="label-eyebrow mb-3">{{ __('curriculum.term', ['term' => $term]) }}</h2>
+        <section aria-labelledby="deck-term-{{ $term }}">
+            <h2 id="deck-term-{{ $term }}" class="label-eyebrow mb-3 learn:text-sm learn:font-black learn:text-ink-muted">{{ __('curriculum.term', ['term' => $term]) }}</h2>
 
-            <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach ($termUnits as $unit)
-                    @php
-                        $total = $unit->vocabulary_count;
-                        $knownCount = min($known[$unit->id] ?? 0, $total);
-                        $grammarCount = count($unit->flashcardDeck?->grammar ?? []);
-                    @endphp
-                    <li wire:key="deck-{{ $unit->id }}">
-                        <a href="{{ route('flashcards.show', $unit) }}"
-                            class="card flex h-full flex-col gap-3 p-4 transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md">
-                            <div class="flex items-start gap-3">
-                                <span class="grid size-11 shrink-0 place-items-center rounded-lg bg-ground text-2xl" aria-hidden="true">{{ $unit->emoji }}</span>
-                                <div class="min-w-0">
-                                    <p class="text-xs font-semibold text-ink-subtle tabular-nums">{{ $unit->label() }}</p>
-                                    <p class="font-medium leading-snug">{{ $unit->title() }}</p>
-                                </div>
-                            </div>
-
-                            <div class="mt-auto space-y-2">
-                                @if ($total > 0)
-                                    <div class="h-1.5 overflow-hidden rounded-full bg-ground" aria-hidden="true">
-                                        <div class="h-full rounded-full bg-good" style="width: {{ round($knownCount / $total * 100) }}%"></div>
+            @learn
+                {{-- Vocabulary is the language skill, so decks wear its colour. --}}
+                <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-skill="language">
+                    @foreach ($termUnits as $unit)
+                        @php
+                            $total = $unit->vocabulary_count;
+                            $knownCount = min($known[$unit->id] ?? 0, $total);
+                            $allKnown = $total > 0 && $knownCount === $total;
+                        @endphp
+                        <li wire:key="deck-{{ $unit->id }}">
+                            <a href="{{ route('flashcards.show', $unit) }}" class="card flex h-full flex-col gap-4 p-4 transition hover:border-(--skill) active:translate-y-[3px] active:shadow-none">
+                                <div class="flex items-start gap-3.5">
+                                    <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-(--skill-soft) text-3xl" aria-hidden="true">{{ $unit->emoji }}</span>
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-black tracking-wide text-(--skill-deep) uppercase tabular-nums">{{ $unit->label() }}</p>
+                                        <p class="text-lg leading-snug font-black">{{ $unit->title() }}</p>
                                     </div>
-                                    <p class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-muted">
-                                        <span>{{ __('flashcards.known_of', ['known' => $knownCount, 'total' => $total]) }}</span>
-                                        @if ($grammarCount > 0)
-                                            <span>{{ __('flashcards.grammar_count', ['count' => $grammarCount]) }}</span>
-                                        @endif
-                                        @if ($unit->flashcardDeck && ! $unit->flashcardDeck->status->isVisibleToStudents())
-                                            <span class="rounded-full bg-warn-soft px-2 font-medium text-warn">{{ __('flashcards.draft') }}</span>
-                                        @endif
-                                    </p>
+                                </div>
+
+                                <div class="mt-auto">
+                                    @if ($total > 0)
+                                        <div class="flex items-center gap-2.5">
+                                            <div class="h-3 flex-1 overflow-hidden rounded-full bg-line" aria-hidden="true">
+                                                <div @class(['h-full rounded-full', 'bg-good' => $allKnown, 'bg-(--skill)' => ! $allKnown]) style="width: {{ round($knownCount / $total * 100) }}%"></div>
+                                            </div>
+                                            <span class="text-xs font-black text-ink-subtle tabular-nums">{{ $knownCount }}/{{ $total }}</span>
+                                        </div>
+                                        <p class="mt-1.5 text-xs font-bold text-ink-muted">{{ __('flashcards.known_of', ['known' => $knownCount, 'total' => $total]) }}</p>
+                                    @else
+                                        <p class="text-sm font-bold text-ink-subtle">{{ __('flashcards.no_words') }}</p>
+                                    @endif
+                                </div>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            @else
+                <ul class="card divide-y divide-line">
+                    @foreach ($termUnits as $unit)
+                        @php($grammarCount = count($unit->flashcardDeck?->grammar ?? []))
+                        <li wire:key="deck-{{ $unit->id }}">
+                            <a href="{{ route('flashcards.show', $unit) }}" class="flex items-center gap-4 px-4 py-3 text-sm transition hover:bg-ground">
+                                <span class="w-14 shrink-0 text-xs font-medium text-ink-subtle tabular-nums">{{ $unit->label() }}</span>
+                                <span aria-hidden="true">{{ $unit->emoji }}</span>
+                                <span class="min-w-0 flex-1 truncate font-medium">{{ $unit->title() }}</span>
+                                <span class="hidden text-xs text-ink-muted tabular-nums sm:inline">
+                                    {{ $unit->vocabulary_count > 0 ? trans_choice('flashcards.word_count', $unit->vocabulary_count, ['count' => $unit->vocabulary_count]) : __('flashcards.no_words') }}
+                                    @if ($grammarCount > 0)
+                                        · {{ __('flashcards.grammar_count', ['count' => $grammarCount]) }}
+                                    @endif
+                                </span>
+                                @if ($unit->flashcardDeck)
+                                    <span @class([
+                                        'pill font-medium',
+                                        'bg-good-soft text-good' => $unit->flashcardDeck->status->isVisibleToStudents(),
+                                        'bg-warn-soft text-warn' => ! $unit->flashcardDeck->status->isVisibleToStudents(),
+                                    ])>{{ $unit->flashcardDeck->status->label() }}</span>
                                 @else
-                                    <p class="text-xs text-ink-subtle">{{ __('flashcards.no_words') }}</p>
+                                    <span class="pill bg-ground font-medium text-ink-subtle">{{ __('flashcards.no_deck') }}</span>
                                 @endif
-                            </div>
-                        </a>
-                    </li>
-                @endforeach
-            </ul>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            @endlearn
         </section>
     @endforeach
 </div>

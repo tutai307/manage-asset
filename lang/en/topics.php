@@ -23,4 +23,9 @@ return [
         'partial' => 'Hints',
         'english' => 'English only',
     ],
+
+    'col_topic' => 'Topic',
+    'col_patterns' => 'Patterns',
+    'col_scenarios' => 'Scenarios',
+    'col_status' => 'Status',
 ];

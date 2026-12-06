@@ -1,6 +1,6 @@
 <div class="space-y-8">
-    <header class="border-b border-line pb-6">
-        <h1 class="text-2xl font-bold tracking-tight">{{ __('classrooms.title') }}</h1>
+    <header class="page-header">
+        <h1 class="page-title">{{ __('classrooms.title') }}</h1>
         <p class="mt-1 text-sm text-ink-muted">{{ __('classrooms.subtitle') }}</p>
     </header>
 
@@ -32,7 +32,7 @@
     </section>
 
     <section>
-        <h2 class="mb-3 text-lg font-semibold">
+        <h2 class="mb-3 section-title">
             {{ __('classrooms.list') }}
             <span class="font-normal text-ink-subtle tabular-nums">({{ $classrooms->total() }})</span>
         </h2>
@@ -41,9 +41,9 @@
             <p class="card p-8 text-center text-sm text-ink-muted">{{ __('classrooms.empty') }}</p>
         @else
             <div class="card overflow-x-auto" wire:loading.class="opacity-60">
-                <table class="w-full text-left text-sm">
+                <table class="data-table">
                     <caption class="sr-only">{{ __('classrooms.list') }}</caption>
-                    <thead class="border-b border-line text-xs text-ink-subtle">
+                    <thead>
                         <tr>
                             <th scope="col" class="px-5 py-3 font-medium">{{ __('classrooms.name') }}</th>
                             <th scope="col" class="px-5 py-3 font-medium">{{ __('classrooms.grade') }}</th>
@@ -51,7 +51,7 @@
                             <th scope="col" class="px-5 py-3 font-medium">{{ __('classrooms.teacher') }}</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-line">
+                    <tbody>
                         @foreach ($classrooms as $classroom)
                             <tr wire:key="classroom-{{ $classroom->id }}" class="transition hover:bg-ground">
                                 <td class="px-5 py-3">

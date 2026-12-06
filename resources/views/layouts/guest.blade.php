@@ -6,46 +6,80 @@
 
         <title>{{ $title ?? config('app.name') }} · {{ __('common.app_name') }}</title>
 
+        {{-- Students sign in on the student interface, staff on the work one (AM-036, AM-037). --}}
+        @php($learn = ! request()->routeIs('login.staff'))
+
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+        @if ($learn)
+            <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+        @else
+            <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+        @endif
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
 
         @livewireStyles
     </head>
-    <body class="min-h-screen bg-ground font-sans text-ink antialiased">
+    <body data-theme="{{ $learn ? 'learn' : 'work' }}" class="min-h-screen bg-ground font-sans text-ink antialiased">
+        <div id="loading-bar" aria-hidden="true"></div>
+
         <div class="grid min-h-screen lg:grid-cols-[1fr_1.1fr]">
-            {{-- Left: what the product does, shown with one real exchange from the Shopping topic. --}}
-            <section class="hidden flex-col justify-between border-r border-line bg-surface p-12 lg:flex">
-                <a href="{{ route('landing') }}" class="flex w-fit items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
-                    <span class="grid size-9 place-items-center rounded-lg bg-brand-600 text-sm font-bold text-white">EB</span>
-                    <span class="text-base font-bold">{{ __('common.app_name') }}</span>
-                </a>
+            @if ($learn)
+                {{-- Students: a solid colour block with the four companions they will talk to. --}}
+                <section class="hidden flex-col justify-between bg-brand-600 p-12 text-white lg:flex">
+                    <a href="{{ route('landing') }}" class="flex w-fit items-center gap-2.5 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                        <span class="grid size-11 place-items-center rounded-2xl bg-white text-base font-black text-brand-700 shadow-[0_4px_0_var(--color-brand-800)]">EB</span>
+                        <span class="text-xl font-black">{{ __('common.app_name') }}</span>
+                    </a>
 
-                <div class="max-w-sm">
-                    <h2 class="text-3xl leading-snug font-bold text-balance">{{ __('auth.hero_title') }}</h2>
+                    <div class="max-w-md">
+                        <h2 class="text-4xl leading-tight font-black text-balance">{{ __('auth.hero_title') }}</h2>
+                        <ul class="mt-6 space-y-2.5 text-base font-bold text-brand-100">
+                            @foreach ([0, 1, 2] as $i)
+                                <li class="flex gap-2.5">
+                                    <x-icon name="check" class="mt-0.5 size-5 text-white" />
+                                    {{ __("auth.hero_points.{$i}") }}
+                                </li>
+                            @endforeach
+                        </ul>
 
-                    <dl class="mt-8 space-y-5">
-                        @foreach (['book', 'chat', 'speaker'] as $i => $icon)
-                            <div class="flex gap-3">
-                                <x-icon :name="$icon" class="mt-0.5 text-brand-600" />
-                                <dd class="text-sm text-ink-muted">{{ __("auth.hero_points.{$i}") }}</dd>
-                            </div>
-                        @endforeach
-                    </dl>
-
-                    <div class="mt-10 space-y-2 border-t border-line pt-6" aria-hidden="true">
-                        <p class="label-eyebrow">{{ __('auth.sample_label') }}</p>
-                        <p lang="en" class="w-fit rounded-lg rounded-bl-sm border border-line px-3.5 py-2 text-sm">Hello! Can I help you?</p>
-                        <p lang="en" class="ml-auto w-fit rounded-lg rounded-br-sm bg-brand-600 px-3.5 py-2 text-sm text-white">How much is this T-shirt?</p>
+                        <ul class="mt-10 grid grid-cols-4 gap-3" aria-hidden="true">
+                            @foreach (App\Enums\Companion::cases() as $companion)
+                                <li class="grid place-items-center rounded-3xl bg-brand-700 p-2 shadow-[0_4px_0_var(--color-brand-800)]">
+                                    <x-companion :companion="$companion" class="size-full" />
+                                </li>
+                            @endforeach
+                        </ul>
                     </div>
-                </div>
 
-                <p class="text-xs text-ink-subtle">{{ __('auth.school_line') }}</p>
-            </section>
+                    <p class="text-sm font-semibold text-brand-200">{{ __('auth.school_line') }}</p>
+                </section>
+            @else
+                {{-- Staff: what the product does, in words, on a quiet surface. --}}
+                <section class="hidden flex-col justify-between border-r border-line bg-surface p-12 lg:flex">
+                    <a href="{{ route('landing') }}" class="flex w-fit items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
+                        <span class="grid size-7 place-items-center rounded-md bg-ink text-[11px] font-bold text-white">EB</span>
+                        <span class="text-sm font-semibold">{{ __('common.app_name') }}</span>
+                    </a>
 
-            {{-- Right: the form --}}
+                    <div class="max-w-sm">
+                        <h2 class="text-2xl leading-snug font-semibold text-balance">{{ __('auth.hero_title') }}</h2>
+                        <ol class="mt-6 space-y-3 text-sm text-ink-muted">
+                            @foreach ([0, 1, 2] as $i)
+                                <li class="flex gap-3">
+                                    <span class="w-4 shrink-0 font-semibold text-ink tabular-nums">{{ $i + 1 }}</span>
+                                    {{ __("auth.hero_points.{$i}") }}
+                                </li>
+                            @endforeach
+                        </ol>
+                    </div>
+
+                    <p class="text-xs text-ink-subtle">{{ __('auth.school_line') }}</p>
+                </section>
+            @endif
+
+            {{-- The form --}}
             <main class="relative flex items-center justify-center px-4 py-12">
                 <x-locale-switcher class="absolute top-4 right-4" />
                 <div class="w-full max-w-sm">

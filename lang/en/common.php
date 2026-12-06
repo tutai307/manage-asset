@@ -14,4 +14,7 @@ return [
         'teacher' => 'Teacher',
         'student' => 'Student',
     ],
+
+    'close' => 'Close',
+    'offline' => 'Could not reach the server. Check the connection and try again.',
 ];

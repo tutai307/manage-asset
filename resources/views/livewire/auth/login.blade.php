@@ -1,10 +1,10 @@
 <div class="card p-8">
-    <a href="{{ route('landing') }}" class="mb-6 flex w-fit items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 lg:hidden">
-        <span class="grid size-9 place-items-center rounded-lg bg-brand-600 text-sm font-bold text-white">EB</span>
-        <span class="text-base font-bold">{{ __('common.app_name') }}</span>
+    <a href="{{ route('landing') }}" class="mb-6 flex w-fit items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 lg:hidden">
+        <span class="grid size-9 place-items-center rounded-md bg-brand-600 text-sm font-bold text-white learn:rounded-2xl learn:font-black">EB</span>
+        <span class="text-base font-bold learn:font-black learn:text-brand-700">{{ __('common.app_name') }}</span>
     </a>
 
-    <h1 class="text-2xl font-bold tracking-tight">{{ __($staff ? 'auth.staff_welcome' : 'auth.welcome') }}</h1>
+    <h1 class="page-title">{{ __($staff ? 'auth.staff_welcome' : 'auth.welcome') }}</h1>
     <p class="mt-1.5 text-sm text-ink-muted">{{ __($staff ? 'auth.staff_tagline' : 'auth.tagline') }}</p>
 
     <form wire:submit="login" class="mt-8 space-y-5">
@@ -21,11 +21,11 @@
         </div>
 
         <label class="flex items-center gap-2 text-sm text-ink-muted">
-            <input wire:model="remember" type="checkbox" class="size-4 rounded border-line-strong text-brand-600 focus:ring-brand-100">
+            <input wire:model="remember" type="checkbox" class="size-4 accent-brand-600">
             {{ __('auth.remember') }}
         </label>
 
-        <button type="submit" wire:loading.attr="disabled" wire:target="login" class="btn-primary w-full">
+        <button type="submit" wire:loading.attr="disabled" wire:target="login" class="btn-primary w-full learn:py-3.5 learn:text-base">
             <span wire:loading.remove wire:target="login">{{ __('auth.sign_in') }}</span>
             <span wire:loading wire:target="login">{{ __('auth.signing_in') }}</span>
         </button>

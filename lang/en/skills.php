@@ -135,4 +135,8 @@ return [
     'shipped' => 'Ready-made',
     'assign_short' => 'Assign',
     'write_own' => 'Write / upload',
+
+    'result_great' => 'Brilliant!',
+    'result_good' => 'Well done!',
+    'result_retry' => 'Have another go, you can do it!',
 ];

@@ -37,4 +37,8 @@ return [
     'attempts' => 'Số lần làm',
     'last_attempt' => 'Lần làm gần nhất',
     'class_average' => 'Điểm trung bình',
+
+    'col_exercise' => 'Bài tập',
+    'col_class' => 'Lớp',
+    'col_progress' => 'Tiến độ',
 ];

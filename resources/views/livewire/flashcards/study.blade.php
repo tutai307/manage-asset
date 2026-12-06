@@ -1,15 +1,15 @@
-<div class="mx-auto max-w-3xl space-y-6">
-    <a href="{{ route('flashcards.index', ['grade' => $unit->grade]) }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted transition hover:text-ink">
+<div class="mx-auto max-w-3xl space-y-6" data-skill="language">
+    <a href="{{ route('flashcards.index', ['grade' => $unit->grade]) }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted transition hover:text-ink learn:font-extrabold">
         <x-icon name="arrow-left" class="size-4" /> {{ __('flashcards.all_decks') }}
     </a>
 
     <header class="flex items-start gap-4">
-        <span class="text-3xl" aria-hidden="true">{{ $unit->emoji }}</span>
+        <span class="text-3xl learn:grid learn:size-16 learn:shrink-0 learn:place-items-center learn:rounded-2xl learn:bg-(--skill-soft) learn:text-4xl" aria-hidden="true">{{ $unit->emoji }}</span>
         <div class="min-w-0">
-            <p class="text-xs font-semibold text-ink-subtle tabular-nums">
+            <p class="text-xs font-semibold text-ink-subtle tabular-nums learn:font-black learn:text-(--skill-deep) learn:uppercase">
                 {{ __('curriculum.grade_n', ['grade' => $unit->grade]) }} · {{ $unit->label() }}
             </p>
-            <h1 class="mt-1 text-2xl font-bold tracking-tight">{{ $unit->title() }}</h1>
+            <h1 class="page-title mt-1">{{ $unit->title() }}</h1>
             @if ($unit->grammar())
                 <p class="mt-1 text-sm text-ink-muted">{{ __('curriculum.grammar') }}: {{ $unit->grammar() }}</p>
             @endif
@@ -17,13 +17,13 @@
     </header>
 
     @if ($error)
-        <p role="alert" class="rounded-lg bg-bad-soft px-4 py-3 text-sm text-bad">{{ $error }}</p>
+        <p role="alert" class="rounded-(--radius-control) bg-bad-soft px-4 py-3 text-sm font-medium text-bad">{{ $error }}</p>
     @endif
 
     {{-- Teacher: what the AI added on top of the approved word list, and whether students see it --}}
     @if ($canManage)
         <section class="card p-5" aria-labelledby="deck-title">
-            <h2 id="deck-title" class="font-semibold">{{ __('flashcards.panel_title') }}</h2>
+            <h2 id="deck-title" class="section-title">{{ __('flashcards.panel_title') }}</h2>
             <p class="mt-1 max-w-prose text-sm text-ink-muted">{{ __('flashcards.panel_hint') }}</p>
 
             <p class="mt-3 text-sm">
@@ -39,7 +39,6 @@
                     <button type="button" wire:click="generate" wire:loading.attr="disabled" wire:target="generate"
                         @if ($deck) wire:confirm="{{ __('flashcards.regenerate_confirm') }}" @endif
                         @class(['btn-secondary' => $deck, 'btn-primary' => ! $deck])>
-                        <x-icon name="sparkles" class="size-4" />
                         <span wire:loading.remove wire:target="generate">{{ $deck ? __('flashcards.regenerate') : __('flashcards.generate') }}</span>
                         <span wire:loading wire:target="generate">{{ __('flashcards.generating') }}</span>
                     </button>
@@ -52,7 +51,7 @@
 
                     @if ($deck)
                         <button type="button" wire:click="deleteDeck" wire:confirm="{{ __('flashcards.delete_confirm') }}" class="btn-quiet text-bad hover:bg-bad-soft">
-                            <x-icon name="trash" class="size-4" /> {{ __('flashcards.delete') }}
+                            {{ __('flashcards.delete') }}
                         </button>
                     @endif
                 </div>
@@ -62,15 +61,15 @@
 
     @if (! $set['vocab'])
         <div class="card px-5 py-10 text-center">
-            <p class="text-4xl" aria-hidden="true">🗂️</p>
-            <p class="mt-3 text-ink-muted">{{ $canManage ? __('flashcards.empty_teacher') : __('flashcards.empty_student') }}</p>
+            <span class="mx-auto grid size-14 place-items-center rounded-2xl bg-(--skill-soft) text-(--skill-deep)"><x-icon name="sparkles" class="size-7" /></span>
+            <p class="mt-3 text-ink-muted learn:font-bold">{{ $canManage ? __('flashcards.empty_teacher') : __('flashcards.empty_student') }}</p>
             @if ($canManage)
                 <a href="{{ route('curriculum.show', $unit) }}" class="btn-primary mt-5">{{ __('flashcards.edit_vocabulary') }}</a>
             @endif
         </div>
     @else
         @if (! $canSave)
-            <p class="rounded-lg bg-brand-50 px-4 py-2.5 text-sm text-brand-700">{{ __('flashcards.preview_note') }}</p>
+            <p class="rounded-(--radius-control) bg-brand-50 px-4 py-2.5 text-sm font-medium text-brand-700">{{ __('flashcards.preview_note') }}</p>
         @endif
 
         {{-- Keyed on the content so a teacher's publish or redraft restarts the study screen with it --}}
@@ -86,27 +85,27 @@
 
             {{-- Celebration --}}
             <div x-show="celebrate" x-cloak x-transition.opacity class="pointer-events-none fixed inset-0 z-50 grid place-items-center" aria-hidden="true">
-                <span class="fc-pop text-8xl">🎉</span>
+                <x-companion :companion="auth()->user()->companion ?? App\Enums\Companion::Miu" class="fc-pop size-56" />
             </div>
 
             {{-- Progress band --}}
-            <div class="flex flex-wrap items-center gap-4 rounded-2xl bg-gradient-to-br from-brand-600 to-brand-900 p-5 text-white">
+            <div class="flex flex-wrap items-center gap-4 rounded-(--radius-card) bg-(--skill) p-5 text-white shadow-[0_var(--lift)_0_var(--skill-deep)]">
                 <div class="relative size-16 shrink-0">
                     <svg viewBox="0 0 36 36" class="size-full -rotate-90" aria-hidden="true">
                         <circle cx="18" cy="18" r="15.5" fill="none" stroke="currentColor" stroke-opacity=".2" stroke-width="4" />
                         <circle cx="18" cy="18" r="15.5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"
-                            :stroke-dasharray="`${pct * 0.974} 100`" class="text-amber-300 transition-all duration-700" />
+                            :stroke-dasharray="`${pct * 0.974} 100`" class="text-white transition-all duration-700" />
                     </svg>
                     <span class="absolute inset-0 grid place-items-center text-sm font-bold" x-text="`${pct}%`"></span>
                 </div>
                 <div class="min-w-0 flex-1">
-                    <p class="text-lg font-bold" x-text="t('known_words', { known: known.length, total: vocab.length })"></p>
-                    <p class="mt-0.5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-brand-100">
+                    <p class="text-lg font-bold learn:text-xl learn:font-black" x-text="t('known_words', { known: known.length, total: vocab.length })"></p>
+                    <p class="mt-0.5 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold text-white/90">
                         <span>{{ __('flashcards.quiz_record') }} <span x-text="quizStars ? '⭐'.repeat(quizStars) : t('no_stars')"></span></span>
-                        <span>{{ __('flashcards.match_record') }} <span x-text="bestMatchMs ? `⏱️ ${formatMs(bestMatchMs)}` : t('not_played')"></span></span>
+                        <span>{{ __('flashcards.match_record') }} <span x-text="bestMatchMs ? formatMs(bestMatchMs) : t('not_played')"></span></span>
                     </p>
                 </div>
-                <button type="button" x-on:click="toggleSound()" class="rounded-full bg-white/15 p-2.5 transition hover:bg-white/25"
+                <button type="button" x-on:click="toggleSound()" class="rounded-full bg-black/10 p-2.5 transition hover:bg-black/20"
                     :aria-label="sound ? t('sound_off') : t('sound_on')" :title="sound ? t('sound_off') : t('sound_on')">
                     <x-icon name="speaker" class="size-5" x-bind:class="sound ? '' : 'opacity-40'" />
                 </button>
@@ -114,22 +113,17 @@
 
             {{-- Modes --}}
             @php
-                $modes = [
-                    'flip' => ['🃏', 'bg-sky-600'],
-                    'quiz' => ['⚡', 'bg-amber-500'],
-                    'match' => ['🧩', 'bg-emerald-600'],
-                    'grammar' => ['📘', 'bg-violet-600'],
-                ];
+                $modes = ['flip' => 'replay', 'quiz' => 'check', 'match' => 'user-group', 'grammar' => 'academic'];
             @endphp
             <div role="group" aria-label="{{ __('flashcards.choose_mode') }}" class="grid gap-3"
                 :class="modes.length === 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'">
-                @foreach ($modes as $key => [$emoji, $tone])
+                @foreach ($modes as $key => $icon)
                     <button type="button" x-show="modes.includes('{{ $key }}')" x-on:click="setMode('{{ $key }}')"
                         :aria-pressed="mode === '{{ $key }}'"
-                        :class="mode === '{{ $key }}' ? '{{ $tone }} border-transparent text-white shadow-lg' : 'border-line bg-surface hover:-translate-y-0.5 hover:shadow-md'"
-                        class="rounded-xl border p-3 text-left transition">
-                        <span class="block text-3xl" aria-hidden="true">{{ $emoji }}</span>
-                        <span class="mt-1 block font-bold">{{ __("flashcards.mode_{$key}") }}</span>
+                        :class="mode === '{{ $key }}' ? 'border-transparent bg-(--skill) text-white shadow-[0_var(--lift)_0_var(--skill-deep)]' : 'border-line bg-surface hover:border-(--skill) shadow-[0_var(--lift)_0_var(--color-line)]'"
+                        class="rounded-(--radius-card) border p-3 text-left transition learn:border-2 learn:p-4">
+                        <x-icon :name="$icon" class="size-5 learn:size-7" />
+                        <span class="mt-1.5 block font-bold learn:font-black">{{ __("flashcards.mode_{$key}") }}</span>
                         <span class="block text-xs opacity-80">{{ __("flashcards.mode_{$key}_hint") }}</span>
                     </button>
                 @endforeach
@@ -147,7 +141,7 @@
                             </div>
                         </div>
                         <div class="mb-5 h-2 overflow-hidden rounded-full bg-line">
-                            <div class="h-full rounded-full bg-brand-600 transition-all duration-500" :style="`width: ${(flip.pos / flip.queue.length) * 100}%`"></div>
+                            <div class="h-full rounded-full bg-(--skill) transition-all duration-500" :style="`width: ${(flip.pos / flip.queue.length) * 100}%`"></div>
                         </div>
 
                         <div class="relative mx-auto h-96 max-w-lg cursor-pointer touch-pan-y select-none perspective-distant"
@@ -163,9 +157,9 @@
                                 {{-- Front and back swap their faces when the Vietnamese side is in front --}}
                                 @foreach (['front', 'back'] as $face)
                                     <div @class([
-                                        'absolute inset-0 flex flex-col items-center justify-center rounded-3xl border p-8 text-center shadow-xl backface-hidden',
+                                        'absolute inset-0 flex flex-col items-center justify-center rounded-3xl border-2 p-8 text-center shadow-[0_6px_0_var(--color-line)] backface-hidden',
                                         'border-line bg-surface' => $face === 'front',
-                                        'rotate-y-180 border-brand-200 bg-gradient-to-br from-brand-50 via-white to-violet-50' => $face === 'back',
+                                        'rotate-y-180 border-(--skill) bg-(--skill-soft) shadow-[0_6px_0_var(--skill)]' => $face === 'back',
                                     ])>
                                         @if ($face === 'front')
                                             <span x-show="isKnown(card.word)" class="absolute top-4 right-4 text-xl" :title="t('known_star')">⭐</span>
@@ -248,11 +242,11 @@
                     <div>
                         <div class="mb-3 flex items-center justify-between text-sm">
                             <span class="font-medium text-ink-muted" x-text="t('question_n', { n: quiz.i + 1, total: quiz.questions.length })"></span>
-                            <span class="font-bold transition" :class="quiz.combo >= 2 ? 'scale-110 text-amber-500' : 'text-line-strong'" x-text="`🔥 x${quiz.combo}`"></span>
+                            <span class="font-bold transition" :class="quiz.combo >= 2 ? 'scale-110 text-(--skill)' : 'text-line-strong'" x-text="`🔥 x${quiz.combo}`"></span>
                         </div>
                         <div class="mb-5 flex gap-1" aria-hidden="true">
                             <template x-for="(_, k) in quiz.questions" :key="k">
-                                <div class="h-2 flex-1 rounded-full transition" :class="k < quiz.i ? 'bg-brand-600' : k === quiz.i ? 'bg-brand-200' : 'bg-line'"></div>
+                                <div class="h-2 flex-1 rounded-full transition" :class="k < quiz.i ? 'bg-(--skill)' : k === quiz.i ? 'bg-(--skill-soft) ring-1 ring-(--skill)' : 'bg-line'"></div>
                             </template>
                         </div>
 
@@ -275,7 +269,7 @@
                                 <div>
                                     <p class="text-sm text-ink-muted">{{ __('flashcards.ask_listen') }}</p>
                                     <button type="button" x-on:click="speak(question.target.word)" aria-label="{{ __('flashcards.listen_again') }}"
-                                        class="mx-auto mt-4 grid size-24 place-items-center rounded-full bg-brand-600 text-white shadow-lg transition hover:scale-105 active:scale-95">
+                                        class="mx-auto mt-4 grid size-24 place-items-center rounded-full bg-(--skill) text-white shadow-[0_5px_0_var(--skill-deep)] transition hover:scale-105 active:translate-y-[5px] active:shadow-none">
                                         <x-icon name="speaker" class="size-10" />
                                     </button>
                                     <p class="mt-2 text-xs text-ink-subtle">{{ __('flashcards.listen_again') }}</p>
@@ -317,7 +311,7 @@
                         </div>
                         <h3 class="mt-4 text-2xl font-bold" x-text="t('quiz_score', { correct: quiz.correct, total: quiz.questions.length })"></h3>
                         <p class="mt-1 text-ink-muted" x-text="t(`praise_${quizResultStars}`)"></p>
-                        <p x-show="quiz.maxCombo >= 3" class="mt-2 text-sm font-semibold text-amber-600" x-text="t('best_combo', { n: quiz.maxCombo })"></p>
+                        <p x-show="quiz.maxCombo >= 3" class="mt-2 text-sm font-semibold text-(--skill-deep)" x-text="t('best_combo', { n: quiz.maxCombo })"></p>
 
                         <div x-show="quiz.wrong.length" class="mx-auto mt-6 max-w-sm text-left">
                             <p class="label-eyebrow mb-2">{{ __('flashcards.to_review') }}</p>
@@ -379,7 +373,7 @@
                                     class="flex min-h-24 flex-col items-center justify-center gap-1 rounded-2xl border-2 p-3 text-center font-semibold transition duration-300"
                                     :class="matchTileClass(tile)">
                                     <span x-show="tile.emoji" class="text-2xl" aria-hidden="true" x-text="tile.emoji"></span>
-                                    <span :lang="tile.side === 'en' ? 'en' : 'vi'" :class="tile.side === 'en' ? 'text-lg' : 'text-sm text-violet-900'" x-text="tile.text"></span>
+                                    <span :lang="tile.side === 'en' ? 'en' : 'vi'" :class="tile.side === 'en' ? 'text-lg' : 'text-sm text-ink-muted'" x-text="tile.text"></span>
                                 </button>
                             </template>
                         </div>
@@ -392,25 +386,23 @@
                 <div class="mb-4 flex flex-wrap gap-2">
                     <template x-for="(g, k) in grammar" :key="k">
                         <button type="button" x-on:click="showPoint(k)" class="rounded-full px-3 py-1 text-sm font-medium transition"
-                            :class="k === gram.index ? 'bg-brand-600 text-white' : 'border border-line bg-surface text-ink-muted hover:border-brand-200'"
+                            :class="k === gram.index ? 'bg-(--skill) text-white' : 'border border-line bg-surface text-ink-muted hover:border-(--skill)'"
                             x-text="`${k + 1}. ${g.title}`"></button>
                     </template>
                     <button type="button" x-show="grammar.length > 1 && allQuiz.length" x-on:click="showPoint(-1)" class="rounded-full px-3 py-1 text-sm font-medium transition"
-                        :class="gram.index === -1 ? 'bg-violet-600 text-white' : 'border border-violet-200 bg-violet-50 text-violet-700 hover:border-violet-300'"
-                        x-text="`🎯 ${t('mixed', { count: allQuiz.length })}`"></button>
+                        :class="gram.index === -1 ? 'bg-(--skill) text-white' : 'border border-line bg-surface text-ink-muted hover:border-(--skill)'"
+                        x-text="t('mixed', { count: allQuiz.length })"></button>
                 </div>
 
                 <article class="card space-y-5 p-6">
                     {{-- Theory for one grammar point --}}
                     <template x-if="point">
                         <div class="space-y-5">
-                            <h3 class="flex items-center gap-2 text-xl font-bold"><span aria-hidden="true">📘</span> <span x-text="point.title"></span></h3>
+                            <h3 class="text-xl font-bold learn:font-black" x-text="point.title"></h3>
 
                             <div x-show="point.formula.length" class="space-y-2">
                                 <template x-for="(f, k) in point.formula" :key="k">
-                                    <div lang="en" class="rounded-xl px-4 py-2.5 font-mono text-sm font-semibold ring-1 ring-inset"
-                                        :class="['bg-emerald-50 text-emerald-800 ring-emerald-200', 'bg-rose-50 text-rose-800 ring-rose-200', 'bg-sky-50 text-sky-800 ring-sky-200', 'bg-amber-50 text-amber-800 ring-amber-200'][k % 4]"
-                                        x-html="hl(f)"></div>
+                                    <div lang="en" class="rounded-(--radius-control) bg-(--skill-soft) px-4 py-2.5 font-mono text-sm font-semibold text-ink ring-1 ring-(--skill) ring-inset" x-html="hl(f)"></div>
                                 </template>
                             </div>
 
@@ -432,8 +424,8 @@
                                     x-text="gram.allExamples ? t('fewer_examples') : t('more_examples', { count: hiddenExamples })"></button>
                             </div>
 
-                            <div x-show="point.tip_vi" class="-rotate-1 rounded-xl bg-yellow-100 px-4 py-3 text-sm text-yellow-900 shadow-sm">
-                                <b>💡 {{ __('flashcards.tip') }}</b> <span x-html="hl(point.tip_vi)"></span>
+                            <div x-show="point.tip_vi" class="rounded-(--radius-control) border-l-4 border-warn bg-warn-soft px-4 py-3 text-sm text-ink">
+                                <b>{{ __('flashcards.tip') }}</b> <span x-html="hl(point.tip_vi)"></span>
                             </div>
                         </div>
                     </template>

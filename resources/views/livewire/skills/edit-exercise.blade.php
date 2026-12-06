@@ -8,9 +8,9 @@
         <x-icon name="arrow-left" class="size-4" /> {{ $exercise->title() }}
     </a>
 
-    <header class="border-b border-line pb-5">
+    <header class="page-header">
         <p class="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
-            <x-icon :name="$exercise->skill->icon()" class="size-4 text-brand-600" />
+            
             {{ $exercise->skill->label() }} ·
             @if ($exercise->unit)
                 {{ $exercise->unit->label() }} {{ $exercise->unit->title() }}
@@ -19,16 +19,13 @@
             @endif
             <span class="rounded-full bg-ground px-2 py-0.5 text-xs">{{ $exercise->source->label() }}</span>
         </p>
-        <h1 class="mt-1 text-2xl font-bold tracking-tight">{{ __('skills.edit') }}</h1>
+        <h1 class="page-title mt-1">{{ __('skills.edit') }}</h1>
         <p class="mt-1 text-sm text-ink-muted">{{ __('skills.edit_hint') }}</p>
     </header>
 
-    @if (session('status'))
-        <p role="status" class="rounded-lg bg-good-soft px-4 py-3 text-sm text-good">{{ session('status') }}</p>
-    @endif
 
     @if ($source['looks_like_textbook'] ?? false)
-        <p role="alert" class="rounded-lg bg-warn-soft px-4 py-3 text-sm">{{ __('skills.looks_like_textbook') }}</p>
+        <p role="alert" class="rounded-(--radius-control) bg-warn-soft px-4 py-3 text-sm font-medium">{{ __('skills.looks_like_textbook') }}</p>
     @endif
 
     <div @class(['grid items-start gap-6', 'lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]' => $files])>
@@ -111,8 +108,8 @@
             </section>
 
             @if ($source['skipped'] ?? [])
-                <section class="card border-warn/50 p-5">
-                    <h2 class="font-semibold">{{ __('skills.skipped') }}</h2>
+                <section class="rounded-(--radius-card) border border-warn/50 bg-surface p-5">
+                    <h2 class="section-title">{{ __('skills.skipped') }}</h2>
                     <p class="mt-1 text-sm text-ink-muted">{{ __('skills.skipped_hint') }}</p>
                     <ul class="mt-3 list-disc space-y-1 pl-5 text-sm" lang="en">
                         @foreach ($source['skipped'] as $part)
@@ -125,9 +122,9 @@
             @unless ($exercise->skill === App\Enums\SkillType::Writing)
                 <section class="space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-3">
-                        <h2 class="text-lg font-semibold">{{ __('skills.questions') }}</h2>
+                        <h2 class="section-title">{{ __('skills.questions') }}</h2>
                         <button type="button" wire:click="addQuestion" class="btn-secondary">
-                            <x-icon name="plus" class="size-4" /> {{ __('skills.add_question') }}
+                            {{ __('skills.add_question') }}
                         </button>
                     </div>
 
@@ -205,7 +202,7 @@
 
                     @if ($questions)
                         <button type="button" wire:click="addQuestion" class="btn-secondary">
-                            <x-icon name="plus" class="size-4" /> {{ __('skills.add_question') }}
+                            {{ __('skills.add_question') }}
                         </button>
                     @endif
                 </section>

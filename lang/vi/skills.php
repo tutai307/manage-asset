@@ -135,4 +135,8 @@ return [
     'shipped' => 'Có sẵn',
     'assign_short' => 'Giao',
     'write_own' => 'Tự soạn / tải đề',
+
+    'result_great' => 'Tuyệt vời!',
+    'result_good' => 'Làm tốt lắm!',
+    'result_retry' => 'Thử lại nhé, em làm được mà!',
 ];

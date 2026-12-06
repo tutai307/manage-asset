@@ -1,15 +1,15 @@
 <section class="card p-5" aria-labelledby="assign-title">
-    <h2 id="assign-title" class="font-semibold">{{ __('assignments.assign_title') }}</h2>
+    <h2 id="assign-title" class="section-title">{{ __('assignments.assign_title') }}</h2>
     <p class="mt-1 text-sm text-ink-muted">{{ __('assignments.assign_hint') }}</p>
 
     @if ($error)
-        <p role="alert" class="mt-3 rounded-lg bg-bad-soft px-4 py-3 text-sm text-bad">{{ $error }}</p>
+        <p role="alert" class="mt-3 rounded-(--radius-control) bg-bad-soft px-4 py-3 text-sm font-medium text-bad">{{ $error }}</p>
     @endif
 
     @if ($assignments->isNotEmpty())
         <div class="mt-4">
             <p class="label-eyebrow mb-2">{{ __('assignments.assigned_to') }}</p>
-            <ul class="divide-y divide-line rounded-lg border border-line">
+            <ul class="divide-y divide-line rounded-(--radius-control) border border-line">
                 @foreach ($assignments as $assignment)
                     <li wire:key="assignment-{{ $assignment->id }}" class="flex flex-wrap items-center gap-3 px-4 py-2.5 text-sm">
                         <span class="font-medium">{{ $assignment->classroom->name }}</span>
@@ -37,8 +37,8 @@
                 <div class="flex flex-wrap gap-2">
                     @foreach ($classrooms as $classroom)
                         <label wire:key="assign-class-{{ $classroom->id }}"
-                            class="flex cursor-pointer items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm transition hover:bg-ground has-checked:border-brand-600 has-checked:bg-brand-50">
-                            <input type="checkbox" wire:model="classroomIds" value="{{ $classroom->id }}" class="size-4 rounded border-line-strong text-brand-600 focus:ring-brand-100">
+                            class="flex cursor-pointer items-center gap-2 rounded-(--radius-control) border border-line px-3 py-2 text-sm transition hover:bg-ground has-checked:border-brand-600 has-checked:bg-brand-50">
+                            <input type="checkbox" wire:model="classroomIds" value="{{ $classroom->id }}" class="size-4 accent-brand-600">
                             {{ $classroom->name }}
                         </label>
                     @endforeach
@@ -53,7 +53,7 @@
             </div>
 
             <button type="submit" wire:loading.attr="disabled" wire:target="assign" class="btn-primary">
-                <x-icon name="send" class="size-4" /> {{ __('assignments.assign') }}
+                {{ __('assignments.assign') }}
             </button>
         </form>
     @endif

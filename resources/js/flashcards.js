@@ -110,7 +110,7 @@ window.flashcardStudy = ({ vocab, grammar, progress, canSave, labels }) => ({
     },
 
     hl(text) {
-        return escapeHtml(text).replace(/\*\*(.+?)\*\*/g, '<mark class="rounded bg-yellow-200/70 px-0.5 font-semibold text-ink">$1</mark>');
+        return escapeHtml(text).replace(/\*\*(.+?)\*\*/g, '<mark class="rounded bg-warn-soft px-0.5 font-semibold text-ink">$1</mark>');
     },
 
     plain(text) {
@@ -449,11 +449,11 @@ window.flashcardStudy = ({ vocab, grammar, progress, canSave, labels }) => ({
             return 'fc-shake border-bad bg-bad-soft';
         }
         if (m.selected === tile.id) {
-            return '-translate-y-1 border-brand-600 bg-brand-50 shadow-lg';
+            return 'border-brand-600 bg-brand-50 shadow-[0_4px_0_var(--color-brand-600)]';
         }
         return tile.side === 'en'
-            ? 'border-line bg-surface hover:-translate-y-0.5 hover:border-brand-200'
-            : 'border-violet-100 bg-violet-50/60 hover:-translate-y-0.5 hover:border-violet-300';
+            ? 'border-line bg-surface hover:border-brand-200'
+            : 'border-line bg-ground hover:border-brand-200';
     },
 
     // --- Grammar cards -----------------------------------------------------------------------

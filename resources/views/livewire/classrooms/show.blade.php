@@ -3,36 +3,35 @@
         <a href="{{ route('classrooms.index') }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted transition hover:text-ink">
             <x-icon name="arrow-left" class="size-4" /> {{ __('classrooms.title') }}
         </a>
-        <header class="mt-4 border-b border-line pb-6">
-            <h1 class="text-2xl font-bold tracking-tight">{{ __('classrooms.class_name', ['name' => $classroom->name]) }}</h1>
+        <header class="mt-4 page-header">
+            <h1 class="page-title">{{ __('classrooms.class_name', ['name' => $classroom->name]) }}</h1>
             <p class="mt-1 text-sm text-ink-muted">{{ trans_choice('classrooms.student_total', $students->total(), ['count' => $students->total()]) }}</p>
         </header>
     </div>
 
     @if ($credentials)
         {{-- Shown once, then gone: the only place these passwords are readable. --}}
-        <section class="card border-warn/40 bg-warn-soft p-5" data-leave-warning="{{ __('common.leave_warning') }}">
+        <section class="rounded-(--radius-card) border border-warn/40 bg-warn-soft p-5" data-leave-warning="{{ __('common.leave_warning') }}">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <h2 class="font-semibold">{{ __('classrooms.credentials_title') }}</h2>
+                    <h2 class="section-title">{{ __('classrooms.credentials_title') }}</h2>
                     <p class="mt-1 text-sm text-ink-muted">{{ __('classrooms.credentials_hint') }}</p>
                 </div>
-                <button type="button" onclick="window.print()" class="btn-secondary">
-                    <x-icon name="printer" class="size-4" /> {{ __('classrooms.print') }}
+                <button type="button" onclick="window.print()" class="btn-secondary"> {{ __('classrooms.print') }}
                 </button>
             </div>
 
             <div class="mt-4 overflow-x-auto">
-                <table class="w-full text-left text-sm">
+                <table class="data-table">
                     <caption class="sr-only">{{ __('classrooms.credentials_title') }}</caption>
-                    <thead class="text-xs text-ink-muted">
+                    <thead>
                         <tr>
                             <th scope="col" class="py-2 pr-4 font-medium">{{ __('classrooms.student_name') }}</th>
                             <th scope="col" class="py-2 pr-4 font-medium">{{ __('auth.username') }}</th>
                             <th scope="col" class="py-2 font-medium">{{ __('auth.password_label') }}</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-warn/20">
+                    <tbody>
                         @foreach ($credentials as $i => $row)
                             <tr wire:key="credential-{{ $i }}">
                                 <td class="py-2 pr-4">{{ $row['name'] }}</td>
@@ -47,7 +46,7 @@
     @endif
 
     <section class="card p-5">
-        <h2 class="font-semibold">{{ __('classrooms.add_students') }}</h2>
+        <h2 class="section-title">{{ __('classrooms.add_students') }}</h2>
 
         <form wire:submit="addStudents" class="mt-4 space-y-3">
             <label for="studentNames" class="block text-sm text-ink-muted">{{ __('classrooms.student_names_hint') }}</label>
@@ -61,7 +60,7 @@
     </section>
 
     <section>
-        <h2 class="mb-3 text-lg font-semibold">
+        <h2 class="mb-3 section-title">
             {{ __('classrooms.students') }}
             <span class="font-normal text-ink-subtle tabular-nums">({{ $students->total() }})</span>
         </h2>
@@ -70,16 +69,16 @@
             <p class="card p-8 text-center text-sm text-ink-muted">{{ __('classrooms.no_students') }}</p>
         @else
             <div class="card overflow-x-auto">
-                <table class="w-full text-left text-sm">
+                <table class="data-table">
                     <caption class="sr-only">{{ __('classrooms.students') }}</caption>
-                    <thead class="border-b border-line text-xs text-ink-subtle">
+                    <thead>
                         <tr>
                             <th scope="col" class="px-5 py-3 font-medium">{{ __('classrooms.student_name') }}</th>
                             <th scope="col" class="px-5 py-3 font-medium">{{ __('auth.username') }}</th>
                             <th scope="col" class="px-5 py-3"><span class="sr-only">{{ __('common.actions') }}</span></th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-line">
+                    <tbody>
                         @foreach ($students as $student)
                             <tr wire:key="student-{{ $student->id }}">
                                 <td class="px-5 py-3 font-medium">{{ $student->name }}</td>
@@ -88,8 +87,7 @@
                                     <button type="button"
                                         wire:click="resetPassword({{ $student->id }})"
                                         wire:confirm="{{ __('classrooms.reset_password_confirm', ['name' => $student->name]) }}"
-                                        class="btn-quiet">
-                                        <x-icon name="key" class="size-4" /> {{ __('classrooms.reset_password') }}
+                                        class="btn-quiet"> {{ __('classrooms.reset_password') }}
                                     </button>
                                 </td>
                             </tr>

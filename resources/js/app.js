@@ -1,5 +1,6 @@
 import './bootstrap';
 import './flashcards';
+import './feedback';
 
 /**
  * Read English aloud.
@@ -19,11 +20,7 @@ const piperSessions = new Map();
 const loadedVoices = new Set();
 const clips = new Map();
 
-const notify = (message) => {
-    if (message) {
-        window.dispatchEvent(new CustomEvent('notify', { detail: { message } }));
-    }
-};
+const notify = (message, type = 'info') => window.toast(message, type);
 
 /**
  * One Piper session per voice. The library keeps a single shared instance whose model is loaded
@@ -88,7 +85,7 @@ const speakWithPiper = async (text, id) => {
         await currentAudio.play();
     } catch {
         if (id === request) {
-            notify(document.body.dataset.speechFailed);
+            notify(document.body.dataset.speechFailed, 'error');
         }
     }
 };
