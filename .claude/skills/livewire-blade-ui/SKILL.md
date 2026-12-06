@@ -95,9 +95,19 @@ Do not invent a second notification mechanism per screen.
   `tailwind.config.js` in Tailwind 4 by default — do not create one out of habit.
 - Utilities in the markup. `@apply` only for a pattern repeated 3+ times that cannot be a Blade
   component.
-- Visual direction agreed with the customer (discovery Session 8): **one accent colour (steel
-  blue), flat bordered surfaces, no gradients**. Semantic colour only for state (correct / wrong,
-  draft / published). Emoji only as topic and unit identity.
+- **Two themes, chosen by role** (discovery Session 22, AM-036/AM-037). `layouts/app.blade.php`
+  sets `data-theme` on `<body>`: `learn` for students, `work` for teachers and administrators —
+  on every page, the learning pages included. Tokens are CSS variables that `learn` overrides, so
+  shared markup restyles itself; use the `learn:` / `work:` variants where layout must differ.
+  - `work`: neutral surfaces, one accent, small radii, dense, flat. Icons in the navigation only;
+    every action is labelled with text.
+  - `learn`: warm ground, solid colour blocks, thick buttons with a solid base that press down
+    (`btn-primary`, `btn-secondary`, `btn-skill`), large rounded cards, the student's companion.
+  - Each skill has one fixed colour: put `data-skill="{{ $skill->value }}"` on an element and use
+    `bg-(--skill)`, `bg-(--skill-soft)`, `text-(--skill-deep)`. Always next to the skill's name.
+- Both themes: **no gradients, no glass/blur, no blurred drop shadows on cards, no decorative
+  emoji** (the Session 8 "too gradient-heavy" lesson). Semantic colour only for state. Emoji only
+  as topic and unit identity. Motion respects `prefers-reduced-motion`.
 - Never colour-only: pair every status colour with its text label.
 
 ## Accessibility and daily-use quality

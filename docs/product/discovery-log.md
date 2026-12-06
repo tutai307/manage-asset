@@ -397,3 +397,30 @@ English text, and its links from the landing page, the sign-in pages and the app
 The landing page stays.
 
 **Backlog impact:** AM-034 marked Removed.
+
+---
+
+## 2026-12-06 — Session 22: two interfaces, one per role
+
+**Learned — from the customer:** the whole interface should be redesigned. The student side should
+feel lively, and the teacher and administrator side should look like professional software: clear,
+with no icon that does not earn its place. Neither side may look machine-generated ("vibe-coded").
+This replaces the single visual direction of Session 8 for the student side; the Session 8 lesson
+("too gradient-heavy") still holds for both sides.
+
+**Decided — confirmed by the customer:**
+- Students: solid colour blocks plus the existing companion characters. Each skill has one fixed
+  colour, buttons are thick and press down, the companion appears on the home page and on results,
+  and the learning streak is shown.
+- Teachers and administrators: neutral surfaces, one accent colour, dense and clear layouts, icons
+  only in the navigation.
+- The interface follows the **role**, not the page: a teacher sees the professional interface even
+  on the learning pages.
+- Delivered in rounds the customer reviews: design system and shells with the student home page,
+  then student screens, then teacher and administrator screens, then public and sign-in pages.
+
+**Assumptions made:** no gradients, glass effects, or decorative emoji on either side. Points or
+stars were mentioned in the option the customer chose, but the app stores no points and the rule
+for earning them is a business rule, so none are shown until the customer decides it.
+
+**Backlog impact:** AM-036 and AM-037 created under new epic AM-E10.

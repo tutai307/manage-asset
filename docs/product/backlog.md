@@ -55,6 +55,8 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | 37 | AM-034 | Public user guide inside the site | Story | Must | 3 | Removed |
 | 38 | AM-B02 | Switching language fails on an expired page and leaves untranslated text | Bug | Must | 2 | In Sprint 3 |
 | 39 | AM-035 | Flashcards for each unit's vocabulary and grammar | Story | Must | 8 | In Sprint 3 |
+| 40 | AM-036 | Lively student interface | Story | Must | 13 | In Sprint |
+| 41 | AM-037 | Professional teacher and administrator interface | Story | Must | 8 | In Sprint |
 
 ---
 
@@ -71,6 +73,7 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | AM-E07 | Syllabus-aligned practice (Global Success 6–9) | AM-016, AM-017, AM-022, AM-018, AM-019, AM-020, AM-023, AM-026, AM-027, AM-028, AM-029, AM-035 |
 | AM-E08 | Tests and exams | AM-021 |
 | AM-E09 | Public presence | AM-033, AM-034 |
+| AM-E10 | Interface redesign | AM-036, AM-037 |
 
 ---
 
@@ -844,3 +847,53 @@ Scenario: teacher preview
 | --- | --- | --- | --- | --- |
 | 1 | THCS or THPT — which school and level does the entry represent? | Content level, personas | 2026-09-17 | 2026-10-21 — THCS, grades 6–9 (discovery Session 14) |
 | 2 | Does the teacher approve the 12 starter topics? | AM-003 content | 2026-09-17 | — |
+
+---
+
+### AM-036 — Lively student interface
+
+**Epic:** AM-E10 · **Status:** In Sprint · **Priority:** Must · **SP:** 13 · **Source:** customer request, 2026-12-06 (Session 22)
+
+As a student, I want the app to look lively and rewarding, so that I want to come back and practise.
+
+```gherkin
+Scenario: A student sees the student interface everywhere
+  Given I am signed in as a student
+  When I open any page of the app
+  Then the page uses the student theme: solid colours, thick buttons that press down, rounded cards
+
+Scenario: Each skill keeps one colour
+  Given exercises of different skills
+  When they are listed anywhere a student sees them
+  Then each skill is shown in its own fixed colour, always with its name
+
+Scenario: The home page greets the student with their companion
+  Given I have chosen a companion
+  When I open the home page
+  Then I see my companion, my learning streak and one clear next step
+```
+
+**Notes:** no gradients, glass effects or decorative emoji (Session 8 lesson). Motion respects
+`prefers-reduced-motion`. `@assumption` no points or stars until the customer decides how they are
+earned. Delivered in rounds: shell and home page, then the learning screens.
+
+---
+
+### AM-037 — Professional teacher and administrator interface
+
+**Epic:** AM-E10 · **Status:** In Sprint · **Priority:** Must · **SP:** 8 · **Source:** customer request, 2026-12-06 (Session 22)
+
+As a teacher or administrator, I want a clear, professional interface, so that I can manage classes
+and content quickly and trust the software.
+
+```gherkin
+Scenario: A teacher sees the professional interface everywhere
+  Given I am signed in as a teacher or administrator
+  When I open any page, the learning pages included
+  Then the page uses the work theme: neutral surfaces, one accent colour, dense layout
+
+Scenario: Icons only where they help
+  When I look at any teacher page
+  Then icons appear in the navigation only, and every action is labelled with text
+```
+
