@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Classrooms;
 
-use App\Actions\Classrooms\CreateStudentAccounts;
+use App\Enums\ClassDuty;
 use App\Enums\UserRole;
 use App\Models\Classroom;
 use App\Models\User;
@@ -41,16 +41,19 @@ class SchoolRosterSeederTest extends TestCase
      * A class list laid out like the school's export: title rows, a header, then one row per
      * student with number, ministry ID, full name, birth date and gender. Invented names only.
      *
+     * With a teacher, a second sheet names the class's English teacher as the export does.
+     *
      * @param  list<string>  $names
      */
-    private function classList(string $file, string $class, array $names): void
+    private function classList(string $file, string $class, array $names, ?string $teacher = null): void
     {
-        $strings = ['BẢNG ĐIỂM HỌC KỲ', "Lớp: {$class}", 'STT', 'Họ và tên', ...$names];
+        $subject = "Môn học: NGOẠI NGỮ 1 - GV: {$teacher}";
+        $strings = ['BẢNG ĐIỂM HỌC KỲ', "Lớp: {$class}", 'STT', 'Họ và tên', 'Môn học: TOÁN - GV: Giáo Viên Toán', $subject, ...$names];
         $index = array_flip($strings);
         $cell = fn (string $ref, string $value) => "<c r=\"{$ref}\" t=\"s\"><v>{$index[$value]}</v></c>";
 
         $rows = '<row r="1">'.$cell('A1', 'BẢNG ĐIỂM HỌC KỲ').'</row>'
-            .'<row r="3">'.$cell('A3', "Lớp: {$class}").'</row>'
+            .'<row r="3">'.$cell('A3', "Lớp: {$class}").$cell('G3', 'Môn học: TOÁN - GV: Giáo Viên Toán').'</row>'
             .'<row r="5">'.$cell('A5', 'STT').$cell('C5', 'Họ và tên').'</row>';
         foreach ($names as $i => $name) {
             $r = $i + 7;
@@ -62,8 +65,10 @@ class SchoolRosterSeederTest extends TestCase
         $rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
         $zip = new ZipArchive;
         $zip->open($file, ZipArchive::CREATE);
-        $zip->addFromString('xl/workbook.xml', "<workbook xmlns=\"{$main}\" xmlns:r=\"{$rel}\"><sheets><sheet name=\"Toán\" sheetId=\"1\" r:id=\"rId1\"/></sheets></workbook>");
-        $zip->addFromString('xl/_rels/workbook.xml.rels', '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="worksheet" Target="worksheets/sheet1.xml"/></Relationships>');
+        $zip->addFromString('xl/workbook.xml', "<workbook xmlns=\"{$main}\" xmlns:r=\"{$rel}\"><sheets><sheet name=\"Toán\" sheetId=\"1\" r:id=\"rId1\"/><sheet name=\"Ngoạingữ1\" sheetId=\"2\" r:id=\"rId2\"/></sheets></workbook>");
+        $zip->addFromString('xl/_rels/workbook.xml.rels', '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="worksheet" Target="/xl/worksheets/sheet2.xml"/></Relationships>');
+        $language = $teacher === null ? '' : '<row r="3">'.$cell('G3', $subject).'</row>';
+        $zip->addFromString('xl/worksheets/sheet2.xml', "<worksheet xmlns=\"{$main}\"><sheetData>{$language}</sheetData></worksheet>");
         $zip->addFromString('xl/sharedStrings.xml', "<sst xmlns=\"{$main}\">".implode('', array_map(fn ($s) => '<si><t>'.htmlspecialchars($s).'</t></si>', $strings)).'</sst>');
         $zip->addFromString('xl/worksheets/sheet1.xml', "<worksheet xmlns=\"{$main}\"><sheetData>{$rows}</sheetData></worksheet>");
         $zip->close();
@@ -73,7 +78,7 @@ class SchoolRosterSeederTest extends TestCase
     {
         $seeder = app(SchoolRosterSeeder::class);
         $seeder->path = $this->folder.'/rosters';
-        $seeder->run(app(CreateStudentAccounts::class));
+        app()->call([$seeder, 'run']);
     }
 
     public function test_every_class_list_becomes_a_class_with_its_students(): void
@@ -113,6 +118,27 @@ class SchoolRosterSeederTest extends TestCase
 
         // Two students with the same full name are both kept, and only once each.
         $this->assertSame(2, Classroom::query()->where('name', '8C')->first()->students()->count());
+    }
+
+    public function test_each_class_gets_the_english_teacher_named_in_its_list(): void
+    {
+        $this->classList($this->folder.'/rosters/6A.xlsx', '6A', ['Học Sinh Một'], 'Cô Giáo Một');
+        $this->classList($this->folder.'/rosters/6B.xlsx', '6B', ['Học Sinh Hai'], 'Cô Giáo Một');
+        $this->classList($this->folder.'/rosters/7A.xlsx', '7A', ['Học Sinh Ba'], 'Cô Giáo Hai');
+
+        $this->seedRoster();
+        $this->seedRoster();
+
+        $teachers = User::query()->where('role', UserRole::Teacher->value)->orderBy('name')->get();
+        $this->assertSame(['Cô Giáo Hai', 'Cô Giáo Một'], $teachers->pluck('name')->all());
+        $this->assertSame('gv.cogiaomot', $teachers[1]->username);
+        $this->assertSame(['6A', '6B'], $teachers[1]->staffedClassrooms()->orderBy('name')->pluck('name')->all());
+        $this->assertTrue(Classroom::query()->where('name', '7A')->first()->hasDuty($teachers[0], ClassDuty::EnglishTeacher));
+        // The maths teacher on the first sheet is not an English teacher.
+        $this->assertFalse(User::query()->where('name', 'Giáo Viên Toán')->exists());
+
+        $csv = File::get(File::glob($this->folder.'/roster-accounts-*.csv')[0]);
+        $this->assertStringContainsString('gv.cogiaomot', $csv);
     }
 
     public function test_without_class_lists_nothing_happens(): void

@@ -2,33 +2,39 @@
 
 namespace Database\Seeders;
 
+use App\Actions\Classrooms\AssignStaff;
 use App\Actions\Classrooms\CreateStudentAccounts;
+use App\Enums\ClassDuty;
+use App\Enums\UserRole;
 use App\Models\Classroom;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use RuntimeException;
 use SimpleXMLElement;
 use ZipArchive;
 
 /**
- * The school's real classes and students, read from the score sheets the school exported
- * (one .xlsx per class, e.g. 6A.xlsx, the first sheet listing the class).
+ * The school's real classes, students and English teachers, read from the score sheets the school
+ * exported: one .xlsx per class (e.g. 6A.xlsx), the first sheet listing the class and the foreign
+ * language sheet naming its teacher ("Môn học: NGOẠI NGỮ 1 - GV: …").
  *
- * The sheets hold minors' personal data, so they live only in docs/customer-data/ (gitignored)
- * and are never copied into the code. Only each student's full name and class are kept: the
- * ministry ID, date of birth, gender, marks, comments and teacher names in the sheets are not read.
+ * The sheets hold personal data, so they live only in docs/customer-data/ (gitignored) and are
+ * never copied into the code. Only full names and classes are kept: the ministry ID, date of
+ * birth, gender, marks, comments and other subjects' teachers in the sheets are not read.
  *
- * Non-destructive: a class that exists is reused and a student already in it is skipped, so the
- * seeder can run again after a new sheet arrives. New accounts get random passwords, written to a
- * CSV beside the sheets for the teachers to hand out, never to the console log.
+ * Non-destructive: a class, teacher or student that exists is reused, so the seeder can run again
+ * after a new sheet arrives. New accounts get random passwords, written to a CSV beside the
+ * sheets for the school to hand out, never to the console log.
  */
 class SchoolRosterSeeder extends Seeder
 {
     /** Where the sheets are; a test points it elsewhere. */
     public ?string $path = null;
 
-    public function run(CreateStudentAccounts $createStudentAccounts): void
+    public function run(CreateStudentAccounts $createStudentAccounts, AssignStaff $assignStaff): void
     {
         $path = $this->path ?? base_path('docs/customer-data/rosters');
         $files = File::isDirectory($path) ? File::glob($path.'/*.xlsx') : [];
@@ -42,7 +48,7 @@ class SchoolRosterSeeder extends Seeder
         $created = [];
 
         foreach ($files as $file) {
-            ['class' => $name, 'students' => $students] = $this->readClassList($file);
+            ['class' => $name, 'students' => $students, 'englishTeacher' => $teacherName] = $this->readClassList($file);
             $grade = (int) $name[0];
 
             if ($grade < 6 || $grade > 9 || $students === []) {
@@ -51,8 +57,12 @@ class SchoolRosterSeeder extends Seeder
                 continue;
             }
 
-            DB::transaction(function () use ($name, $grade, $students, $createStudentAccounts, &$created) {
+            DB::transaction(function () use ($name, $grade, $students, $teacherName, $createStudentAccounts, $assignStaff, &$created) {
                 $classroom = Classroom::query()->firstOrCreate(['name' => $name], ['grade' => $grade]);
+
+                if ($teacherName !== null) {
+                    $assignStaff->handle($classroom, $this->teacher($teacherName, $created), ClassDuty::EnglishTeacher);
+                }
 
                 // Two students may share a full name, so names are compared as counts.
                 $missing = $students;
@@ -70,7 +80,7 @@ class SchoolRosterSeeder extends Seeder
         }
 
         if ($created === []) {
-            $this->command?->info('Nothing to create: every student already has an account.');
+            $this->command?->info('Nothing to create: every account already exists. Teachers are assigned to their classes.');
 
             return;
         }
@@ -84,23 +94,52 @@ class SchoolRosterSeeder extends Seeder
         }
         fclose($handle);
 
-        $this->command?->info(count($created).' student accounts created in '.count($files).' classes.');
+        $this->command?->info(count($created).' accounts created from '.count($files).' class lists.');
         $this->command?->warn("Their passwords are in {$csv}. Keep that file private.");
     }
 
     /**
-     * The class name ("Lớp: 6A", else the file name) and the students' full names, in list order,
-     * from the first sheet.
+     * The teacher account with this name, created on first sight ("Nguyễn Thị Hải Yến" →
+     * gv.nguyenthihaiyen). New accounts are added to the credentials list.
      *
-     * @return array{class: string, students: list<string>}
+     * @param  list<array{0: string, 1: string, 2: string, 3: string}>  $created
+     */
+    private function teacher(string $name, array &$created): User
+    {
+        $existing = User::query()->where('role', UserRole::Teacher->value)->where('name', $name)->first();
+
+        if ($existing !== null) {
+            return $existing;
+        }
+
+        $base = 'gv.'.Str::of(Str::ascii($name))->lower()->replaceMatches('/[^a-z0-9]/', '');
+        $username = $base;
+        for ($i = 2; User::withTrashed()->where('username', $username)->exists(); $i++) {
+            $username = $base.$i;
+        }
+
+        $password = CreateStudentAccounts::generatePassword();
+        $teacher = User::create(['name' => $name, 'username' => $username, 'password' => $password, 'role' => UserRole::Teacher]);
+        $created[] = ['GV Tiếng Anh', $name, $username, $password];
+
+        return $teacher;
+    }
+
+    /**
+     * The class name ("Lớp: 6A", else the file name), the students' full names in list order, from
+     * the first sheet, and the English teacher named on the foreign language sheet, if any.
+     *
+     * @return array{class: string, students: list<string>, englishTeacher: ?string}
      */
     public function readClassList(string $file): array
     {
-        $rows = $this->firstSheet($file);
+        $sheets = $this->sheets($file);
+        $rows = $sheets[0] ?? [];
+        $clean = fn ($value) => trim((string) preg_replace('/\s+/u', ' ', (string) $value));
 
         $class = pathinfo($file, PATHINFO_FILENAME);
         foreach (array_slice($rows, 0, 6) as $row) {
-            if (preg_match('/^Lớp:\s*(\S+)/u', trim((string) ($row[0] ?? '')), $match)) {
+            if (preg_match('/^Lớp:\s*(\S+)/u', $clean($row[0] ?? ''), $match)) {
                 $class = $match[1];
                 break;
             }
@@ -109,22 +148,33 @@ class SchoolRosterSeeder extends Seeder
         // Student rows start with their number (column A); the full name is column C.
         $students = [];
         foreach ($rows as $row) {
-            $name = trim((string) preg_replace('/\s+/u', ' ', (string) ($row[2] ?? '')));
+            $name = $clean($row[2] ?? '');
 
-            if (preg_match('/^\d+$/', trim((string) ($row[0] ?? ''))) && $name !== '') {
+            if (preg_match('/^\d+$/', $clean($row[0] ?? '')) && $name !== '') {
                 $students[] = mb_substr($name, 0, 100);
             }
         }
 
-        return ['class' => mb_strtoupper($class), 'students' => $students];
+        $teacher = null;
+        foreach ($sheets as $sheet) {
+            foreach (array_slice($sheet, 0, 6) as $row) {
+                foreach ($row as $cell) {
+                    if (preg_match('/NGOẠI NGỮ 1\s*-\s*GV:\s*(.+)$/u', $clean($cell), $match)) {
+                        $teacher ??= mb_substr($match[1], 0, 100);
+                    }
+                }
+            }
+        }
+
+        return ['class' => mb_strtoupper($class), 'students' => $students, 'englishTeacher' => $teacher];
     }
 
     /**
-     * Cell values of the first worksheet, as rows of columns indexed from 0.
+     * Cell values of every worksheet, in workbook order, as rows of columns indexed from 0.
      *
-     * @return list<array<int, string>>
+     * @return list<list<array<int, string>>>
      */
-    private function firstSheet(string $file): array
+    private function sheets(string $file): array
     {
         $zip = new ZipArchive;
 
@@ -145,41 +195,49 @@ class SchoolRosterSeeder extends Seeder
             }
         }
 
-        $first = $find($xml('xl/workbook.xml'), '//*[local-name()="sheet"]')[0] ?? null;
-        $firstId = $first === null ? '' : (string) $first->attributes('http://schemas.openxmlformats.org/officeDocument/2006/relationships')['id'];
-        $target = '';
+        $targets = [];
         foreach ($find($xml('xl/_rels/workbook.xml.rels'), '//*[local-name()="Relationship"]') as $relation) {
-            if ((string) $relation['Id'] === $firstId) {
-                $target = ltrim((string) $relation['Target'], '/');
-            }
+            $target = ltrim((string) $relation['Target'], '/');
+            $targets[(string) $relation['Id']] = str_starts_with($target, 'xl/') ? $target : 'xl/'.$target;
         }
-        $sheet = $target === '' ? null : $xml(str_starts_with($target, 'xl/') ? $target : 'xl/'.$target);
+
+        $sheets = [];
+        foreach ($find($xml('xl/workbook.xml'), '//*[local-name()="sheet"]') as $entry) {
+            $id = (string) $entry->attributes('http://schemas.openxmlformats.org/officeDocument/2006/relationships')['id'];
+            $sheet = isset($targets[$id]) ? $xml($targets[$id]) : null;
+
+            if ($sheet === null) {
+                continue;
+            }
+
+            $rows = [];
+            foreach ($find($sheet, '//*[local-name()="sheetData"]/*[local-name()="row"]') as $row) {
+                $cells = [];
+                foreach ($find($row, './*[local-name()="c"]') as $cell) {
+                    preg_match('/^[A-Z]+/', (string) $cell['r'], $letters);
+                    $column = 0;
+                    foreach (str_split($letters[0] ?? 'A') as $letter) {
+                        $column = $column * 26 + ord($letter) - 64;
+                    }
+
+                    $value = $find($cell, './*[local-name()="v"]')[0] ?? null;
+                    $cells[$column - 1] = match ((string) $cell['t']) {
+                        's' => $shared[(int) $value] ?? '',
+                        'inlineStr' => $text($cell),
+                        default => (string) $value,
+                    };
+                }
+                $rows[] = $cells;
+            }
+            $sheets[] = $rows;
+        }
+
         $zip->close();
 
-        if ($sheet === null) {
+        if ($sheets === []) {
             throw new RuntimeException("{$file} has no worksheet.");
         }
 
-        $rows = [];
-        foreach ($find($sheet, '//*[local-name()="sheetData"]/*[local-name()="row"]') as $row) {
-            $cells = [];
-            foreach ($find($row, './*[local-name()="c"]') as $cell) {
-                preg_match('/^[A-Z]+/', (string) $cell['r'], $letters);
-                $column = 0;
-                foreach (str_split($letters[0] ?? 'A') as $letter) {
-                    $column = $column * 26 + ord($letter) - 64;
-                }
-
-                $value = $find($cell, './*[local-name()="v"]')[0] ?? null;
-                $cells[$column - 1] = match ((string) $cell['t']) {
-                    's' => $shared[(int) $value] ?? '',
-                    'inlineStr' => $text($cell),
-                    default => (string) $value,
-                };
-            }
-            $rows[] = $cells;
-        }
-
-        return $rows;
+        return $sheets;
     }
 }
