@@ -68,6 +68,8 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | 50 | AM-046 | Every kind of practice counts for the learning streak (bug) | Bug | Must | 3 | In Sprint |
 | 51 | AM-047 | Class streak race on the student home page | Story | Should | 3 | In Sprint |
 | 52 | AM-048 | Staff dashboard with learning statistics and class comparison | Story | Must | 8 | In Sprint |
+| 53 | AM-049 | Term practice history shaped by the school's English marks | Chore | Must | 5 | In Sprint |
+| 54 | AM-050 | More dashboard charts: trend, units, practice vs mark, timing, grades | Story | Must | 5 | In Sprint |
 
 ---
 
@@ -86,7 +88,7 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | AM-E09 | Public presence | AM-033, AM-034 |
 | AM-E10 | Interface redesign | AM-036, AM-037 |
 | AM-E11 | Learning companion and levels | AM-038, AM-039, AM-040, AM-041, AM-046, AM-047 |
-| AM-E12 | School staff and class assignment | AM-043, AM-044, AM-045 |
+| AM-E12 | School staff and class assignment | AM-043, AM-044, AM-045, AM-048, AM-049, AM-050 |
 
 ---
 
@@ -1235,3 +1237,48 @@ Scenario: privacy
 The staff interface was restyled at the same time: a deep-blue sidebar, cards with a faint shadow
 and larger page titles.
 
+### AM-049 — Term practice history shaped by the school's English marks
+
+**Epic:** AM-E12 · **Status:** In Sprint · **Priority:** Must · **SP:** 5 · **Source:** customer request, 2026-12-07 (Session 28)
+
+As the school preparing the competition entry, I want each student to have a realistic term of
+practice from 1 October, matching their first-term English mark, so that the dashboards and the
+streak race show what the product looks like in use.
+
+```gherkin
+Scenario: shaped by the mark
+  Given the English sheet of a class list gives each student's term average
+  When SchoolActivitySeeder runs
+  Then stronger students practise on more days and answer more questions right than weaker ones
+  And a student without a mark is treated as the class average
+
+Scenario: consistent records
+  Then every exercise attempt answers real questions and is marked as the app marks it
+  And every attempt, flashcard session and pattern opened falls on a recorded learning day
+  And nothing is dated outside 1 October to yesterday
+  And no writing, role-play or other text the student did not write is created
+
+Scenario: run once
+  Given a student already has practice before today
+  Then the seeder leaves them alone, so running it again changes nothing
+```
+
+@assumption The customer chose to keep this history on production as part of the real record, with
+no removal command (Session 28). The mark is read only to shape the history and is not stored.
+
+### AM-050 — More dashboard charts: trend, units, practice vs mark, timing, grades
+
+**Epic:** AM-E12 · **Status:** In Sprint · **Priority:** Must · **SP:** 5 · **Source:** customer request, 2026-12-07 (Session 28)
+
+As a teacher or school leader, I see more charts on my dashboard, so that the product's effect on
+learning is visible at a glance.
+
+```gherkin
+Scenario: the new charts
+  When I open my dashboard
+  Then I also see the average mark week by week, flashcard progress by unit (finished and in
+  progress), each student's days practised against their average mark with the trend and its
+  correlation, students by days practised in 30 days, a weekday-by-hour map of when exercises are
+  handed in, classes ranked by mark and grades compared on mark and weekly activity
+  And every chart has a tooltip on hover and a table view, and follows the class filter
+```

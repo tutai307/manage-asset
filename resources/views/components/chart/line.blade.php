@@ -1,4 +1,4 @@
-@props(['points', 'label', 'height' => 'h-56'])
+@props(['points', 'label', 'height' => 'h-56', 'max' => null, 'every' => 7, 'suffix' => ''])
 
 {{--
     One series over time, drawn as a line with a soft area under it. `points` is a list of
@@ -7,7 +7,7 @@
 --}}
 @php
     $values = array_column($points, 'value');
-    $top = max(1, ...$values);
+    $top = max(1, $max ?? 0, ...$values);
     $step = $top <= 4 ? 1 : (int) ceil($top / 4);
     $max = $step * (int) ceil($top / $step);
     $count = count($points);
@@ -19,9 +19,9 @@
 
 <figure {{ $attributes->class('chart') }} x-data="{ i: null }">
     <div class="flex gap-2">
-        <div class="relative w-7 shrink-0 text-right text-[11px] text-ink-subtle tabular-nums" aria-hidden="true">
+        <div class="relative w-8 shrink-0 text-right text-[11px] text-ink-subtle tabular-nums" aria-hidden="true">
             @foreach ($ticks as $tick)
-                <span class="absolute right-0 -translate-y-1/2" style="top: {{ $y($tick) }}%">{{ $tick }}</span>
+                <span class="absolute right-0 -translate-y-1/2" style="top: {{ $y($tick) }}%">{{ $tick }}{{ $suffix }}</span>
             @endforeach
         </div>
         <div class="relative flex-1 {{ $height }}" x-on:mouseleave="i = null">
@@ -53,10 +53,10 @@
         </div>
     </div>
 
-    {{-- A date every week, counted back from today, each under its own point. --}}
-    <div class="relative mt-2 ml-9 h-4 text-[11px] text-ink-subtle tabular-nums" aria-hidden="true">
+    {{-- A label every `every` points, counted back from the last, each under its own point. --}}
+    <div class="relative mt-2 ml-10 h-4 text-[11px] text-ink-subtle tabular-nums" aria-hidden="true">
         @foreach ($points as $i => $point)
-            @if ($i % 7 === ($count - 1) % 7)
+            @if ($i % $every === ($count - 1) % $every)
                 <span @class(['absolute', '-translate-x-full' => $i === $count - 1, '-translate-x-1/2' => $i > 0 && $i < $count - 1]) style="left: {{ $x($i) }}%">{{ $point['label'] }}</span>
             @endif
         @endforeach
@@ -68,7 +68,7 @@
             <caption class="sr-only">{{ $label }}</caption>
             <tbody>
                 @foreach ($points as $point)
-                    <tr><th scope="row" class="font-normal">{{ $point['label'] }}</th><td class="text-right tabular-nums">{{ $point['value'] }}</td></tr>
+                    <tr><th scope="row" class="font-normal">{{ $point['label'] }}</th><td class="text-right tabular-nums">{{ $point['value'] }}{{ $suffix }}</td></tr>
                 @endforeach
             </tbody>
         </table>

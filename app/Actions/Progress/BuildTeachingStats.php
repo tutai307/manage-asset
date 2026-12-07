@@ -7,7 +7,6 @@ use App\Enums\SkillType;
 use App\Models\Classroom;
 use App\Models\CurriculumUnit;
 use App\Models\FlashcardProgress;
-use App\Models\LearningDay;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -32,6 +31,12 @@ class BuildTeachingStats
     /** A student who has not practised for this many days needs attention. */
     public const IDLE_DAYS = 7;
 
+    /** Two-hour slots of the practice-time heat map, from 6:00 to midnight. */
+    public const SLOTS = [6, 8, 10, 12, 14, 16, 18, 20, 22];
+
+    /** Days practised in the last 30 days, grouped. */
+    public const ENGAGEMENT = ['0' => [0, 0], '1-2' => [1, 2], '3-5' => [3, 5], '6-10' => [6, 10], '11-20' => [11, 20], '21+' => [21, 99]];
+
     /** Score bands, Vietnamese school grading: below 5, 5–6.4, 6.5–7.9, 8–10 out of 10. */
     public const BANDS = ['weak' => 50, 'average' => 65, 'fair' => 80, 'good' => 101];
 
@@ -53,11 +58,11 @@ class BuildTeachingStats
         $studentIds = $membership->pluck('user_id')->unique()->values();
         $classesOf = $membership->groupBy('user_id')->map(fn (Collection $rows) => $rows->pluck('classroom_id')->all());
 
-        $days = LearningDay::query()
+        $days = DB::table('learning_days')
             ->whereIn('user_id', $studentIds)
             ->where('day', '>=', $today->subDays(60)->toDateString())
             ->get(['user_id', 'day'])
-            ->map(fn (LearningDay $row) => ['user_id' => $row->user_id, 'day' => $row->day->toDateString()]);
+            ->map(fn ($row) => ['user_id' => (int) $row->user_id, 'day' => substr((string) $row->day, 0, 10)]);
         $daysOf = $days->groupBy('user_id')->map(fn (Collection $rows) => $rows->pluck('day'));
 
         $weekStart = $today->subDays(self::IDLE_DAYS - 1)->toDateString();
@@ -66,7 +71,14 @@ class BuildTeachingStats
 
         $best = $this->bestAttempts($studentIds);
         $scoreOf = $best->groupBy('user_id')->map(fn (Collection $rows) => $this->percent($rows));
-        $unitsOf = $this->unitsDone($studentIds);
+        $cards = $this->flashcardUnits($studentIds);
+        $unitsOf = $this->unitsDone($cards);
+        $recent = $this->recentAttempts($studentIds, $today);
+        $gradeOf = $classesOf->map(fn (array $ids) => $classes->firstWhere('id', $ids[0])?->grade);
+        $windowStart = $today->subDays(self::DAYS)->toDateString();
+        $daysPractised = $studentIds->mapWithKeys(fn ($id) => [$id => $daysOf->get($id, collect())->filter(fn ($day) => $day > $windowStart)->count()]);
+        $bestOf = $best->groupBy('user_id');
+        $scoreFor = fn (Collection $ids) => $this->percent($ids->flatMap(fn ($id) => $bestOf->get($id, collect())));
 
         return [
             'classes' => $classes,
@@ -80,10 +92,16 @@ class BuildTeachingStats
                 'unitsDone' => $unitsOf->sum(),
             ],
             'daily' => $this->daily($days, $today),
-            'weekly' => $this->weekly($studentIds, $today),
+            'weekly' => $this->weekly($studentIds, $recent, $today),
+            'scoreTrend' => $this->scoreTrend($recent, $today),
+            'rhythm' => $this->rhythm($recent),
+            'engagement' => $this->engagement($daysPractised),
+            'practiceVsScore' => $this->practiceVsScore($daysPractised, $scoreOf),
+            'grades' => $this->grades($studentIds, $gradeOf, $activeWeek, $scoreFor),
+            'units' => $this->units($cards),
             'skills' => $this->skills($best),
             'bands' => $this->bands($scoreOf),
-            'compare' => $scope->map(function (Classroom $classroom) use ($membership, $activeWeek, $unitsOf, $streaks, $best) {
+            'compare' => $scope->map(function (Classroom $classroom) use ($membership, $activeWeek, $unitsOf, $streaks, $scoreFor) {
                 $ids = $membership->where('classroom_id', $classroom->id)->pluck('user_id');
 
                 return [
@@ -91,7 +109,7 @@ class BuildTeachingStats
                     'name' => $classroom->name,
                     'students' => $ids->count(),
                     'activeShare' => $ids->isEmpty() ? null : (int) round($ids->filter(fn ($id) => $activeWeek->has($id))->count() / $ids->count() * 100),
-                    'averageScore' => $this->percent($best->whereIn('user_id', $ids)),
+                    'averageScore' => $scoreFor($ids),
                     'unitsDone' => $ids->isEmpty() ? null : round($ids->sum(fn ($id) => $unitsOf->get($id, 0)) / $ids->count(), 1),
                     'averageStreak' => $ids->isEmpty() ? null : round($ids->sum(fn ($id) => $streaks->get($id, 0)) / $ids->count(), 1),
                 ];
@@ -126,19 +144,158 @@ class BuildTeachingStats
     /**
      * @return Collection<int, int> units finished, by student
      */
-    private function unitsDone(Collection $studentIds): Collection
+    private function unitsDone(Collection $cards): Collection
+    {
+        return $cards->groupBy('user_id')->map(fn (Collection $cards) => $cards->where('done', true)->count());
+    }
+
+    /**
+     * Every unit each student has opened in flashcards, and whether they finished it.
+     *
+     * @return Collection<int, array{user_id: int, unit_id: int, done: bool}>
+     */
+    private function flashcardUnits(Collection $studentIds): Collection
     {
         $words = CurriculumUnit::query()->withCount('vocabulary as words_count')->get(['id'])->pluck('words_count', 'id');
 
         return FlashcardProgress::query()
             ->whereIn('user_id', $studentIds)
             ->get(['user_id', 'curriculum_unit_id', 'known', 'quiz_stars'])
-            ->groupBy('user_id')
-            ->map(fn (Collection $cards) => $cards->filter(function (FlashcardProgress $card) use ($words) {
+            ->map(function (FlashcardProgress $card) use ($words) {
                 $total = (int) $words->get($card->curriculum_unit_id, 0);
 
-                return BuildStudentProgram::isFinished($total, min($total, count($card->known ?? [])), $card->quiz_stars);
-            })->count());
+                return [
+                    'user_id' => $card->user_id,
+                    'unit_id' => $card->curriculum_unit_id,
+                    'done' => BuildStudentProgram::isFinished($total, min($total, count($card->known ?? [])), $card->quiz_stars),
+                ];
+            });
+    }
+
+    /**
+     * Every exercise handed in during the weeks shown, with its skill, mark and time in the school's
+     * time zone.
+     */
+    private function recentAttempts(Collection $studentIds, CarbonImmutable $today): Collection
+    {
+        $timezone = config('app.display_timezone');
+
+        return DB::table('exercise_attempts')
+            ->join('skill_exercises', 'skill_exercises.id', '=', 'exercise_attempts.skill_exercise_id')
+            ->whereIn('exercise_attempts.user_id', $studentIds)
+            ->where('exercise_attempts.created_at', '>=', $today->startOfWeek()->subWeeks(self::WEEKS - 1)->utc())
+            ->get(['skill_exercises.skill', 'exercise_attempts.score', 'exercise_attempts.max_score', 'exercise_attempts.created_at'])
+            ->map(function ($row) use ($timezone) {
+                $row->at = CarbonImmutable::parse($row->created_at, 'UTC')->setTimezone($timezone);
+                $row->week = $row->at->startOfWeek()->toDateString();
+
+                return $row;
+            });
+    }
+
+    /**
+     * The average mark of everything handed in, week by week: is the class getting better?
+     *
+     * @return list<array{week: string, percent: ?int, attempts: int}>
+     */
+    private function scoreTrend(Collection $recent, CarbonImmutable $today): array
+    {
+        $firstWeek = $today->startOfWeek()->subWeeks(self::WEEKS - 1);
+        $byWeek = $recent->where('max_score', '>', 0)->groupBy('week');
+
+        return collect(range(0, self::WEEKS - 1))->map(function ($i) use ($firstWeek, $byWeek) {
+            $week = $firstWeek->addWeeks($i)->toDateString();
+            $rows = $byWeek->get($week, collect());
+
+            return ['week' => $week, 'percent' => $this->percent($rows), 'attempts' => $rows->count()];
+        })->all();
+    }
+
+    /**
+     * Exercises handed in by day of the week (1 = Monday) and two-hour slot: when students practise.
+     *
+     * @return array<int, array<int, int>> weekday => slot start hour => count
+     */
+    private function rhythm(Collection $recent): array
+    {
+        $grid = array_fill_keys(range(1, 7), array_fill_keys(self::SLOTS, 0));
+
+        foreach ($recent as $row) {
+            $slot = max(6, intdiv($row->at->hour, 2) * 2);
+            $grid[$row->at->dayOfWeekIso][$slot]++;
+        }
+
+        return $grid;
+    }
+
+    /**
+     * @return array<string, int> students per band of days practised
+     */
+    private function engagement(Collection $daysPractised): array
+    {
+        return collect(self::ENGAGEMENT)->map(fn ($range) => $daysPractised->filter(fn ($days) => $days >= $range[0] && $days <= $range[1])->count())->all();
+    }
+
+    /**
+     * Each student with a mark as a point: days practised against average mark, and how strongly
+     * the two go together (Pearson's r, null with fewer than three students).
+     *
+     * @return array{points: list<array{days: int, score: int}>, r: ?float}
+     */
+    private function practiceVsScore(Collection $daysPractised, Collection $scoreOf): array
+    {
+        $points = $scoreOf->filter(fn ($score) => $score !== null)
+            ->map(fn ($score, $id) => ['days' => (int) $daysPractised->get($id, 0), 'score' => $score])
+            ->values();
+
+        $r = null;
+        if ($points->count() >= 3) {
+            $mx = $points->avg('days');
+            $my = $points->avg('score');
+            $cov = $points->sum(fn ($p) => ($p['days'] - $mx) * ($p['score'] - $my));
+            $sx = sqrt($points->sum(fn ($p) => ($p['days'] - $mx) ** 2));
+            $sy = sqrt($points->sum(fn ($p) => ($p['score'] - $my) ** 2));
+            $r = $sx > 0 && $sy > 0 ? round($cov / ($sx * $sy), 2) : null;
+        }
+
+        return ['points' => $points->all(), 'r' => $r];
+    }
+
+    /**
+     * Grade against grade: students, share active this week and average mark.
+     *
+     * @return list<array{grade: int, students: int, activeShare: ?int, averageScore: ?int}>
+     */
+    private function grades(Collection $studentIds, Collection $gradeOf, Collection $activeWeek, \Closure $scoreFor): array
+    {
+        return $studentIds->groupBy(fn ($id) => $gradeOf->get($id))
+            ->filter(fn ($ids, $grade) => $grade !== '' && $grade !== null)
+            ->sortKeys()
+            ->map(fn (Collection $ids, $grade) => [
+                'grade' => (int) $grade,
+                'students' => $ids->count(),
+                'activeShare' => (int) round($ids->filter(fn ($id) => $activeWeek->has($id))->count() / $ids->count() * 100),
+                'averageScore' => $scoreFor($ids),
+            ])->values()->all();
+    }
+
+    /**
+     * Unit by unit (by number, across grades), how many students finished its flashcards and how
+     * many are still on it. Only units someone has opened.
+     *
+     * @return list<array{number: int, done: int, started: int}>
+     */
+    private function units(Collection $cards): array
+    {
+        $numbers = CurriculumUnit::query()->whereIn('id', $cards->pluck('unit_id')->unique())->pluck('number', 'id');
+
+        return $cards->groupBy(fn ($card) => $numbers->get($card['unit_id']))
+            ->sortKeys()
+            ->map(fn (Collection $rows, $number) => [
+                'number' => (int) $number,
+                'done' => $rows->where('done', true)->count(),
+                'started' => $rows->where('done', false)->count(),
+            ])->values()->all();
     }
 
     /**
@@ -159,18 +316,12 @@ class BuildTeachingStats
      *
      * @return list<array{week: string, counts: array<string, int>}>
      */
-    private function weekly(Collection $studentIds, CarbonImmutable $today): array
+    private function weekly(Collection $studentIds, Collection $recent, CarbonImmutable $today): array
     {
         $timezone = config('app.display_timezone');
         $firstWeek = $today->startOfWeek()->subWeeks(self::WEEKS - 1);
         $weekOf = fn ($time) => CarbonImmutable::parse($time, 'UTC')->setTimezone($timezone)->startOfWeek()->toDateString();
-
-        $attempts = DB::table('exercise_attempts')
-            ->join('skill_exercises', 'skill_exercises.id', '=', 'exercise_attempts.skill_exercise_id')
-            ->whereIn('exercise_attempts.user_id', $studentIds)
-            ->where('exercise_attempts.created_at', '>=', $firstWeek->utc())
-            ->get(['skill_exercises.skill', 'exercise_attempts.created_at'])
-            ->groupBy(fn ($row) => $weekOf($row->created_at));
+        $attempts = $recent->groupBy('week');
 
         $conversations = DB::table('conversations')
             ->whereIn('user_id', $studentIds)

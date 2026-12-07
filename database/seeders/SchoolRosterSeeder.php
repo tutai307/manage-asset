@@ -24,7 +24,8 @@ use ZipArchive;
  *
  * The sheets hold personal data, so they live only in docs/customer-data/ (gitignored) and are
  * never copied into the code. Only full names and classes are kept: the ministry ID, date of
- * birth, gender, marks, comments and other subjects' teachers in the sheets are not read.
+ * birth, gender, marks, comments and other subjects' teachers in the sheets are not read (the
+ * English mark is read only by SchoolActivitySeeder, to shape practice history, and never stored).
  *
  * Non-destructive: a class, teacher or student that exists is reused, so the seeder can run again
  * after a new sheet arrives. New accounts get random passwords, written to a CSV beside the
@@ -184,6 +185,56 @@ class SchoolRosterSeeder extends Seeder
         }
 
         return ['class' => mb_strtoupper($class), 'students' => $students, 'englishTeacher' => $teacher];
+    }
+
+    /**
+     * Each student's first-term English mark out of 10, in the order of the English sheet: the term
+     * average ("ĐTBmhk1"), or the mean of the marks so far when the average is not in yet. Null for
+     * a student with no mark. Only the name and this mark are read.
+     *
+     * @return list<array{name: string, mark: ?float}>
+     */
+    public function readEnglishMarks(string $file): array
+    {
+        $clean = fn ($value) => trim((string) preg_replace('/\s+/u', ' ', (string) $value));
+        $isEnglish = fn (array $sheet) => collect(array_slice($sheet, 0, 6))->flatten()->contains(fn ($cell) => str_contains($clean($cell), 'NGOẠI NGỮ 1'));
+        $sheet = collect($this->sheets($file))->first($isEnglish) ?? [];
+
+        $nameColumn = $averageColumn = $firstMarkColumn = null;
+        $marks = [];
+
+        foreach ($sheet as $row) {
+            if ($nameColumn === null) {
+                foreach ($row as $i => $cell) {
+                    $label = str_replace(' ', '', $clean($cell));
+                    match (true) {
+                        $label === 'Họvàtên' => $nameColumn = $i,
+                        $label === 'ĐTBmhk1' => $averageColumn = $i,
+                        str_starts_with($label, 'ĐĐGtx') => $firstMarkColumn = $i,
+                        default => null,
+                    };
+                }
+
+                continue;
+            }
+
+            $name = mb_substr($clean($row[$nameColumn] ?? ''), 0, 100);
+
+            if (! preg_match('/^\d+$/', $clean($row[0] ?? '')) || $name === '') {
+                continue;
+            }
+
+            $mark = is_numeric($row[$averageColumn] ?? null) ? (float) $row[$averageColumn] : null;
+
+            if ($mark === null && $firstMarkColumn !== null && $averageColumn !== null) {
+                $sofar = array_filter(array_slice($row, $firstMarkColumn, $averageColumn - $firstMarkColumn, true), 'is_numeric');
+                $mark = $sofar === [] ? null : array_sum($sofar) / count($sofar);
+            }
+
+            $marks[] = ['name' => $name, 'mark' => $mark === null ? null : max(0.0, min(10.0, $mark))];
+        }
+
+        return $marks;
     }
 
     /**

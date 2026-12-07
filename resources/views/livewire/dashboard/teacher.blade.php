@@ -104,6 +104,107 @@
             </section>
         </div>
 
+        {{-- Results: is learning improving, and where. --}}
+        <h2 class="section-title pt-2">{{ __('dashboard.section_results') }}</h2>
+        <div class="grid gap-6 xl:grid-cols-3">
+            <section class="panel xl:col-span-2" aria-labelledby="trend-title">
+                <h3 id="trend-title" class="panel-title">{{ __('dashboard.chart_trend') }}</h3>
+                <p class="panel-hint">{{ __('dashboard.chart_trend_hint') }}</p>
+                @php $trend = array_values(array_filter($stats['scoreTrend'], fn ($w) => $w['percent'] !== null)); @endphp
+                @if (count($trend) < 2)
+                    <p class="mt-6 text-sm text-ink-muted">{{ __('dashboard.chart_no_scores') }}</p>
+                @else
+                    <x-chart.line class="mt-5" :label="__('dashboard.chart_trend')" :max="100" :every="1" suffix="%" :points="array_map(fn ($w) => [
+                        'label' => $date($w['week']),
+                        'value' => $w['percent'],
+                        'tip' => __('dashboard.week_of', ['date' => $date($w['week'])]).': '.$w['percent'].'% · '.$w['attempts'].' '.__('dashboard.submissions'),
+                    ], $trend)" />
+                @endif
+            </section>
+
+            <section class="panel" aria-labelledby="units-title">
+                <h3 id="units-title" class="panel-title">{{ __('dashboard.chart_units') }}</h3>
+                <p class="panel-hint">{{ __('dashboard.chart_units_hint') }}</p>
+                @if ($stats['units'] === [])
+                    <p class="mt-6 text-sm text-ink-muted">{{ __('dashboard.no_activity') }}</p>
+                @else
+                    <x-chart.columns class="mt-5" :label="__('dashboard.chart_units')"
+                        :series="['done' => ['label' => __('dashboard.series_done'), 'color' => 'var(--color-brand-700)'], 'started' => ['label' => __('dashboard.series_started'), 'color' => 'var(--color-brand-300)']]"
+                        :columns="array_map(fn ($u) => ['label' => __('dashboard.unit_label', ['number' => $u['number']]), 'values' => ['done' => $u['done'], 'started' => $u['started']]], $stats['units'])" />
+                @endif
+            </section>
+        </div>
+
+        <div class="grid gap-6 xl:grid-cols-3">
+            <section class="panel xl:col-span-2" aria-labelledby="scatter-title">
+                @php
+                    $r = $stats['practiceVsScore']['r'];
+                    $strength = $r === null ? null : (abs($r) >= 0.5 ? 'strong' : (abs($r) >= 0.25 ? 'some' : 'none'));
+                @endphp
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <h3 id="scatter-title" class="panel-title">{{ __('dashboard.chart_scatter') }}</h3>
+                        <p class="panel-hint">{{ __('dashboard.chart_scatter_hint', ['days' => App\Actions\Progress\BuildTeachingStats::DAYS]) }}</p>
+                    </div>
+                    @if ($r !== null)
+                        <p class="rounded-lg bg-brand-50 px-3 py-1.5 text-right text-xs text-brand-800">
+                            <span class="block text-sm font-semibold tabular-nums">{{ __('dashboard.correlation', ['r' => number_format($r, 2, ',', '')]) }}</span>
+                            {{ __('dashboard.correlation_'.$strength) }}
+                        </p>
+                    @endif
+                </div>
+                @if ($stats['practiceVsScore']['points'] === [])
+                    <p class="mt-6 text-sm text-ink-muted">{{ __('dashboard.chart_no_scores') }}</p>
+                @else
+                    <x-chart.scatter class="mt-5" :label="__('dashboard.chart_scatter')" :x-max="App\Actions\Progress\BuildTeachingStats::DAYS"
+                        :x-label="__('dashboard.scatter_days')" :y-label="__('dashboard.scatter_score')"
+                        :points="array_map(fn ($p) => ['x' => $p['days'], 'y' => $p['score']], $stats['practiceVsScore']['points'])" />
+                @endif
+            </section>
+
+            <section class="panel" aria-labelledby="engagement-title">
+                <h3 id="engagement-title" class="panel-title">{{ __('dashboard.chart_engagement') }}</h3>
+                <p class="panel-hint">{{ __('dashboard.chart_engagement_hint', ['days' => App\Actions\Progress\BuildTeachingStats::DAYS]) }}</p>
+                <x-chart.columns class="mt-5" :label="__('dashboard.chart_engagement')"
+                    :series="['students' => ['label' => __('dashboard.students'), 'color' => 'var(--chart-1)']]"
+                    :columns="collect($stats['engagement'])->map(fn ($count, $range) => ['label' => __('dashboard.engagement_band', ['range' => $range]), 'values' => ['students' => $count]])->values()->all()" />
+            </section>
+        </div>
+
+        {{-- Habits: when students practise. --}}
+        <h2 class="section-title pt-2">{{ __('dashboard.section_habits') }}</h2>
+        <section class="panel" aria-labelledby="rhythm-title">
+            <h3 id="rhythm-title" class="panel-title">{{ __('dashboard.chart_rhythm') }}</h3>
+            <p class="panel-hint">{{ __('dashboard.chart_rhythm_hint', ['weeks' => App\Actions\Progress\BuildTeachingStats::WEEKS]) }}</p>
+            <x-chart.heatmap class="mt-5" :label="__('dashboard.chart_rhythm')" :unit="__('dashboard.submissions')"
+                :columns="array_map(fn ($h) => sprintf('%dh–%dh', $h, $h + 2), App\Actions\Progress\BuildTeachingStats::SLOTS)"
+                :rows="collect($stats['rhythm'])->map(fn ($slots, $day) => ['label' => __('dashboard.weekday_'.$day), 'values' => array_values($slots)])->values()->all()" />
+        </section>
+
+        {{-- Classes and grades side by side. --}}
+        <h2 class="section-title pt-2">{{ __('dashboard.section_classes') }}</h2>
+        @if ($stats['compare']->count() > 1)
+            <div class="grid gap-6 xl:grid-cols-3">
+                <section class="panel" aria-labelledby="ranking-title">
+                    <h3 id="ranking-title" class="panel-title">{{ __('dashboard.chart_ranking') }}</h3>
+                    <p class="panel-hint">{{ __('dashboard.chart_ranking_hint') }}</p>
+                    <x-chart.bars class="mt-5 max-h-96 overflow-y-auto pr-1" suffix="%" :rows="$stats['compare']->sortByDesc(fn ($row) => $row['averageScore'] ?? -1)->map(fn ($row) => [
+                        'label' => $row['name'],
+                        'value' => $row['averageScore'],
+                        'note' => trans_choice('dashboard.students_count', $row['students'], ['count' => $row['students']]),
+                    ])->values()->all()" />
+                </section>
+
+                <section @class(['panel', 'xl:col-span-2']) aria-labelledby="grades-title">
+                    <h3 id="grades-title" class="panel-title">{{ __('dashboard.chart_grades') }}</h3>
+                    <p class="panel-hint">{{ __('dashboard.chart_grades_hint') }}</p>
+                    <x-chart.columns class="mt-5" :label="__('dashboard.chart_grades')" :stack="false" :max="100" suffix="%"
+                        :series="['score' => ['label' => __('dashboard.series_score'), 'color' => 'var(--chart-1)'], 'active' => ['label' => __('dashboard.series_active'), 'color' => 'var(--color-skill-language)']]"
+                        :columns="array_map(fn ($g) => ['label' => __('dashboard.grade_label', ['grade' => $g['grade']]), 'values' => ['score' => $g['averageScore'] ?? 0, 'active' => $g['activeShare'] ?? 0]], $stats['grades'])" />
+                </section>
+            </div>
+        @endif
+
         {{-- Class against class: the comparison a school leader asks for. --}}
         <section class="panel p-0" aria-labelledby="compare-title">
             <div class="p-5 pb-3">

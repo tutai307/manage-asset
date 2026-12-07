@@ -517,3 +517,19 @@ home page, showing names and streak lengths only.
 
 **Backlog impact:** AM-046 (bug) and AM-047 created under AM-E11.
 
+
+## 2026-12-07 — Session 28: a realistic term of practice and more dashboard charts
+
+**Request:** use the English marks in the school's score sheets to create learning data from October
+until now, as realistic as possible.
+**Decision (customer):** on both the development and production databases, kept as part of the
+record, no removal command.
+**Interpretation:** stronger students practise more often and score higher; only reading and listening
+attempts, flashcard progress, sentence patterns opened and learning days are created, never text a
+student would have written. Students with no mark take their class average.
+
+**Request:** many more charts for school leaders and teachers, as clear and professional as possible.
+
+**Also:** the administrator account's English-teacher duty in 9A was removed.
+
+**Backlog impact:** AM-049 and AM-050 created under AM-E12.

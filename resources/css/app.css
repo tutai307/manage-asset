@@ -239,6 +239,20 @@
 }
 
 /* Charts (staff dashboard): the hover tooltip and the "show as a table" toggle. */
+/* A scatter dot; the transparent border makes the hit target larger than the dot. */
+.chart-dot {
+    position: absolute;
+    width: var(--size);
+    height: var(--size);
+    translate: -50% -50%;
+    border: 4px solid transparent;
+    border-radius: 9999px;
+    background: var(--chart-1);
+    background-clip: content-box;
+    opacity: 0.6;
+}
+.chart-dot:hover { opacity: 1; }
+
 @utility chart-tip {
     @apply pointer-events-none absolute z-10 rounded-md bg-ink px-2.5 py-1.5 text-xs leading-relaxed text-white shadow-lg;
 }

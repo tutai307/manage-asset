@@ -85,6 +85,35 @@ class TeachingStatsTest extends TestCase
         $this->assertSame([['An', 2]], $stats['topStreaks']->map(fn ($row) => [$row['name'], $row['streak']])->all());
     }
 
+    public function test_the_further_charts_add_up(): void
+    {
+        $stats = app(BuildTeachingStats::class)->handle($this->teacher);
+
+        // Three exercises handed in by the teacher's students, all inside the weeks shown.
+        $this->assertCount(BuildTeachingStats::WEEKS, $stats['scoreTrend']);
+        $this->assertSame(3, collect($stats['scoreTrend'])->sum('attempts'));
+        $this->assertSame(3, collect($stats['rhythm'])->flatten()->sum());
+
+        // An studied on two days, Bình on one.
+        $this->assertSame(2, array_sum($stats['engagement']));
+        $this->assertSame(2, $stats['engagement']['1-2']);
+
+        $points = collect($stats['practiceVsScore']['points'])->sortBy('days')->values()->all();
+        $this->assertSame([['days' => 1, 'score' => 30], ['days' => 2, 'score' => 80]], $points);
+        $this->assertNull($stats['practiceVsScore']['r']);
+
+        $this->assertCount(1, $stats['grades']);
+        $this->assertSame(2, $stats['grades'][0]['students']);
+        $this->assertSame(55, $stats['grades'][0]['averageScore']);
+        $this->assertSame([], $stats['units']);
+
+        $this->actingAs($this->teacher)->get(route('home'))
+            ->assertOk()
+            ->assertSee(__('dashboard.chart_trend'))
+            ->assertSee(__('dashboard.chart_scatter'))
+            ->assertSee(__('dashboard.chart_rhythm'));
+    }
+
     public function test_a_school_leader_compares_every_class(): void
     {
         $stats = app(BuildTeachingStats::class)->handle(User::factory()->admin()->create());
