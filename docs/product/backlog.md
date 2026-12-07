@@ -1256,11 +1256,19 @@ Scenario: consistent records
   Then every exercise attempt answers real questions and is marked as the app marks it
   And every attempt, flashcard session and pattern opened falls on a recorded learning day
   And nothing is dated outside 1 October to yesterday
-  And no writing, role-play or other text the student did not write is created
+  And no writing task is created
+
+Scenario: role-play and vocabulary checks
+  Then on some learning days the student has a role-play from a scripted exchange (each line said
+  well or with a typical mistake, by level) with a review that counts the sentences it marks
+  And each class's English teacher has a vocabulary check per first-term unit, built from the unit's
+  approved words, assigned to the class as the unit starts, done by students only after that
 
 Scenario: run once
-  Given a student already has practice before today
-  Then the seeder leaves them alone, so running it again changes nothing
+  Given a student already practised
+  Then practice is added only before their own first day (role-plays before their first
+  conversation, checks before their first check), their own records are kept
+  And running it again changes nothing
 ```
 
 @assumption The customer chose to keep this history on production as part of the real record, with

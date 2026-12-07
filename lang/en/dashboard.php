@@ -115,7 +115,7 @@ return [
     'chart_weekly_hint' => 'Last :weeks weeks · exercises handed in by skill, and AI conversations',
     'series_roleplay' => 'AI conversation',
     'chart_skills' => 'Average mark by skill',
-    'chart_skills_hint' => 'Marks gained out of the marks available',
+    'chart_skills_hint' => 'Marks gained out of the marks available; speaking is the share of good sentences in AI conversations',
     'attempts_count' => '{0} none yet|{1} 1 exercise|[2,*] :count exercises',
     'compare_title' => 'Class comparison',
     'compare_hint' => 'Share of students studying in 7 days, average mark, units finished and average streak per student',
@@ -173,4 +173,6 @@ return [
     'unit_label' => 'Unit :number',
     'mean' => 'mean',
     'week_of' => 'Week of :date',
+    'skill_not_offered' => 'nothing to practise yet',
+    'conversations_count' => '{0} no conversations yet|{1} 1 conversation|[2,*] :count conversations',
 ];

@@ -6,11 +6,13 @@ use App\Models\Classroom;
 use App\Models\CurriculumUnit;
 use App\Models\ExerciseAttempt;
 use App\Models\ExerciseQuestion;
+use App\Models\RoleplayScenario;
 use App\Models\SentencePattern;
 use App\Models\SkillExercise;
 use App\Models\Topic;
 use App\Models\UnitVocabulary;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Database\Seeders\SchoolActivitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -31,6 +33,8 @@ class SchoolActivitySeederTest extends TestCase
 
     private Classroom $classroom;
 
+    private User $teacher;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -38,11 +42,15 @@ class SchoolActivitySeederTest extends TestCase
         $this->folder = storage_path('framework/testing/activity-'.uniqid());
         File::ensureDirectoryExists($this->folder);
 
-        $this->classroom = Classroom::factory()->create(['name' => '6A', 'grade' => 6]);
+        $this->teacher = User::factory()->teacher()->create();
+        $this->classroom = Classroom::factory()->taughtBy($this->teacher)->create(['name' => '6A', 'grade' => 6]);
+        RoleplayScenario::factory()->create(['title_en' => 'Ordering at a noodle shop', 'topic_id' => Topic::factory()->create()->id]);
 
         foreach ([1, 2, 3] as $number) {
             $unit = CurriculumUnit::factory()->grade(6)->create(['number' => $number, 'term' => 1]);
-            UnitVocabulary::factory()->count(8)->create(['curriculum_unit_id' => $unit->id]);
+            foreach (range(1, 8) as $w) {
+                UnitVocabulary::factory()->create(['curriculum_unit_id' => $unit->id, 'meaning_vi' => "nghĩa {$number}-{$w}", 'sort_order' => $w]);
+            }
             $exercise = SkillExercise::factory()->create(['curriculum_unit_id' => $unit->id]);
             ExerciseQuestion::factory()->count(6)->create(['skill_exercise_id' => $exercise->id]);
             ExerciseQuestion::factory()->gapFill()->count(2)->create(['skill_exercise_id' => $exercise->id]);
@@ -95,7 +103,8 @@ class SchoolActivitySeederTest extends TestCase
     private function students(array $names): void
     {
         foreach ($names as $name) {
-            $this->classroom->students()->attach(User::factory()->student()->create(['name' => $name]));
+            // Fixed usernames: each student's history is drawn from their username.
+            $this->classroom->students()->attach(User::factory()->student()->create(['name' => $name, 'username' => 'hs.test'.crc32($name)]));
         }
     }
 
@@ -164,8 +173,33 @@ class SchoolActivitySeederTest extends TestCase
             $this->assertSame($attempt->exercise->questions->count(), $attempt->max_score);
         }
 
-        $this->assertSame(0, DB::table('conversations')->count());
         $this->assertSame(0, DB::table('exercise_attempts')->whereNotNull('written_answer')->count());
+
+        // Role-plays happen on learning days, and each review counts the sentences it marks.
+        $conversations = DB::table('conversations')->get();
+        $this->assertNotEmpty($conversations);
+        foreach ($conversations as $conversation) {
+            $day = CarbonImmutable::parse($conversation->created_at, 'UTC')->setTimezone($timezone)->toDateString();
+            $this->assertContains($day, $days[$conversation->user_id]);
+            $review = DB::table('roleplay_reviews')->where('conversation_id', $conversation->id)->first();
+            $items = DB::table('roleplay_review_items')->where('roleplay_review_id', $review->id)->get();
+            $this->assertSame(DB::table('conversation_messages')->where('conversation_id', $conversation->id)->where('role', 'student')->count(), $review->reviewed_count);
+            $this->assertSame($items->where('is_good', true)->count(), $review->good_count);
+            $this->assertTrue($items->every(fn ($item) => $item->is_good ? $item->better_en === null : $item->better_en !== null));
+        }
+
+        // The English teacher's vocabulary checks: built from the unit's words, assigned to the class.
+        $checks = SkillExercise::query()->where('skill', 'language')->with('questions')->get();
+        $this->assertCount(3, $checks);
+        foreach ($checks as $check) {
+            $this->assertSame($this->teacher->id, $check->owner_id);
+            $this->assertCount(8, $check->questions);
+            $this->assertTrue($check->questions->every(fn ($q) => in_array($q->answer, $q->options, true) && count(array_unique($q->options)) === 4));
+            $opens = DB::table('assignments')->where('skill_exercise_id', $check->id)->where('classroom_id', $this->classroom->id)->value('created_at');
+            $this->assertNotNull($opens);
+            $this->assertTrue($check->attempts()->get()->every(fn ($attempt) => $attempt->created_at->gte(CarbonImmutable::parse($opens, 'UTC')->startOfDay())));
+        }
+        $this->assertGreaterThan(0, ExerciseAttempt::query()->whereIn('skill_exercise_id', $checks->pluck('id'))->count());
     }
 
     public function test_running_again_changes_nothing(): void
@@ -174,24 +208,36 @@ class SchoolActivitySeederTest extends TestCase
         $this->scoreSheet(['Học Sinh Một' => 8.5, 'Học Sinh Hai' => 5.5]);
 
         $this->seedActivity();
-        $counts = fn () => [DB::table('exercise_attempts')->count(), DB::table('learning_days')->count(), DB::table('flashcard_progress')->count(), DB::table('pattern_reveals')->count()];
+        $counts = fn () => collect(['exercise_attempts', 'learning_days', 'flashcard_progress', 'pattern_reveals', 'conversations', 'conversation_messages', 'roleplay_reviews', 'skill_exercises', 'exercise_questions', 'assignments'])->mapWithKeys(fn ($table) => [$table => DB::table($table)->count()])->all();
         $first = $counts();
         $this->seedActivity();
 
-        $this->assertGreaterThan(0, $first[0]);
+        $this->assertGreaterThan(0, $first['exercise_attempts']);
+        $this->assertGreaterThan(0, $first['conversations']);
         $this->assertSame($first, $counts());
     }
 
-    public function test_a_student_who_already_practised_is_left_alone(): void
+    public function test_a_student_who_already_practised_gets_history_only_before_their_first_day(): void
     {
         $this->students(['Học Sinh Một']);
         $student = User::query()->where('name', 'Học Sinh Một')->first();
         DB::table('learning_days')->insert(['user_id' => $student->id, 'day' => '2026-11-20']);
+        $unit = CurriculumUnit::query()->orderBy('number')->first();
+        DB::table('flashcard_progress')->insert(['user_id' => $student->id, 'curriculum_unit_id' => $unit->id, 'known' => '["mine"]', 'quiz_stars' => 1, 'created_at' => '2026-11-20 13:00:00', 'updated_at' => '2026-11-20 13:00:00']);
         $this->scoreSheet(['Học Sinh Một' => 9.0]);
 
         $this->seedActivity();
 
-        $this->assertSame(1, DB::table('learning_days')->count());
-        $this->assertSame(0, ExerciseAttempt::query()->count());
+        $days = DB::table('learning_days')->orderBy('day')->pluck('day')->map(fn ($d) => substr($d, 0, 10));
+        $this->assertGreaterThan(1, $days->count());
+        $this->assertSame('2026-11-20', $days->last());
+        $this->assertTrue($days->slice(0, -1)->every(fn ($d) => $d < '2026-11-20'));
+        $this->assertTrue(ExerciseAttempt::query()->whereHas('exercise', fn ($q) => $q->where('skill', '!=', 'language'))->get()->every(fn ($a) => $a->created_at->setTimezone(config('app.display_timezone'))->toDateString() < '2026-11-20'));
+        // Their own flashcard record is kept as it was.
+        $this->assertSame('["mine"]', DB::table('flashcard_progress')->where('curriculum_unit_id', $unit->id)->value('known'));
+
+        $count = DB::table('learning_days')->count();
+        $this->seedActivity();
+        $this->assertSame($count, DB::table('learning_days')->count());
     }
 }

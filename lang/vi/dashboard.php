@@ -115,7 +115,7 @@ return [
     'chart_weekly_hint' => ':weeks tuần gần nhất · bài nộp theo kỹ năng và cuộc hội thoại với AI',
     'series_roleplay' => 'Hội thoại AI',
     'chart_skills' => 'Điểm trung bình theo kỹ năng',
-    'chart_skills_hint' => 'Tỉ lệ điểm đạt được trên điểm tối đa',
+    'chart_skills_hint' => 'Tỉ lệ điểm đạt được trên điểm tối đa; Nói là tỉ lệ câu đạt trong hội thoại với AI',
     'attempts_count' => '{0} chưa có bài|{1} 1 bài|[2,*] :count bài',
     'compare_title' => 'So sánh giữa các lớp',
     'compare_hint' => 'Tỉ lệ học sinh học trong 7 ngày, điểm trung bình, số Unit xong và chuỗi ngày học trung bình mỗi em',
@@ -173,4 +173,6 @@ return [
     'unit_label' => 'Unit :number',
     'mean' => 'trung bình',
     'week_of' => 'Tuần từ :date',
+    'skill_not_offered' => 'chưa có bài trên hệ thống',
+    'conversations_count' => '{0} chưa có hội thoại|[1,*] :count hội thoại',
 ];

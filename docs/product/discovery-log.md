@@ -533,3 +533,11 @@ student would have written. Students with no mark take their class average.
 **Also:** the administrator account's English-teacher duty in 9A was removed.
 
 **Backlog impact:** AM-049 and AM-050 created under AM-E12.
+
+**Follow-up, same day:** a strong student who had used the app was skipped, and speaking, writing
+and grammar & vocabulary showed no marks. Explained: writing needs whole texts a student never wrote;
+speaking is the role-play, which the skills chart did not count; there were no grammar & vocabulary
+exercises at all.
+**Decision (customer):** the skills chart takes speaking from role-play reviews; role-plays are
+generated; each English teacher gets a vocabulary check per unit, assigned to the class; writing stays
+empty. The skipped student gets a regular history before her own first day.

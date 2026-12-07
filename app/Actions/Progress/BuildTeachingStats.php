@@ -4,6 +4,7 @@ namespace App\Actions\Progress;
 
 use App\Enums\MessageRole;
 use App\Enums\SkillType;
+use App\Enums\TopicStatus;
 use App\Models\Classroom;
 use App\Models\CurriculumUnit;
 use App\Models\FlashcardProgress;
@@ -99,7 +100,7 @@ class BuildTeachingStats
             'practiceVsScore' => $this->practiceVsScore($daysPractised, $scoreOf),
             'grades' => $this->grades($studentIds, $gradeOf, $activeWeek, $scoreFor),
             'units' => $this->units($cards),
-            'skills' => $this->skills($best),
+            'skills' => $this->skills($best, $studentIds),
             'bands' => $this->bands($scoreOf),
             'compare' => $scope->map(function (Classroom $classroom) use ($membership, $activeWeek, $unitsOf, $streaks, $scoreFor) {
                 $ids = $membership->where('classroom_id', $classroom->id)->pluck('user_id');
@@ -343,15 +344,42 @@ class BuildTeachingStats
     }
 
     /**
-     * @return list<array{skill: SkillType, percent: ?int, attempts: int}>
+     * Average mark by skill. Speaking is the role-play, so its mark is the share of sentences the
+     * AI review judged right (latest review of each conversation) and its count is conversations
+     * reviewed. `available` says whether students have anything to practise in that skill at all.
+     *
+     * @return list<array{skill: SkillType, percent: ?int, attempts: int, available: bool}>
      */
-    private function skills(Collection $best): array
+    private function skills(Collection $best, Collection $studentIds): array
     {
-        return collect(SkillType::cases())->map(fn (SkillType $skill) => [
-            'skill' => $skill,
-            'percent' => $this->percent($best->where('skill', $skill->value)),
-            'attempts' => $best->where('skill', $skill->value)->count(),
-        ])->all();
+        $reviews = DB::table('roleplay_reviews')
+            ->whereIn('id', DB::table('roleplay_reviews')
+                ->join('conversations', 'conversations.id', '=', 'roleplay_reviews.conversation_id')
+                ->whereIn('conversations.user_id', $studentIds)
+                ->groupBy('roleplay_reviews.conversation_id')
+                ->selectRaw('max(roleplay_reviews.id)'))
+            ->get(['good_count', 'reviewed_count']);
+
+        $offered = DB::table('skill_exercises')
+            ->where('status', TopicStatus::Published->value)
+            ->where(fn ($q) => $q->whereNull('owner_id')->orWhereExists(fn ($a) => $a->from('assignments')->whereColumn('assignments.skill_exercise_id', 'skill_exercises.id')))
+            ->distinct()
+            ->pluck('skill')
+            ->flip();
+
+        return collect(SkillType::cases())->map(fn (SkillType $skill) => $skill === SkillType::Speaking
+            ? [
+                'skill' => $skill,
+                'percent' => $reviews->sum('reviewed_count') > 0 ? (int) round($reviews->sum('good_count') / $reviews->sum('reviewed_count') * 100) : null,
+                'attempts' => $reviews->count(),
+                'available' => DB::table('roleplay_scenarios')->exists(),
+            ]
+            : [
+                'skill' => $skill,
+                'percent' => $this->percent($best->where('skill', $skill->value)),
+                'attempts' => $best->where('skill', $skill->value)->count(),
+                'available' => $offered->has($skill->value),
+            ])->all();
     }
 
     /**

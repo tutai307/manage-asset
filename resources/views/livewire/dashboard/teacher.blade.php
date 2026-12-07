@@ -98,7 +98,11 @@
                 <x-chart.bars class="mt-5" suffix="%" :rows="array_map(fn ($row) => [
                     'label' => $row['skill']->label(),
                     'value' => $row['percent'],
-                    'note' => trans_choice('dashboard.attempts_count', $row['attempts'], ['count' => $row['attempts']]),
+                    'note' => match (true) {
+                        ! $row['available'] => __('dashboard.skill_not_offered'),
+                        $row['skill'] === App\Enums\SkillType::Speaking => trans_choice('dashboard.conversations_count', $row['attempts'], ['count' => $row['attempts']]),
+                        default => trans_choice('dashboard.attempts_count', $row['attempts'], ['count' => $row['attempts']]),
+                    },
                     'color' => 'var(--color-skill-'.$row['skill']->value.')',
                 ], $stats['skills'])" />
             </section>
