@@ -144,7 +144,8 @@ class ClassProgressTest extends TestCase
         $count = function () {
             DB::flushQueryLog();
             DB::enableQueryLog();
-            $this->actingAs($this->english)->get(route('classrooms.progress', $this->classroom))->assertOk();
+            // A fresh user each time, as in real requests: the user remembers its own checks.
+            $this->actingAs($this->english->fresh())->get(route('classrooms.progress', $this->classroom))->assertOk();
 
             return count(DB::getQueryLog());
         };

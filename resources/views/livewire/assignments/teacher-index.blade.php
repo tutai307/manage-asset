@@ -1,7 +1,9 @@
 <div class="space-y-6">
     <header class="page-header flex flex-wrap items-end justify-between gap-3">
         <h1 class="page-title">{{ __('assignments.teacher_title') }}</h1>
-        <a href="{{ route('exercises.create') }}" class="btn-primary">{{ __('skills.new_exercise') }}</a>
+        @can('create', App\Models\SkillExercise::class)
+            <a href="{{ route('exercises.create') }}" class="btn-primary">{{ __('skills.new_exercise') }}</a>
+        @endcan
     </header>
 
     @if ($assignments->isEmpty())

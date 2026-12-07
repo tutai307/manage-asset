@@ -78,7 +78,9 @@
                             <p class="px-2.5 pb-1 text-[11px] font-semibold tracking-wider text-white/45 uppercase">{{ __('nav.section_teach') }}</p>
                             <x-nav-link :href="route('classrooms.index')" icon="user-group" :active="request()->routeIs('classrooms.*')">{{ __('nav.classrooms') }}</x-nav-link>
                             <x-nav-link :href="route('assignments.index')" icon="check" :active="request()->routeIs('assignments.*')">{{ __('nav.assignments') }}</x-nav-link>
-                            <x-nav-link :href="route('exercises.create')" icon="plus" :active="request()->routeIs('exercises.create')">{{ __('nav.new_exercise') }}</x-nav-link>
+                            @can('create', App\Models\SkillExercise::class)
+                                <x-nav-link :href="route('exercises.create')" icon="plus" :active="request()->routeIs('exercises.create')">{{ __('nav.new_exercise') }}</x-nav-link>
+                            @endcan
                             @can('manageTeachers', App\Models\User::class)
                                 <x-nav-link :href="route('teachers.index')" icon="identification" :active="request()->routeIs('teachers.*')">{{ __('nav.teachers') }}</x-nav-link>
                             @endcan
