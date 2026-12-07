@@ -45,7 +45,9 @@ conversation text would go to one more company. Rejected by the customer.
 ## Consequences
 
 - Deploy: the build runs `php artisan speech:install` (downloads Piper for Linux and the four
-  voices, about 270 MB) and, after migrations, `php artisan speech:warm`. The clip folder should be
+  voices, about 270 MB; added to Railpack's build step in [railpack.json](../../../railpack.json))
+  and, after migrations, `php artisan speech:warm`. Without the install step every clip fails with
+  503 and the student sees `common.speech_failed`. The clip folder should be
   on a Railway volume so a deploy does not wipe it; warming is incremental and only makes missing
   clips.
 - Disk: WAV is uncompressed (about 2.6 MB per minute of speech). All shipped lesson text in four
