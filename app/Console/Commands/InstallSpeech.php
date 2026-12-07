@@ -6,7 +6,7 @@ use App\Enums\Companion;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
-use PharData;
+use Illuminate\Support\Facades\Process;
 use RuntimeException;
 use ZipArchive;
 
@@ -57,11 +57,9 @@ class InstallSpeech extends Command
                 $zip->extractTo($root);
                 $zip->close();
             } else {
-                // .tar.gz: decompress to .tar, then unpack it.
-                (new PharData($archive))->decompress();
-                $tar = substr($archive, 0, -3);
-                (new PharData($tar))->extractTo($root, null, true);
-                File::delete($tar);
+                // The system tar, not PharData: the archive's shared libraries are symlinks, and
+                // PharData writes them as empty files, so Piper cannot load them.
+                Process::run(['tar', '-xzf', $archive, '-C', $root])->throw();
             }
 
             File::delete($archive);
