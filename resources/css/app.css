@@ -1074,3 +1074,35 @@ form[data-loading] button[type='submit']::before {
         animation: none;
     }
 }
+
+/*
+ * Landing page motion, CSS only (the public pages load no script). The hero rises in on load, the
+ * companion floats, and each section rises in as it scrolls into view where the browser supports
+ * scroll-driven animation; elsewhere everything is simply shown. Nothing moves for visitors who
+ * ask for reduced motion.
+ */
+@keyframes rise-in {
+    from { opacity: 0; translate: 0 1.5rem; }
+    to { opacity: 1; translate: 0 0; }
+}
+@keyframes float {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -0.5rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .rise {
+        animation: rise-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation-delay: var(--delay, 0s);
+    }
+    .float { animation: float 4s ease-in-out infinite; }
+    .lift { transition: translate 0.25s ease, box-shadow 0.25s ease; }
+    .lift:hover { translate: 0 -4px; box-shadow: 0 12px 24px -12px oklch(0.24 0.012 260 / 0.25); }
+
+    @supports (animation-timeline: view()) {
+        .reveal {
+            animation: rise-in linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 60%;
+        }
+    }
+}

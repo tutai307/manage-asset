@@ -23,7 +23,7 @@
     </head>
     {{-- The public face uses the student interface: it is what a student will see. --}}
     <body data-theme="learn" class="flex min-h-screen flex-col bg-ground font-sans text-ink antialiased">
-        <header class="sticky top-0 z-30 border-b border-line bg-surface">
+        <header class="sticky top-0 z-30 border-b border-line bg-surface/85 backdrop-blur-md">
             <div class="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3 sm:gap-4 sm:px-8">
                 <a href="{{ route('landing') }}" class="flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
                     <x-logo-mark raised class="size-10" />

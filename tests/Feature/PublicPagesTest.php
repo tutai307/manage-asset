@@ -15,7 +15,7 @@ class PublicPagesTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk()
-            ->assertSee('Nói tiếng Anh mỗi ngày, có người luyện cùng')
+            ->assertSee('Nói tiếng Anh mỗi ngày, có bạn luyện cùng')
             ->assertSee(route('login'))
             ->assertSee(route('login.staff'));
     }
@@ -30,7 +30,7 @@ class PublicPagesTest extends TestCase
     public function test_english_mode_shows_the_public_pages_in_english(): void
     {
         $this->withSession(['locale' => 'en'])->get('/')
-            ->assertSee('Speak English every day, with someone to practise with')
+            ->assertSee('Speak English every day, with a friend to practise with')
             ->assertDontSee('Nói tiếng Anh mỗi ngày');
     }
 
