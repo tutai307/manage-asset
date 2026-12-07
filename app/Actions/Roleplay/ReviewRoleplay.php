@@ -20,6 +20,14 @@ class ReviewRoleplay
      */
     public const MIN_STUDENT_TURNS = 2;
 
+    /**
+     * Reply budget: room for the summary plus each marked sentence. Vietnamese notes cost many
+     * tokens, so a flat cap cut long conversations off mid-JSON and the review always failed.
+     */
+    private const BASE_TOKENS = 400;
+
+    private const TOKENS_PER_SENTENCE = 180;
+
     public function __construct(private readonly OpenRouterClient $ai) {}
 
     /**
@@ -43,14 +51,16 @@ class ReviewRoleplay
             ['role' => 'user', 'content' => $this->sentenceList($sentences)],
         ];
 
+        $maxTokens = self::BASE_TOKENS + self::TOKENS_PER_SENTENCE * $sentences->count();
+
         // The model occasionally breaks its own JSON (e.g. two corrections joined by "or"); one
         // fresh attempt almost always comes back well-formed.
-        $answer = $this->ai->chat($messages, maxTokens: 900, temperature: 0.2);
+        $answer = $this->ai->chat($messages, maxTokens: $maxTokens, temperature: 0.2);
 
         try {
             $payload = $this->decode($answer);
         } catch (AiUnavailableException) {
-            $payload = $this->decode($this->ai->chat($messages, maxTokens: 900, temperature: 0.2));
+            $payload = $this->decode($this->ai->chat($messages, maxTokens: $maxTokens, temperature: 0.2));
         }
 
         return DB::transaction(function () use ($conversation, $sentences, $payload) {
@@ -92,7 +102,7 @@ class ReviewRoleplay
         For each numbered sentence, decide whether it is good enough for a real conversation.
         {$strictness}
 
-        Reply with JSON only, no markdown fence, in exactly this shape:
+        Reply with compact JSON only (no indentation, no markdown fence), in exactly this shape:
         {
           "sentences": [
             {"original": "<the sentence>", "is_good": true, "better_en": null, "note_vi": null, "note_en": null}
@@ -130,7 +140,11 @@ class ReviewRoleplay
         $payload = json_decode($json, true);
 
         if (! is_array($payload) || ! isset($payload['sentences']) || ! is_array($payload['sentences']) || $payload['sentences'] === []) {
-            Log::warning('Role-play review could not be parsed', ['answer' => mb_substr($answer, 0, 500)]);
+            Log::warning('Role-play review could not be parsed', [
+                'length' => mb_strlen($answer),
+                'start' => mb_substr($answer, 0, 300),
+                'end' => mb_substr($answer, -300),
+            ]);
 
             throw new AiUnavailableException('The review could not be parsed.');
         }

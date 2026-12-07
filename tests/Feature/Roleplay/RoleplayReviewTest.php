@@ -89,6 +89,20 @@ class RoleplayReviewTest extends TestCase
         });
     }
 
+    public function test_a_full_length_conversation_gets_a_reply_budget_big_enough_for_every_sentence(): void
+    {
+        $student = User::factory()->student()->create();
+        $conversation = $this->conversationWithSentences($student, sentences: Conversation::MAX_STUDENT_TURNS);
+        $this->fakeReview();
+
+        Livewire::actingAs($student)
+            ->test(ConversationPage::class, ['conversation' => $conversation])
+            ->call('review');
+
+        // A flat 900-token cap cut a 12-sentence review off mid-JSON, so it could never be parsed.
+        Http::assertSent(fn (Request $request) => $request->data()['max_tokens'] >= 2000);
+    }
+
     public function test_a_conversation_with_one_sentence_is_too_short_to_review(): void
     {
         Http::fake();
