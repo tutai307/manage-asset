@@ -179,6 +179,13 @@
                                         class="btn-quiet"> {{ __('classrooms.reset_password') }}
                                     </button>
                                     @endif
+                                    @if ($canRemoveStudents)
+                                    <button type="button"
+                                        wire:click="removeStudent({{ $student->id }})"
+                                        wire:confirm="{{ __('classrooms.remove_student_confirm', ['name' => $student->name]) }}"
+                                        class="btn-quiet text-bad hover:bg-bad-soft"> {{ __('classrooms.remove_student') }}
+                                    </button>
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach

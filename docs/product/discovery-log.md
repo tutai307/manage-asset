@@ -541,3 +541,6 @@ exercises at all.
 **Decision (customer):** the skills chart takes speaking from role-play reviews; role-plays are
 generated; each English teacher gets a vocabulary check per unit, assigned to the class; writing stays
 empty. The skipped student gets a regular history before her own first day.
+
+**Request, same day:** the administrator must be able to add or remove students. Adding already
+existed on the class page; removing is added for school leaders only (@assumption). AM-051 created.

@@ -5,6 +5,7 @@ namespace App\Livewire\Classrooms;
 use App\Actions\Classrooms\AssignStaff;
 use App\Actions\Classrooms\CreateStudentAccounts;
 use App\Actions\Classrooms\RemoveStaff;
+use App\Actions\Classrooms\RemoveStudent;
 use App\Actions\Classrooms\ResetStudentPassword;
 use App\Actions\Classrooms\SetCurrentUnit;
 use App\Enums\ClassDuty;
@@ -149,6 +150,17 @@ class Show extends Component
         $this->dispatch('notify', message: __('classrooms.password_reset', ['name' => $student->name]));
     }
 
+    public function removeStudent(int $studentId, RemoveStudent $removeStudent): void
+    {
+        $classroom = $this->classroom();
+        Gate::authorize('removeStudents', $classroom);
+
+        $student = $classroom->students()->findOrFail($studentId);
+        $removeStudent->handle($classroom, $student);
+
+        $this->dispatch('notify', message: __('classrooms.student_removed', ['name' => $student->name]));
+    }
+
     public function render()
     {
         $classroom = $this->classroom();
@@ -159,6 +171,7 @@ class Show extends Component
             'units' => CurriculumUnit::query()->forGrade($classroom->grade)->inOrder()->get(['id', 'grade', 'number', 'title_en', 'title_vi']),
             'canTeach' => Gate::allows('teach', $classroom),
             'canManageStudents' => Gate::allows('manageStudents', $classroom),
+            'canRemoveStudents' => Gate::allows('removeStudents', $classroom),
             'myDuties' => $classroom->dutiesOf(auth()->user()),
             'staff' => $classroom->staff()->orderBy('name')->get(['users.id', 'users.name']),
             'canAssignStaff' => Gate::allows('assignStaff', $classroom),

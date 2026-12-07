@@ -32,6 +32,9 @@ return [
     'reset_password' => 'Đặt lại mật khẩu',
     'reset_password_confirm' => 'Tạo mật khẩu mới cho :name?',
     'password_reset' => 'Đã tạo mật khẩu mới cho :name.',
+    'remove_student' => 'Xoá',
+    'remove_student_confirm' => 'Xoá :name khỏi lớp? Tài khoản của em sẽ bị khoá, không đăng nhập được nữa.',
+    'student_removed' => 'Đã xoá :name khỏi lớp.',
 
     'current_unit' => 'Lớp đang học',
     'current_unit_hint' => 'Chọn Unit Global Success lớp đang học trên lớp. Trang chủ của học sinh sẽ gợi ý bài theo Unit này.',

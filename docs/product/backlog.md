@@ -70,6 +70,7 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | 52 | AM-048 | Staff dashboard with learning statistics and class comparison | Story | Must | 8 | In Sprint |
 | 53 | AM-049 | Term practice history shaped by the school's English marks | Chore | Must | 5 | In Sprint |
 | 54 | AM-050 | More dashboard charts: trend, units, practice vs mark, timing, grades | Story | Must | 5 | In Sprint |
+| 55 | AM-051 | School leaders remove students from a class | Story | Must | 2 | In Sprint |
 
 ---
 
@@ -88,7 +89,7 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | AM-E09 | Public presence | AM-033, AM-034 |
 | AM-E10 | Interface redesign | AM-036, AM-037 |
 | AM-E11 | Learning companion and levels | AM-038, AM-039, AM-040, AM-041, AM-046, AM-047 |
-| AM-E12 | School staff and class assignment | AM-043, AM-044, AM-045, AM-048, AM-049, AM-050 |
+| AM-E12 | School staff and class assignment | AM-043, AM-044, AM-045, AM-048, AM-049, AM-050, AM-051 |
 
 ---
 
@@ -1290,3 +1291,27 @@ Scenario: the new charts
   handed in, classes ranked by mark and grades compared on mark and weekly activity
   And every chart has a tooltip on hover and a table view, and follows the class filter
 ```
+
+### AM-051 — School leaders remove students from a class
+
+**Epic:** AM-E12 · **Status:** In Sprint · **Priority:** Must · **SP:** 2 · **Source:** customer request, 2026-12-07 (Session 28)
+
+As a school leader, I add students to a class and remove those who leave, so that class lists and
+figures match the school's real classes.
+
+```gherkin
+Scenario: remove a student
+  Given I am a school leader on a class page
+  When I remove a student and confirm
+  Then they leave the class and no longer count in its figures
+  And if they are in no other class their account is closed: they cannot sign in, and their
+  username is never given to anyone else
+
+Scenario: who may remove
+  Given I am a teacher
+  Then I see no remove button and cannot remove a student
+```
+
+Adding students was already on the class page for school leaders and English teachers.
+@assumption Only school leaders remove students; teachers keep adding students and resetting
+passwords.

@@ -32,6 +32,9 @@ return [
     'reset_password' => 'Reset password',
     'reset_password_confirm' => 'Create a new password for :name?',
     'password_reset' => 'New password created for :name.',
+    'remove_student' => 'Remove',
+    'remove_student_confirm' => 'Remove :name from the class? Their account will be closed and they will no longer be able to sign in.',
+    'student_removed' => ':name was removed from the class.',
 
     'current_unit' => 'Class is studying',
     'current_unit_hint' => 'Choose the Global Success unit the class is studying at school. Student home pages suggest work from this unit.',

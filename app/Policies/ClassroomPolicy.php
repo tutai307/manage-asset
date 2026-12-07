@@ -59,6 +59,14 @@ class ClassroomPolicy
         return $this->isEnglishTeacher($user, $classroom);
     }
 
+    /**
+     * Remove a student from the class and close their account: school leaders only.
+     */
+    public function removeStudents(User $user, Classroom $classroom): bool
+    {
+        return $user->role->seesEverything();
+    }
+
     private function isEnglishTeacher(User $user, Classroom $classroom): bool
     {
         if (! $user->role->canTeach()) {
