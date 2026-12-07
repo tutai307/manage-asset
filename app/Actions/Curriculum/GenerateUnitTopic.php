@@ -36,7 +36,7 @@ class GenerateUnitTopic
         return DB::transaction(function () use ($unit, $payload) {
             $topic = Topic::create([
                 'curriculum_unit_id' => $unit->id,
-                'slug' => $this->uniqueSlug($unit),
+                'slug' => self::uniqueSlug($unit),
                 'emoji' => $unit->emoji,
                 'title_en' => $unit->title_en,
                 'title_vi' => $unit->title_vi,
@@ -132,7 +132,10 @@ class GenerateUnitTopic
         };
     }
 
-    private function uniqueSlug(CurriculumUnit $unit): string
+    /**
+     * A free slug for a unit's speaking pack, such as lop-6-unit-4-my-neighbourhood.
+     */
+    public static function uniqueSlug(CurriculumUnit $unit): string
     {
         $base = "lop-{$unit->grade}-unit-{$unit->number}-".Str::slug(Str::ascii($unit->title_en));
         $slug = $base;

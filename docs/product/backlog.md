@@ -71,6 +71,7 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | 53 | AM-049 | Term practice history shaped by the school's English marks | Chore | Must | 5 | In Sprint |
 | 54 | AM-050 | More dashboard charts: trend, units, practice vs mark, timing, grades | Story | Must | 5 | In Sprint |
 | 55 | AM-051 | School leaders remove students from a class | Story | Must | 2 | In Sprint |
+| 56 | AM-052 | Ship speaking practice for all 48 units | Story | Must | 3 | In Sprint |
 
 ---
 
@@ -84,7 +85,7 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | AM-E04 | AI content authoring with teacher approval | AM-009, AM-010 |
 | AM-E05 | Review and progress | AM-011, AM-012 |
 | AM-E06 | Trial and evidence | AM-013 |
-| AM-E07 | Syllabus-aligned practice (Global Success 6–9) | AM-016, AM-017, AM-022, AM-018, AM-019, AM-020, AM-023, AM-026, AM-027, AM-028, AM-029, AM-035, AM-042 |
+| AM-E07 | Syllabus-aligned practice (Global Success 6–9) | AM-016, AM-017, AM-022, AM-018, AM-019, AM-020, AM-023, AM-026, AM-027, AM-028, AM-029, AM-035, AM-042, AM-052 |
 | AM-E08 | Tests and exams | AM-021 |
 | AM-E09 | Public presence | AM-033, AM-034 |
 | AM-E10 | Interface redesign | AM-036, AM-037 |
@@ -1324,3 +1325,25 @@ Scenario: who may remove
 Adding students was already on the class page for school leaders and English teachers.
 @assumption Only school leaders remove students; teachers keep adding students and resetting
 passwords.
+
+### AM-052 — Ship speaking practice for all 48 units
+
+**Epic:** AM-E07 · **Status:** In Sprint · **Priority:** Must · **SP:** 3 · **Source:** customer request, 2026-12-07 (Session 28)
+
+As a teacher, I find speaking practice ready in every unit, so that I do not generate it unit by
+unit. Like the shipped exercises (AM-023), the packs are drafted once with
+`php artisan curriculum:build-topic-seed`, committed as a seed file and published on seeding.
+
+```gherkin
+Scenario: every unit has speaking practice
+  Given the speaking seed file has a pack for each of the 48 units
+  When the seeder runs
+  Then every unit without a speaking pack gets one, published: about ten useful sentences and two
+  role-play situations
+  And a unit that already has a pack, published or a teacher's draft, is left as it is
+  And running the seeder again adds nothing
+
+Scenario: no student data reaches the AI
+  When the packs are drafted
+  Then only each unit's title and focus are sent to the AI
+```
