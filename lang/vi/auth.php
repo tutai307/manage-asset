@@ -25,5 +25,4 @@ return [
         'Nghe phát âm từng câu ngay trên trình duyệt',
     ],
     'sample_label' => 'Ví dụ hội thoại',
-    'school_line' => 'Sản phẩm dự thi sáng tạo dành cho học sinh THCS',
 ];

@@ -54,7 +54,6 @@
                         </ul>
                     </div>
 
-                    <p class="text-sm font-semibold text-brand-200">{{ __('auth.school_line') }}</p>
                 </section>
             @else
                 {{-- Staff: what the product does, in words, on a quiet surface. --}}
@@ -76,7 +75,6 @@
                         </ol>
                     </div>
 
-                    <p class="text-xs text-ink-subtle">{{ __('auth.school_line') }}</p>
                 </section>
             @endif
 

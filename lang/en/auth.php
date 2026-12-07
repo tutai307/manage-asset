@@ -25,5 +25,4 @@ return [
         'Hear every sentence read aloud, right in the browser',
     ],
     'sample_label' => 'Sample exchange',
-    'school_line' => 'A student innovation-competition entry for lower-secondary schools',
 ];
