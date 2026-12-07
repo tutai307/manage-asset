@@ -7,7 +7,7 @@
 
 ## Context
 
-English Buddy is a school web application: teacher screens (classes, accounts, unit content,
+ENGLISH BUDDY is a school web application: teacher screens (classes, accounts, unit content,
 exercise editing) and student screens (studying sentence patterns, exercises, a chat-style role-play
 with an AI partner). It is used on computers, at school or at home.
 

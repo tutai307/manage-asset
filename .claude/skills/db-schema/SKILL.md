@@ -3,7 +3,7 @@ name: db-schema
 description: Database and migration conventions for this project — column types, naming, indexes and foreign keys, append-only tables, soft deletes, dates, bilingual columns, migration safety. Load before writing any migration or designing any table.
 ---
 
-# Schema & migrations — English Buddy
+# Schema & migrations — ENGLISH BUDDY
 
 Application database: **MySQL 8**, `utf8mb4_unicode_ci` ([ADR-0004](../../../docs/architecture/adr/0004-mysql-database.md)).
 Test database: **in-memory SQLite** (`phpunit.xml`). Every migration must run on both, so no

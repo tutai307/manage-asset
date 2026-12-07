@@ -3,7 +3,7 @@ name: user-story
 description: The exact format for epics, user stories, Gherkin acceptance criteria, splitting and estimation used on this project. Load before writing or editing any backlog item, or when a request needs to be turned into buildable work.
 ---
 
-# Writing stories for English Buddy
+# Writing stories for ENGLISH BUDDY
 
 All stories live in `docs/product/backlog.md`. IDs are permanent and never reused:
 epics `AM-E01`, stories `AM-001`, bugs `AM-B01`, technical enablers `AM-T01`.

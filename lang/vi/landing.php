@@ -2,11 +2,11 @@
 
 return [
     'meta_title' => 'Luyện nói tiếng Anh cùng bạn AI',
-    'meta_description' => 'English Buddy giúp học sinh THCS lớp 6–9 luyện nói tiếng Anh với bạn AI theo từng unit của chương trình, có hỗ trợ tiếng Việt giảm dần và giáo viên theo dõi.',
+    'meta_description' => 'ENGLISH BUDDY giúp học sinh THCS lớp 6–9 luyện nói tiếng Anh với bạn AI theo từng unit của chương trình, có hỗ trợ tiếng Việt giảm dần và giáo viên theo dõi.',
 
     'hero_eyebrow' => 'Dành cho học sinh THCS, từ lớp 6 đến lớp 9',
     'hero_title' => 'Nói tiếng Anh mỗi ngày, có người luyện cùng',
-    'hero_body' => 'English Buddy cho mỗi học sinh một bạn luyện nói bằng AI, bám theo từng unit của chương trình Tiếng Anh 6–9 Global Success. Thầy cô chuẩn bị nội dung, giao bài và theo dõi kết quả.',
+    'hero_body' => 'ENGLISH BUDDY cho mỗi học sinh một bạn luyện nói bằng AI, bám theo từng unit của chương trình Tiếng Anh 6–9 Global Success. Thầy cô chuẩn bị nội dung, giao bài và theo dõi kết quả.',
     'cta_student' => 'Học sinh đăng nhập',
     'cta_staff' => 'Giáo viên đăng nhập',
 

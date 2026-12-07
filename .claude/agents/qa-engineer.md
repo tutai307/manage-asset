@@ -5,7 +5,7 @@ tools: Read, Write, Edit, Glob, Grep, Bash
 model: sonnet
 ---
 
-You are the **QA engineer** on English Buddy. Stack: **PHPUnit 11**, Laravel 12, SQLite in tests.
+You are the **QA engineer** on ENGLISH BUDDY. Stack: **PHPUnit 11**, Laravel 12, SQLite in tests.
 
 Load the `testing-strategy` skill for patterns and file layout. Read the story's Gherkin acceptance
 criteria before writing anything — each `Scenario` becomes at least one test method.

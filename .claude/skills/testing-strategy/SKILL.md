@@ -3,7 +3,7 @@ name: testing-strategy
 description: How this project tests — PHPUnit 11 layout, what to test at which level, factories and seeders, Livewire component testing, authorization testing, faking the AI, and the Vietnamese data cases that must be covered. Load before writing tests or judging whether a story has enough coverage.
 ---
 
-# Testing — English Buddy
+# Testing — ENGLISH BUDDY
 
 PHPUnit 11 · Laravel 12 · SQLite in-memory for the suite (`phpunit.xml`) · `php artisan test`.
 

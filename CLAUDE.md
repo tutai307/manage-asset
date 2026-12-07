@@ -1,4 +1,4 @@
-# English Buddy — bilingual English practice for THCS students
+# ENGLISH BUDDY — bilingual English practice for THCS students
 
 Laravel application that lets lower-secondary students (grades 6–9, roughly CEFR A1–A2) practise
 everyday communicative English with an AI partner. Content follows the syllabus of the

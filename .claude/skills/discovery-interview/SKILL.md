@@ -1,6 +1,6 @@
 ---
 name: discovery-interview
-description: How to run a requirements conversation with the customer as a single point of contact — elicitation technique, a question bank for English Buddy (syllabus content, classes, tests, the trial, AI safety), how to record answers, and how to close discovery. Load at the start of the project, before each new epic, and whenever the customer describes a need in vague terms.
+description: How to run a requirements conversation with the customer as a single point of contact — elicitation technique, a question bank for ENGLISH BUDDY (syllabus content, classes, tests, the trial, AI safety), how to record answers, and how to close discovery. Load at the start of the project, before each new epic, and whenever the customer describes a need in vague terms.
 ---
 
 # Discovery interview

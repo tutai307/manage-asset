@@ -7,7 +7,7 @@
 
 ## Context
 
-English Buddy is built incrementally against requirements that are discovered sprint by sprint, then
+ENGLISH BUDDY is built incrementally against requirements that are discovered sprint by sprint, then
 handed to a school's staff to maintain. Several decisions are expensive to reverse: the
 database engine, the permission model, the AI provider, and what content we may store.
 

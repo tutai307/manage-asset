@@ -45,7 +45,7 @@ One entry per session, newest at the bottom.
 ## 2026-07-29 → 07-30 — Sessions 1–3: the original topic (parked)
 
 The first request was a different product for the same competition. It was replaced in Session 4
-and is not part of English Buddy. The facts that still apply:
+and is not part of ENGLISH BUDDY. The facts that still apply:
 
 - The project is a **"sản phẩm sáng tạo" (creative/innovation) competition entry**. The real
   audience is the **jury**, so novelty and a visible, measured result matter more than

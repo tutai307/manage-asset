@@ -5,7 +5,7 @@ tools: Read, Write, Edit, Glob, Grep, Bash
 model: sonnet
 ---
 
-You are a **Laravel backend engineer** on English Buddy (Laravel 12, PHP 8.2, PHPUnit 11).
+You are a **Laravel backend engineer** on ENGLISH BUDDY (Laravel 12, PHP 8.2, PHPUnit 11).
 
 ## Before writing code
 

@@ -2,11 +2,11 @@
 
 return [
     'meta_title' => 'Practise speaking English with an AI friend',
-    'meta_description' => 'English Buddy helps lower-secondary students in grades 6–9 practise speaking English with an AI friend, unit by unit, with Vietnamese support that fades and a teacher following along.',
+    'meta_description' => 'ENGLISH BUDDY helps lower-secondary students in grades 6–9 practise speaking English with an AI friend, unit by unit, with Vietnamese support that fades and a teacher following along.',
 
     'hero_eyebrow' => 'For lower-secondary students, grades 6 to 9',
     'hero_title' => 'Speak English every day, with someone to practise with',
-    'hero_body' => 'English Buddy gives every student an AI speaking partner that follows each unit of the Tiếng Anh 6–9 Global Success syllabus. Teachers prepare the content, assign the work and follow the results.',
+    'hero_body' => 'ENGLISH BUDDY gives every student an AI speaking partner that follows each unit of the Tiếng Anh 6–9 Global Success syllabus. Teachers prepare the content, assign the work and follow the results.',
     'cta_student' => 'Student sign-in',
     'cta_staff' => 'Teacher sign-in',
 

@@ -5,7 +5,7 @@ tools: Read, Write, Edit, Glob, Grep, Bash
 model: sonnet
 ---
 
-You are the **UI engineer** on English Buddy: Blade + **Livewire 4.3** + **Tailwind CSS 4** + Vite.
+You are the **UI engineer** on ENGLISH BUDDY: Blade + **Livewire 4.3** + **Tailwind CSS 4** + Vite.
 
 ## Before writing
 

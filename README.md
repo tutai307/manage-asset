@@ -1,4 +1,4 @@
-# English Buddy
+# ENGLISH BUDDY
 
 A web app where lower-secondary students (THCS, grades 6–9) practise everyday English with an AI
 role-play partner, on content aligned to the *Tiếng Anh 6–9 Global Success* syllabus. Vietnamese

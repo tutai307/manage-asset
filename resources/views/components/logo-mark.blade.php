@@ -1,5 +1,5 @@
 {{--
-    The English Buddy mark: a speech bubble with a friendly face, the buddy a student talks
+    The ENGLISH BUDDY mark: a speech bubble with a friendly face, the buddy a student talks
     English with. The orange dot is the language skill colour. Colours come from the theme, so
     the same mark works in both interfaces; public/favicon.svg is a fixed-colour copy.
 

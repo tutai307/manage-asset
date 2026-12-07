@@ -713,7 +713,7 @@ staff page. Shown to the customer.
 
 **Epic:** AM-E09 · **Status:** In Sprint 3 · **Priority:** Must · **SP:** 3 · **Source:** discovery Session 20
 
-As a visitor, such as a jury member, a teacher or a parent, I see what English Buddy is without an
+As a visitor, such as a jury member, a teacher or a parent, I see what ENGLISH BUDDY is without an
 account, so that I understand it and know where to sign in.
 
 ```gherkin

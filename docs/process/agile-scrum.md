@@ -1,6 +1,6 @@
 # Delivery process — Agile / Scrum
 
-How work moves from a customer conversation to running software on English Buddy.
+How work moves from a customer conversation to running software on ENGLISH BUDDY.
 
 ---
 

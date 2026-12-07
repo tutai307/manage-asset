@@ -3,7 +3,7 @@ name: laravel-conventions
 description: Coding standards for this Laravel 12 / PHP 8.2 codebase — layering, naming, models, actions, policies, validation, enums, errors, localisation. Load before writing or reviewing any PHP in this project.
 ---
 
-# Laravel conventions — English Buddy
+# Laravel conventions — ENGLISH BUDDY
 
 Laravel 12 · PHP 8.2 · PHPUnit 11 · Pint (Laravel preset).
 
