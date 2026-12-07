@@ -5,7 +5,8 @@
     screen animates it through CSS only: `data-state` on an ancestor (idle | speaking | listening |
     thinking) and the `--mouth` custom property (0 closed … 1 open), driven by the voice's loudness.
     Everywhere else it lives on its own: it looks around, tilts its head, hops and waves, talks while
-    a word is read aloud, and reacts when tapped (resources/js/companion.js). `--cmp-delay` starts
+    a word is read aloud, now and then does an activity of its own, and reacts when tapped
+    (resources/js/companion.js). `--cmp-delay` starts
     each drawing at a different point of its routine, so two companions never move in step.
     Gradient ids are unique per drawing, since one page can show the same character twice.
 --}}
@@ -102,12 +103,12 @@
                         <ellipse cx="73" cy="96" rx="15" ry="18" fill="url(#{{ $id }}-eye)" />
                         <g class="cmp-pupil"><circle cx="78" cy="88" r="6" fill="#fff" /><circle cx="68" cy="104" r="2.6" fill="#fff" opacity=".85" /></g>
                     </g>
-                    <g class="cmp-eye">
+                    <g class="cmp-eye cmp-eye-r">
                         <ellipse cx="127" cy="96" rx="15" ry="18" fill="url(#{{ $id }}-eye)" />
                         <g class="cmp-pupil"><circle cx="132" cy="88" r="6" fill="#fff" /><circle cx="122" cy="104" r="2.6" fill="#fff" opacity=".85" /></g>
                     </g>
-                    <ellipse cx="54" cy="118" rx="13" ry="8" fill="url(#{{ $id }}-blush)" />
-                    <ellipse cx="146" cy="118" rx="13" ry="8" fill="url(#{{ $id }}-blush)" />
+                    <ellipse class="cmp-blush" cx="54" cy="118" rx="13" ry="8" fill="url(#{{ $id }}-blush)" />
+                    <ellipse class="cmp-blush" cx="146" cy="118" rx="13" ry="8" fill="url(#{{ $id }}-blush)" />
                     <path d="M95 112 Q100 109 105 112 Q103 117 100 118 Q97 117 95 112 Z" fill="#F472B6" />
                     <path d="M90 121 Q95 126 100 121 Q105 126 110 121" stroke="#9A3412" stroke-width="2.2" fill="none" stroke-linecap="round" />
                     <ellipse class="cmp-mouth" cx="100" cy="128" rx="7" ry="6" fill="url(#{{ $id }}-mouth)" />
@@ -137,12 +138,12 @@
                         <ellipse cx="76" cy="90" rx="11" ry="14" fill="url(#{{ $id }}-glow)" />
                         <circle class="cmp-pupil" cx="79" cy="85" r="3.6" fill="#fff" />
                     </g>
-                    <g class="cmp-eye" filter="url(#{{ $id }}-neon)">
+                    <g class="cmp-eye cmp-eye-r" filter="url(#{{ $id }}-neon)">
                         <ellipse cx="124" cy="90" rx="11" ry="14" fill="url(#{{ $id }}-glow)" />
                         <circle class="cmp-pupil" cx="127" cy="85" r="3.6" fill="#fff" />
                     </g>
-                    <ellipse cx="58" cy="114" rx="9" ry="5" fill="url(#{{ $id }}-blush)" />
-                    <ellipse cx="142" cy="114" rx="9" ry="5" fill="url(#{{ $id }}-blush)" />
+                    <ellipse class="cmp-blush" cx="58" cy="114" rx="9" ry="5" fill="url(#{{ $id }}-blush)" />
+                    <ellipse class="cmp-blush" cx="142" cy="114" rx="9" ry="5" fill="url(#{{ $id }}-blush)" />
                     <rect class="cmp-mouth" x="88" y="112" width="24" height="9" rx="4.5" fill="url(#{{ $id }}-glow)" filter="url(#{{ $id }}-neon)" />
                     <ellipse cx="66" cy="46" rx="20" ry="8" fill="url(#{{ $id }}-shine)" transform="rotate(-12 66 46)" />
                 </g>
@@ -167,13 +168,13 @@
                         <ellipse cx="75" cy="95" rx="12" ry="14" fill="url(#{{ $id }}-eye)" />
                         <g class="cmp-pupil"><circle cx="79" cy="88" r="5" fill="#fff" /><circle cx="70" cy="101" r="2.2" fill="#fff" opacity=".85" /></g>
                     </g>
-                    <g class="cmp-eye">
+                    <g class="cmp-eye cmp-eye-r">
                         <ellipse cx="127" cy="92" rx="17" ry="19" fill="#fff" />
                         <ellipse cx="125" cy="95" rx="12" ry="14" fill="url(#{{ $id }}-eye)" />
                         <g class="cmp-pupil"><circle cx="129" cy="88" r="5" fill="#fff" /><circle cx="120" cy="101" r="2.2" fill="#fff" opacity=".85" /></g>
                     </g>
-                    <ellipse cx="52" cy="120" rx="13" ry="8" fill="url(#{{ $id }}-blush)" />
-                    <ellipse cx="148" cy="120" rx="13" ry="8" fill="url(#{{ $id }}-blush)" />
+                    <ellipse class="cmp-blush" cx="52" cy="120" rx="13" ry="8" fill="url(#{{ $id }}-blush)" />
+                    <ellipse class="cmp-blush" cx="148" cy="120" rx="13" ry="8" fill="url(#{{ $id }}-blush)" />
                     <circle cx="92" cy="114" r="2.4" fill="#166534" /><circle cx="108" cy="114" r="2.4" fill="#166534" />
                     <ellipse class="cmp-mouth" cx="100" cy="128" rx="16" ry="8" fill="url(#{{ $id }}-mouth)" />
                     <path d="M89 124 L92 130 L95 124 Z M105 124 L108 130 L111 124 Z" fill="#fff" />
@@ -197,19 +198,26 @@
                         <ellipse cx="76" cy="92" rx="14" ry="16" fill="url(#{{ $id }}-eye)" />
                         <g class="cmp-pupil"><circle cx="81" cy="85" r="5.5" fill="#fff" /><circle cx="71" cy="99" r="2.4" fill="#fff" opacity=".85" /></g>
                     </g>
-                    <g class="cmp-eye">
+                    <g class="cmp-eye cmp-eye-r">
                         <ellipse cx="124" cy="92" rx="14" ry="16" fill="url(#{{ $id }}-eye)" />
                         <g class="cmp-pupil"><circle cx="129" cy="85" r="5.5" fill="#fff" /><circle cx="119" cy="99" r="2.4" fill="#fff" opacity=".85" /></g>
                     </g>
                     <circle cx="76" cy="92" r="23" fill="#fff" fill-opacity=".12" stroke="#4F46E5" stroke-width="4" />
                     <circle cx="124" cy="92" r="23" fill="#fff" fill-opacity=".12" stroke="#4F46E5" stroke-width="4" />
                     <path d="M97 90 Q100 86 103 90" stroke="#4F46E5" stroke-width="4" fill="none" stroke-linecap="round" />
-                    <ellipse cx="54" cy="116" rx="10" ry="6" fill="url(#{{ $id }}-blush)" />
-                    <ellipse cx="146" cy="116" rx="10" ry="6" fill="url(#{{ $id }}-blush)" />
+                    <ellipse class="cmp-blush" cx="54" cy="116" rx="10" ry="6" fill="url(#{{ $id }}-blush)" />
+                    <ellipse class="cmp-blush" cx="146" cy="116" rx="10" ry="6" fill="url(#{{ $id }}-blush)" />
                     <path d="M90 110 Q100 104 110 110 L100 122 Z" fill="url(#{{ $id }}-beak)" />
                     <path class="cmp-mouth" d="M93 119 L107 119 L100 128 Z" fill="#D97706" />
                 </g>
                 @break
         @endswitch
+
+        {{-- Shown only during an activity: dozing off, or a heart when it is pleased. --}}
+        <g class="cmp-zzz" fill="#64748B" font-weight="900" font-family="ui-rounded, system-ui, sans-serif">
+            <text x="150" y="44" font-size="18">z</text>
+            <text x="164" y="26" font-size="13">z</text>
+        </g>
+        <path class="cmp-heart" d="M160 46c-9-6-14-11-14-17a7 7 0 0 1 14-2 7 7 0 0 1 14 2c0 6-5 11-14 17Z" fill="#FB7185" />
     </g></g>
 </svg>

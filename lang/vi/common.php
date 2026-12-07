@@ -2,6 +2,7 @@
 
 return [
     'app_name' => 'English Buddy',
+    'copyright' => '© :year :app - Trường TH & THCS Đông Mai',
     'main_nav' => 'Điều hướng chính',
     'actions' => 'Thao tác',
     'cancel' => 'Huỷ',

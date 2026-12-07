@@ -48,7 +48,7 @@
 
         <footer class="border-t border-line bg-surface">
             <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-3 px-4 py-6 text-sm text-ink-muted sm:px-8">
-                <p>{{ __('common.app_name') }} · {{ __('auth.school_line') }}</p>
+                <p>{{ __('common.copyright', ['year' => now()->year, 'app' => __('common.app_name')]) }}</p>
             </div>
         </footer>
     </body>
