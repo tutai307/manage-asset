@@ -13,4 +13,15 @@ return [
 
     'classes' => 'Lớp phụ trách',
     'no_classes' => 'Chưa được phân công',
+
+    // Assigning classes from the teacher list.
+    'assign_intro' => 'Bấm "Gán lớp" để phân công giáo viên dạy Tiếng Anh hoặc chủ nhiệm một lớp; bấm × để bỏ phân công.',
+    'assign' => 'Gán lớp',
+    'assign_for' => 'Gán lớp cho :name',
+    'assign_class' => 'Lớp',
+    'assign_pick_class' => 'Chọn lớp…',
+    'assign_done' => 'Xong',
+    'assigned' => 'Đã phân công :name làm :duty lớp :class.',
+    'unassigned' => 'Đã bỏ phân công :name khỏi lớp :class.',
+    'unassign_label' => 'Bỏ phân công lớp :class',
 ];

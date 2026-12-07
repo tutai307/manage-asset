@@ -13,4 +13,15 @@ return [
 
     'classes' => 'Classes',
     'no_classes' => 'Not assigned yet',
+
+    // Assigning classes from the teacher list.
+    'assign_intro' => 'Choose "Assign class" to make a teacher the English teacher or homeroom teacher of a class; choose × to remove it.',
+    'assign' => 'Assign class',
+    'assign_for' => 'Assign a class to :name',
+    'assign_class' => 'Class',
+    'assign_pick_class' => 'Choose a class…',
+    'assign_done' => 'Done',
+    'assigned' => ':name is now :duty of :class.',
+    'unassigned' => ':name was removed from :class.',
+    'unassign_label' => 'Remove from :class',
 ];
