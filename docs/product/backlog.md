@@ -76,6 +76,7 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | 58 | AM-054 | Class feed: classmates congratulate each other | Story | Must | 5 | In Sprint |
 | 59 | AM-055 | Badges given by teachers, pinned badges, classmate profiles | Story | Should | 5 | In Sprint |
 | 60 | AM-056 | Teachers moderate the class feed and see badge statistics | Story | Should | 3 | In Sprint |
+| 61 | AM-057 | Move classes up a grade at the end of the school year | Story | Should | 8 | In Sprint |
 
 ---
 
@@ -94,7 +95,7 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | AM-E09 | Public presence | AM-033, AM-034 |
 | AM-E10 | Interface redesign | AM-036, AM-037 |
 | AM-E11 | Learning companion and levels | AM-038, AM-039, AM-040, AM-041, AM-046, AM-047 |
-| AM-E12 | School staff and class assignment | AM-043, AM-044, AM-045, AM-048, AM-049, AM-050, AM-051 |
+| AM-E12 | School staff and class assignment | AM-043, AM-044, AM-045, AM-048, AM-049, AM-050, AM-051, AM-057 |
 | AM-E13 | Achievements and classmates | AM-053, AM-054, AM-055, AM-056 |
 
 ---
@@ -1426,4 +1427,32 @@ Scenario: moderation
 Scenario: statistics
   When I open my dashboard
   Then I see how many badges students earned and which badges are earned most
+```
+
+### AM-057 — Move classes up a grade at the end of the school year
+
+**Epic:** AM-E12 · **Status:** In Sprint · **Priority:** Should · **SP:** 8 · **Source:** customer question, 2026-12-07 (Session 30)
+
+As a school leader, I move each class's students into next year's classes, so that they study the
+next grade's programme without losing what they earned.
+
+```gherkin
+Scenario: moving a class up
+  Given 6A is a class of the 2026–2027 school year
+  When I move 6A up
+  Then its students go to 7A of 2027–2028, created if it does not exist yet
+  And they keep their badges, learning streak, known words and history
+  And 6A is archived: teachers can look at its assignments and marks, but not change anything
+
+Scenario: a student repeats the year or changes class
+  When I place one student in a grade 6 class of next year and another in 7B
+  Then each student goes to the class I chose
+
+Scenario: leaving school after grade 9
+  When I move 9A up
+  Then its students leave school by default and can no longer sign in
+  And their accounts and practice are deleted a year later, or earlier if I ask
+
+Scenario: class names each year
+  Then a class name is unique within a school year, so 7A exists again every year
 ```

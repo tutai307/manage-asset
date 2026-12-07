@@ -39,7 +39,24 @@ class ClassroomPolicy
 
     public function assignStaff(User $user, Classroom $classroom): bool
     {
-        return $user->role->seesEverything();
+        return $user->role->seesEverything() && ! $classroom->isArchived();
+    }
+
+    /**
+     * Move the class's students up a grade at the end of the year: school leaders, on a class of
+     * the current school year (discovery Session 30).
+     */
+    public function promote(User $user, Classroom $classroom): bool
+    {
+        return $user->role->seesEverything() && ! $classroom->isArchived();
+    }
+
+    /**
+     * Delete the accounts of students who left school from the class, before the year is up.
+     */
+    public function deleteGraduates(User $user, Classroom $classroom): bool
+    {
+        return $user->role->seesEverything() && $classroom->isArchived();
     }
 
     /**
@@ -64,12 +81,15 @@ class ClassroomPolicy
      */
     public function removeStudents(User $user, Classroom $classroom): bool
     {
-        return $user->role->seesEverything();
+        return $user->role->seesEverything() && ! $classroom->isArchived();
     }
 
+    /**
+     * An archived class is kept for looking back only: nobody teaches in it or changes it.
+     */
     private function isEnglishTeacher(User $user, Classroom $classroom): bool
     {
-        if (! $user->role->canTeach()) {
+        if (! $user->role->canTeach() || $classroom->isArchived()) {
             return false;
         }
 

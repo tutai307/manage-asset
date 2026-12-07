@@ -28,7 +28,7 @@ class Progress extends Component
 
     public function render(BuildClassProgress $buildClassProgress)
     {
-        $classroom = Classroom::query()->findOrFail($this->classroomId);
+        $classroom = Classroom::query()->withArchived()->findOrFail($this->classroomId);
         $students = $classroom->students()->orderBy('name')->paginate(50, ['users.id', 'users.name', 'users.username']);
 
         return view('livewire.classrooms.progress', [

@@ -4,6 +4,7 @@ namespace App\Livewire\Classrooms;
 
 use App\Actions\Classrooms\AssignStaff;
 use App\Actions\Classrooms\CreateStudentAccounts;
+use App\Actions\Classrooms\DeleteGraduates;
 use App\Actions\Classrooms\RemoveStaff;
 use App\Actions\Classrooms\RemoveStudent;
 use App\Actions\Classrooms\ResetStudentPassword;
@@ -161,6 +162,20 @@ class Show extends Component
         $this->dispatch('notify', message: __('classrooms.student_removed', ['name' => $student->name]));
     }
 
+    /**
+     * A school leader deletes the accounts of the class's students who left school, before the
+     * year they are kept is up.
+     */
+    public function deleteGraduates(DeleteGraduates $deleteGraduates): void
+    {
+        $classroom = $this->classroom();
+        Gate::authorize('deleteGraduates', $classroom);
+
+        $count = $deleteGraduates->handle(User::query()->whereIn('id', $classroom->students()->select('users.id')));
+
+        $this->dispatch('notify', message: __('classrooms.graduates_deleted', ['count' => $count]));
+    }
+
     public function render()
     {
         $classroom = $this->classroom();
@@ -179,11 +194,12 @@ class Show extends Component
                 ? User::query()->where('role', UserRole::Teacher->value)->orderBy('name')->get(['id', 'name', 'username'])
                 : collect(),
             'duties' => ClassDuty::cases(),
-        ])->title(__('classrooms.class_name', ['name' => $classroom->name]));
+            'graduates' => $classroom->isArchived() ? $classroom->students()->whereNotNull('users.graduated_at')->count() : 0,
+        ])->title(__('classrooms.class_name', ['name' => $classroom->nameWithYear()]));
     }
 
     private function classroom(): Classroom
     {
-        return Classroom::query()->findOrFail($this->classroomId);
+        return Classroom::query()->withArchived()->findOrFail($this->classroomId);
     }
 }

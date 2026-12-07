@@ -2,6 +2,7 @@
 
 return [
     'failed' => 'Tên đăng nhập hoặc mật khẩu không đúng',
+    'graduated' => 'Tài khoản đã khoá vì em đã ra trường. Chúc em học tốt ở cấp mới!',
     'password' => 'Mật khẩu không đúng.',
     'throttle' => 'Đăng nhập sai quá nhiều lần. Vui lòng thử lại sau :seconds giây.',
     'sign_in' => 'Đăng nhập',

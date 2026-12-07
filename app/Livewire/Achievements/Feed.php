@@ -92,7 +92,7 @@ class Feed extends Component
     public function render()
     {
         $user = auth()->user();
-        $classroom = $this->classroomId ? Classroom::query()->find($this->classroomId) : null;
+        $classroom = $this->classroomId ? Classroom::query()->withArchived()->find($this->classroomId) : null;
         $classrooms = $classroom ? collect([$classroom]) : $user->classrooms()->orderBy('classrooms.name')->get();
 
         $members = DB::table('classroom_user')

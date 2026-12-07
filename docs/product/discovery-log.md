@@ -571,3 +571,23 @@ student who already qualifies for several badges at launch sees one summary inst
 - Badges earned from activity before launch are given without appearing in the class feed.
 
 **Backlog impact:** epic AM-E13 with AM-053 to AM-056.
+
+## 2026-12-07 — Session 30: the next school year
+
+**Question:** what happens when students move up a grade next year?
+
+**Proposal accepted (customer asked for a recommendation and agreed to all of it):**
+- Only school leaders move a class up, once, at the end of the year.
+- Students who leave school after grade 9 have their account locked at once and deleted, with
+  their practice, a year later; a school leader can delete them earlier.
+- Classes can be reshuffled: by default the whole class goes to one class a grade up, and each
+  student can be placed in another class of next year, including the same grade to repeat it.
+- Badges, the learning streak, known words and history stay with the student. The class feed and
+  the streak race start again with the new class.
+- The old class is archived with its school year (e.g. "6A · 2026–2027"): readable, never changed.
+  The new class starts with no current unit; school leaders assign its teachers.
+
+**@assumption:** the school year turns over on 1 August.
+
+**Backlog impact:** AM-057 in epic AM-E12.
+

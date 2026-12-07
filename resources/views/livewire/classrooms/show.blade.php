@@ -4,7 +4,7 @@
             <x-icon name="arrow-left" class="size-4" /> {{ __('classrooms.title') }}
         </a>
         <header class="mt-4 page-header">
-            <h1 class="page-title">{{ __('classrooms.class_name', ['name' => $classroom->name]) }}</h1>
+            <h1 class="page-title">{{ __('classrooms.class_name', ['name' => $classroom->nameWithYear()]) }}</h1>
             <p class="mt-1 text-sm text-ink-muted">{{ trans_choice('classrooms.student_total', $students->total(), ['count' => $students->total()]) }}</p>
             {{-- AM-043: who works in this class, and the viewer's own duty. --}}
             <p class="mt-2 flex flex-wrap items-center gap-2 text-sm">
@@ -19,7 +19,22 @@
             <p class="mt-3 flex flex-wrap gap-2">
                 <a href="{{ route('classrooms.progress', $classroom) }}" class="btn-secondary">{{ __('classrooms.view_progress') }}</a>
                 <a href="{{ route('classrooms.feed', $classroom) }}" class="btn-secondary"><x-icon name="trophy" class="size-4" /> {{ __('achievements.feed_open') }}</a>
+                @can('promote', $classroom)
+                    <a href="{{ route('classrooms.promote', $classroom) }}" class="btn-secondary"><x-icon name="arrow-right" class="size-4" /> {{ __('classrooms.promote_button') }}</a>
+                @endcan
             </p>
+            @if ($classroom->isArchived())
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-ground p-3 text-sm">
+                    <p class="text-ink-muted">{{ __('classrooms.archived_notice', ['year' => App\Services\SchoolYear::label($classroom->school_year ?? '')]) }}</p>
+                    @can('deleteGraduates', $classroom)
+                        @if ($graduates > 0)
+                            <button type="button" wire:click="deleteGraduates" wire:confirm="{{ __('classrooms.delete_graduates_confirm', ['count' => $graduates]) }}" class="btn-quiet text-bad hover:bg-bad-soft">
+                                {{ __('classrooms.delete_graduates', ['count' => $graduates]) }}
+                            </button>
+                        @endif
+                    @endcan
+                </div>
+            @endif
             @if ($myDuties !== [] && ! $canTeach)
                 <p class="mt-2 text-sm text-ink-muted">{{ __('classrooms.homeroom_view_only') }}</p>
             @endif

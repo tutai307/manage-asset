@@ -2,6 +2,7 @@
 
 return [
     'failed' => 'Incorrect username or password.',
+    'graduated' => 'This account is locked because you have left school. Good luck at your new school!',
     'password' => 'The provided password is incorrect.',
     'throttle' => 'Too many sign-in attempts. Please try again in :seconds seconds.',
     'sign_in' => 'Sign in',

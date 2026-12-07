@@ -44,6 +44,15 @@ class Login extends Component
         }
 
         RateLimiter::clear($key);
+
+        // A student who left school: the account is locked until it is deleted (Session 30).
+        if (Auth::user()->graduated_at !== null) {
+            Auth::logout();
+            $this->reset('password');
+
+            throw ValidationException::withMessages(['username' => __('auth.graduated')]);
+        }
+
         session()->regenerate();
 
         $this->redirectIntended(route('home'), navigate: false);

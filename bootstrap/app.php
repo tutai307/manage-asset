@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureAccountActive;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -17,7 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('home'));
-        $middleware->web(append: SetLocale::class);
+        $middleware->web(append: [SetLocale::class, EnsureAccountActive::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // A language button on a page whose session expired: reload the page with a fresh token

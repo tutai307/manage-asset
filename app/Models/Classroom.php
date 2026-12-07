@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ClassDuty;
 use App\Enums\UserRole;
+use App\Services\SchoolYear;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,14 +17,59 @@ class Classroom extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $fillable = ['name', 'grade', 'current_unit_id', 'cheers_enabled'];
+    protected $fillable = ['name', 'grade', 'school_year', 'current_unit_id', 'cheers_enabled', 'archived_at'];
 
     protected function casts(): array
     {
         return [
             'grade' => 'integer',
             'cheers_enabled' => 'boolean',
+            'archived_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Archived classes (a past school year) are left out of every query: lists, statistics, a
+     * student's classes. Pages that show history ask for them with withArchived().
+     */
+    protected static function booted(): void
+    {
+        static::addGlobalScope('current', fn (Builder $query) => $query->whereNull('classrooms.archived_at'));
+
+        static::creating(function (Classroom $classroom) {
+            $classroom->school_year ??= SchoolYear::current();
+        });
+    }
+
+    public function scopeWithArchived(Builder $query): void
+    {
+        $query->withoutGlobalScope('current');
+    }
+
+    public function scopeOnlyArchived(Builder $query): void
+    {
+        $query->withoutGlobalScope('current')->whereNotNull('classrooms.archived_at');
+    }
+
+    /**
+     * Class pages open archived classes too, read-only.
+     */
+    public function resolveRouteBinding($value, $field = null): ?Model
+    {
+        return static::query()->withArchived()->where($field ?? $this->getRouteKeyName(), $value)->first();
+    }
+
+    public function isArchived(): bool
+    {
+        return $this->archived_at !== null;
+    }
+
+    /**
+     * "6A · 2026–2027".
+     */
+    public function nameWithYear(): string
+    {
+        return $this->school_year ? $this->name.' · '.SchoolYear::label($this->school_year) : $this->name;
     }
 
     /**

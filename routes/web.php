@@ -55,6 +55,7 @@ Route::middleware(['auth', EnsureCompanionChosen::class])->group(function () {
         ->name('classrooms.index');
     Route::livewire('/classrooms/{classroom}', Classrooms\Show::class)->name('classrooms.show');
     Route::livewire('/classrooms/{classroom}/progress', Classrooms\Progress::class)->name('classrooms.progress');
+    Route::livewire('/classrooms/{classroom}/promote', Classrooms\Promote::class)->name('classrooms.promote');
     Route::livewire('/classrooms/{classroom}/students/{student}', Classrooms\StudentProgress::class)->whereNumber('student')->name('classrooms.student');
 
     Route::livewire('/curriculum', Curriculum\Index::class)->name('curriculum.index');

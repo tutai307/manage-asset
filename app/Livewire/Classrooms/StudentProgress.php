@@ -57,7 +57,7 @@ class StudentProgress extends Component
 
     public function render(BuildStudentProgram $buildStudentProgram, BuildClassProgress $buildClassProgress)
     {
-        $classroom = Classroom::query()->findOrFail($this->classroomId);
+        $classroom = Classroom::query()->withArchived()->findOrFail($this->classroomId);
         $student = User::query()->findOrFail($this->studentId);
 
         $assignments = $classroom->assignments()
