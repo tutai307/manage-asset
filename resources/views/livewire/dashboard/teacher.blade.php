@@ -39,15 +39,24 @@
         {{-- Headline figures. --}}
         <section aria-label="{{ __('dashboard.overview') }}" class="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6" wire:loading.class="opacity-60">
             @foreach ([
-                ['users', __('dashboard.kpi_students'), $kpis['students'], null],
-                ['fire', __('dashboard.kpi_active'), $kpis['activeWeek'], $kpis['activeShare'] === null ? null : __('dashboard.kpi_share', ['percent' => $kpis['activeShare']])],
-                ['chart', __('dashboard.kpi_score'), $kpis['averageScore'] === null ? '—' : $kpis['averageScore'].'%', __('dashboard.kpi_score_hint')],
-                ['check', __('dashboard.kpi_submissions'), $kpis['submissionsWeek'], __('dashboard.kpi_last_7')],
-                ['sparkles', __('dashboard.kpi_streakers'), $kpis['streakers'], __('dashboard.kpi_streakers_hint')],
-                ['academic', __('dashboard.kpi_units'), $kpis['unitsDone'], __('dashboard.kpi_units_hint')],
-            ] as [$icon, $label, $value, $hint])
+                ['users', __('dashboard.kpi_students'), $kpis['students'], null, null, null],
+                ['fire', __('dashboard.kpi_active'), $kpis['activeWeek'], $kpis['activeShare'] === null ? null : __('dashboard.kpi_share', ['percent' => $kpis['activeShare']]), $kpis['activeWeek'] - $kpis['activePrev'], $kpis['activeSpark']],
+                ['chart', __('dashboard.kpi_score'), $kpis['averageScore'] === null ? '—' : $kpis['averageScore'].'%', __('dashboard.kpi_score_hint'), null, null],
+                ['check', __('dashboard.kpi_submissions'), $kpis['submissionsWeek'], __('dashboard.kpi_last_7'), $kpis['submissionsWeek'] - $kpis['submissionsPrev'], $kpis['submissionsSpark']],
+                ['sparkles', __('dashboard.kpi_streakers'), $kpis['streakers'], __('dashboard.kpi_streakers_hint'), null, null],
+                ['academic', __('dashboard.kpi_units'), $kpis['unitsDone'], __('dashboard.kpi_units_hint'), null, null],
+            ] as [$icon, $label, $value, $hint, $delta, $spark])
                 <div class="panel flex flex-col gap-3 p-4">
-                    <span class="grid size-9 place-items-center rounded-lg bg-brand-50 text-brand-600"><x-icon :name="$icon" class="size-5" /></span>
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-600"><x-icon :name="$icon" class="size-5" /></span>
+                        @if ($delta !== null)
+                            {{-- Change against the 7 days before: arrow and words, never colour alone. --}}
+                            <span @class(['pill text-xs tabular-nums', 'bg-good-soft text-good' => $delta > 0, 'bg-bad-soft text-bad' => $delta < 0, 'bg-ground text-ink-muted' => $delta === 0])
+                                title="{{ __('dashboard.kpi_delta_hint') }}">
+                                {{ $delta > 0 ? '▲ +'.$delta : ($delta < 0 ? '▼ '.$delta : '= 0') }}
+                            </span>
+                        @endif
+                    </div>
                     <div>
                         <p class="text-2xl font-bold tabular-nums">{{ $value }}</p>
                         <p class="text-sm font-medium text-ink-muted">{{ $label }}</p>
@@ -55,6 +64,9 @@
                             <p class="mt-0.5 text-xs text-ink-subtle">{{ $hint }}</p>
                         @endif
                     </div>
+                    @if ($spark)
+                        <x-chart.sparkline :values="$spark" class="mt-auto text-brand-500" />
+                    @endif
                 </div>
             @endforeach
         </section>
@@ -77,9 +89,10 @@
                 @if ($bandTotal === 0)
                     <p class="mt-6 text-sm text-ink-muted">{{ __('dashboard.chart_no_scores') }}</p>
                 @else
-                    <x-chart.columns class="mt-5" :label="__('dashboard.chart_bands')"
-                        :series="['students' => ['label' => __('dashboard.students'), 'color' => 'var(--chart-1)']]"
-                        :columns="collect($stats['bands'])->map(fn ($count, $band) => ['label' => __('dashboard.band_'.$band), 'values' => ['students' => $count]])->values()->all()" />
+                    <x-chart.donut class="mt-5" :label="__('dashboard.chart_bands')"
+                        :center="$kpis['averageScore'] === null ? '—' : $kpis['averageScore'].'%'" :caption="__('dashboard.donut_center')"
+                        :segments="collect([...$stats['bands'], 'none' => max(0, $kpis['students'] - $bandTotal)])
+                            ->map(fn ($count, $band) => ['label' => __('dashboard.band_'.$band), 'value' => $count, 'color' => 'var(--band-'.$band.')'])->all()" />
                 @endif
             </section>
         </div>
@@ -139,41 +152,31 @@
             </section>
         </div>
 
-        <div class="grid gap-6 xl:grid-cols-3">
-            <section class="panel xl:col-span-2" aria-labelledby="scatter-title">
-                @php
-                    $r = $stats['practiceVsScore']['r'];
-                    $strength = $r === null ? null : (abs($r) >= 0.5 ? 'strong' : (abs($r) >= 0.25 ? 'some' : 'none'));
-                @endphp
-                <div class="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                        <h3 id="scatter-title" class="panel-title">{{ __('dashboard.chart_scatter') }}</h3>
-                        <p class="panel-hint">{{ __('dashboard.chart_scatter_hint', ['days' => App\Actions\Progress\BuildTeachingStats::DAYS]) }}</p>
-                    </div>
-                    @if ($r !== null)
-                        <p class="rounded-lg bg-brand-50 px-3 py-1.5 text-right text-xs text-brand-800">
-                            <span class="block text-sm font-semibold tabular-nums">{{ __('dashboard.correlation', ['r' => number_format($r, 2, ',', '')]) }}</span>
-                            {{ __('dashboard.correlation_'.$strength) }}
-                        </p>
-                    @endif
+        <section class="panel" aria-labelledby="scatter-title">
+            @php
+                $r = $stats['practiceVsScore']['r'];
+                $strength = $r === null ? null : (abs($r) >= 0.5 ? 'strong' : (abs($r) >= 0.25 ? 'some' : 'none'));
+            @endphp
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h3 id="scatter-title" class="panel-title">{{ __('dashboard.chart_scatter') }}</h3>
+                    <p class="panel-hint">{{ __('dashboard.chart_scatter_hint', ['days' => App\Actions\Progress\BuildTeachingStats::DAYS]) }}</p>
                 </div>
-                @if ($stats['practiceVsScore']['points'] === [])
-                    <p class="mt-6 text-sm text-ink-muted">{{ __('dashboard.chart_no_scores') }}</p>
-                @else
-                    <x-chart.scatter class="mt-5" :label="__('dashboard.chart_scatter')" :x-max="App\Actions\Progress\BuildTeachingStats::DAYS"
-                        :x-label="__('dashboard.scatter_days')" :y-label="__('dashboard.scatter_score')"
-                        :points="array_map(fn ($p) => ['x' => $p['days'], 'y' => $p['score']], $stats['practiceVsScore']['points'])" />
+                @if ($r !== null)
+                    <p class="rounded-lg bg-brand-50 px-3 py-1.5 text-right text-xs text-brand-800">
+                        <span class="block text-sm font-semibold tabular-nums">{{ __('dashboard.correlation', ['r' => number_format($r, 2, ',', '')]) }}</span>
+                        {{ __('dashboard.correlation_'.$strength) }}
+                    </p>
                 @endif
-            </section>
-
-            <section class="panel" aria-labelledby="engagement-title">
-                <h3 id="engagement-title" class="panel-title">{{ __('dashboard.chart_engagement') }}</h3>
-                <p class="panel-hint">{{ __('dashboard.chart_engagement_hint', ['days' => App\Actions\Progress\BuildTeachingStats::DAYS]) }}</p>
-                <x-chart.columns class="mt-5" :label="__('dashboard.chart_engagement')"
-                    :series="['students' => ['label' => __('dashboard.students'), 'color' => 'var(--chart-1)']]"
-                    :columns="collect($stats['engagement'])->map(fn ($count, $range) => ['label' => __('dashboard.engagement_band', ['range' => $range]), 'values' => ['students' => $count]])->values()->all()" />
-            </section>
-        </div>
+            </div>
+            @if ($stats['practiceVsScore']['points'] === [])
+                <p class="mt-6 text-sm text-ink-muted">{{ __('dashboard.chart_no_scores') }}</p>
+            @else
+                <x-chart.scatter class="mt-5" :label="__('dashboard.chart_scatter')" :x-max="App\Actions\Progress\BuildTeachingStats::DAYS"
+                    :x-label="__('dashboard.scatter_days')" :y-label="__('dashboard.scatter_score')"
+                    :points="array_map(fn ($p) => ['x' => $p['days'], 'y' => $p['score']], $stats['practiceVsScore']['points'])" />
+            @endif
+        </section>
 
         {{-- Habits: when students practise. --}}
         <h2 class="section-title pt-2">{{ __('dashboard.section_habits') }}</h2>
@@ -187,26 +190,19 @@
 
         {{-- Classes and grades side by side. --}}
         <h2 class="section-title pt-2">{{ __('dashboard.section_classes') }}</h2>
-        @if ($stats['compare']->count() > 1)
-            <div class="grid gap-6 xl:grid-cols-3">
-                <section class="panel" aria-labelledby="ranking-title">
-                    <h3 id="ranking-title" class="panel-title">{{ __('dashboard.chart_ranking') }}</h3>
-                    <p class="panel-hint">{{ __('dashboard.chart_ranking_hint') }}</p>
-                    <x-chart.bars class="mt-5 max-h-96 overflow-y-auto pr-1" suffix="%" :rows="$stats['compare']->sortByDesc(fn ($row) => $row['averageScore'] ?? -1)->map(fn ($row) => [
-                        'label' => $row['name'],
-                        'value' => $row['averageScore'],
-                        'note' => trans_choice('dashboard.students_count', $row['students'], ['count' => $row['students']]),
-                    ])->values()->all()" />
-                </section>
-
-                <section @class(['panel', 'xl:col-span-2']) aria-labelledby="grades-title">
-                    <h3 id="grades-title" class="panel-title">{{ __('dashboard.chart_grades') }}</h3>
-                    <p class="panel-hint">{{ __('dashboard.chart_grades_hint') }}</p>
-                    <x-chart.columns class="mt-5" :label="__('dashboard.chart_grades')" :stack="false" :max="100" suffix="%"
-                        :series="['score' => ['label' => __('dashboard.series_score'), 'color' => 'var(--chart-1)'], 'active' => ['label' => __('dashboard.series_active'), 'color' => 'var(--color-skill-language)']]"
-                        :columns="array_map(fn ($g) => ['label' => __('dashboard.grade_label', ['grade' => $g['grade']]), 'values' => ['score' => $g['averageScore'] ?? 0, 'active' => $g['activeShare'] ?? 0]], $stats['grades'])" />
-                </section>
-            </div>
+        @if (count($stats['classBands']) > 1)
+            <section class="panel" aria-labelledby="class-bands-title">
+                <h3 id="class-bands-title" class="panel-title">{{ __('dashboard.chart_class_bands') }}</h3>
+                <p class="panel-hint">{{ __('dashboard.chart_class_bands_hint') }}</p>
+                <x-chart.share-bars class="mt-5" :label="__('dashboard.chart_class_bands')" :value-label="__('dashboard.col_score')"
+                    :series="collect(['weak', 'average', 'fair', 'good', 'none'])->mapWithKeys(fn ($band) => [$band => ['label' => __('dashboard.band_'.$band), 'color' => 'var(--band-'.$band.')']])->all()"
+                    :rows="array_map(fn ($row) => [
+                        'label' => $row['label'],
+                        'values' => $row['values'],
+                        'value' => $row['averageScore'] === null ? null : $row['averageScore'].'%',
+                        'emphasis' => $row['isGrade'],
+                    ], $stats['classBands'])" />
+            </section>
         @endif
 
         {{-- Class against class: the comparison a school leader asks for. --}}

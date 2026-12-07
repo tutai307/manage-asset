@@ -1290,6 +1290,15 @@ Scenario: the new charts
   correlation, students by days practised in 30 days, a weekday-by-hour map of when exercises are
   handed in, classes ranked by mark and grades compared on mark and weekly activity
   And every chart has a tooltip on hover and a table view, and follows the class filter
+
+Scenario: just enough charts, each of a fitting kind (revised the same day at the customer's request)
+  When I open my dashboard
+  Then the activity figures show the change against the 7 days before, with an arrow, and a
+  14-day trend line
+  And the score bands are a ring that also counts students without a mark yet
+  And one 100% bar per class shows how its students spread over the score bands, with a summary
+  row per grade and the class's average mark, replacing the class ranking and grade comparison
+  And the chart of students by days practised is gone, as the practice-against-mark chart shows it
 ```
 
 ### AM-051 — School leaders remove students from a class

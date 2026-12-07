@@ -36,8 +36,8 @@ class TeachingStatsTest extends TestCase
         parent::setUp();
 
         $this->teacher = User::factory()->teacher()->create();
-        $this->mine = Classroom::factory()->taughtBy($this->teacher)->create(['name' => '6A']);
-        $this->other = Classroom::factory()->create(['name' => '7B']);
+        $this->mine = Classroom::factory()->taughtBy($this->teacher)->create(['name' => '6A', 'grade' => 6]);
+        $this->other = Classroom::factory()->create(['name' => '7B', 'grade' => 7]);
 
         $this->an = User::factory()->student()->create(['name' => 'An']);
         $this->binh = User::factory()->student()->create(['name' => 'Bình']);
@@ -65,6 +65,13 @@ class TeachingStatsTest extends TestCase
         $this->assertSame(50, $stats['kpis']['activeShare']);
         $this->assertSame(55, $stats['kpis']['averageScore']); // (8 + 3) / 20
         $this->assertSame(2, $stats['kpis']['submissionsWeek']);
+
+        // Against the 7 days before: Bình practised and handed in once ten days ago.
+        $this->assertSame(1, $stats['kpis']['activePrev']);
+        $this->assertSame(1, $stats['kpis']['submissionsPrev']);
+        $this->assertCount(BuildTeachingStats::SPARK_DAYS, $stats['kpis']['activeSpark']);
+        $this->assertSame(3, array_sum($stats['kpis']['submissionsSpark']));
+        $this->assertSame(2, end($stats['kpis']['submissionsSpark']) + prev($stats['kpis']['submissionsSpark']));
     }
 
     public function test_the_charts_add_up(): void
@@ -94,17 +101,14 @@ class TeachingStatsTest extends TestCase
         $this->assertSame(3, collect($stats['scoreTrend'])->sum('attempts'));
         $this->assertSame(3, collect($stats['rhythm'])->flatten()->sum());
 
-        // An studied on two days, Bình on one.
-        $this->assertSame(2, array_sum($stats['engagement']));
-        $this->assertSame(2, $stats['engagement']['1-2']);
-
         $points = collect($stats['practiceVsScore']['points'])->sortBy('days')->values()->all();
         $this->assertSame([['days' => 1, 'score' => 30], ['days' => 2, 'score' => 80]], $points);
         $this->assertNull($stats['practiceVsScore']['r']);
 
-        $this->assertCount(1, $stats['grades']);
-        $this->assertSame(2, $stats['grades'][0]['students']);
-        $this->assertSame(55, $stats['grades'][0]['averageScore']);
+        // One class, so no grade summary row: An is good (80%), Bình weak (30%).
+        $this->assertCount(1, $stats['classBands']);
+        $this->assertSame(['weak' => 1, 'average' => 0, 'fair' => 0, 'good' => 1, 'none' => 0], $stats['classBands'][0]['values']);
+        $this->assertSame(55, $stats['classBands'][0]['averageScore']);
         $this->assertSame([], $stats['units']);
 
         $this->actingAs($this->teacher)->get(route('home'))
@@ -121,6 +125,11 @@ class TeachingStatsTest extends TestCase
         $this->assertSame(['6A', '7B'], $stats['compare']->pluck('name')->all());
         $this->assertSame([55, 100], $stats['compare']->pluck('averageScore')->all());
         $this->assertSame([50, 100], $stats['compare']->pluck('activeShare')->all());
+
+        // Two grades: each grade's summary row comes before its classes.
+        $this->assertSame(['Khối 6', '6A', 'Khối 7', '7B'], array_column($stats['classBands'], 'label'));
+        $this->assertSame([true, false, true, false], array_column($stats['classBands'], 'isGrade'));
+        $this->assertSame(1, $stats['classBands'][3]['values']['good']);
     }
 
     public function test_the_class_filter_never_reaches_a_class_the_teacher_is_not_in(): void

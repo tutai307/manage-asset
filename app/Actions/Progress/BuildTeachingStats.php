@@ -35,8 +35,8 @@ class BuildTeachingStats
     /** Two-hour slots of the practice-time heat map, from 6:00 to midnight. */
     public const SLOTS = [6, 8, 10, 12, 14, 16, 18, 20, 22];
 
-    /** Days practised in the last 30 days, grouped. */
-    public const ENGAGEMENT = ['0' => [0, 0], '1-2' => [1, 2], '3-5' => [3, 5], '6-10' => [6, 10], '11-20' => [11, 20], '21+' => [21, 99]];
+    /** Days drawn in the small trend line of a headline figure. */
+    public const SPARK_DAYS = 14;
 
     /** Score bands, Vietnamese school grading: below 5, 5–6.4, 6.5–7.9, 8–10 out of 10. */
     public const BANDS = ['weak' => 50, 'average' => 65, 'fair' => 80, 'good' => 101];
@@ -67,7 +67,9 @@ class BuildTeachingStats
         $daysOf = $days->groupBy('user_id')->map(fn (Collection $rows) => $rows->pluck('day'));
 
         $weekStart = $today->subDays(self::IDLE_DAYS - 1)->toDateString();
+        $prevStart = $today->subDays(2 * self::IDLE_DAYS - 1)->toDateString();
         $activeWeek = $days->where('day', '>=', $weekStart)->pluck('user_id')->unique()->flip();
+        $activePrev = $days->where('day', '>=', $prevStart)->where('day', '<', $weekStart)->pluck('user_id')->unique()->count();
         $streaks = $studentIds->mapWithKeys(fn ($id) => [$id => CalculateLearningStreak::countStreak($daysOf->get($id, collect()), $today)]);
 
         $best = $this->bestAttempts($studentIds);
@@ -75,11 +77,13 @@ class BuildTeachingStats
         $cards = $this->flashcardUnits($studentIds);
         $unitsOf = $this->unitsDone($cards);
         $recent = $this->recentAttempts($studentIds, $today);
-        $gradeOf = $classesOf->map(fn (array $ids) => $classes->firstWhere('id', $ids[0])?->grade);
         $windowStart = $today->subDays(self::DAYS)->toDateString();
         $daysPractised = $studentIds->mapWithKeys(fn ($id) => [$id => $daysOf->get($id, collect())->filter(fn ($day) => $day > $windowStart)->count()]);
         $bestOf = $best->groupBy('user_id');
         $scoreFor = fn (Collection $ids) => $this->percent($ids->flatMap(fn ($id) => $bestOf->get($id, collect())));
+        $daily = $this->daily($days, $today);
+        $handedIn = $recent->countBy(fn ($row) => $row->at->toDateString());
+        $sparkDays = collect(range(self::SPARK_DAYS - 1, 0))->map(fn ($ago) => $today->subDays($ago)->toDateString());
 
         return [
             'classes' => $classes,
@@ -88,17 +92,23 @@ class BuildTeachingStats
                 'activeWeek' => $activeWeek->count(),
                 'activeShare' => $studentIds->isEmpty() ? null : (int) round($activeWeek->count() / $studentIds->count() * 100),
                 'averageScore' => $this->percent($best),
+                'activePrev' => $activePrev,
+                'activeSpark' => array_column(array_slice($daily, -self::SPARK_DAYS), 'active'),
                 'submissionsWeek' => DB::table('exercise_attempts')->whereIn('user_id', $studentIds)->where('created_at', '>=', $today->subDays(self::IDLE_DAYS - 1)->utc())->count(),
+                'submissionsPrev' => DB::table('exercise_attempts')->whereIn('user_id', $studentIds)
+                    ->where('created_at', '>=', $today->subDays(2 * self::IDLE_DAYS - 1)->utc())
+                    ->where('created_at', '<', $today->subDays(self::IDLE_DAYS - 1)->utc())
+                    ->count(),
+                'submissionsSpark' => $sparkDays->map(fn ($day) => (int) $handedIn->get($day, 0))->all(),
                 'streakers' => $streaks->filter(fn ($streak) => $streak >= 3)->count(),
                 'unitsDone' => $unitsOf->sum(),
             ],
-            'daily' => $this->daily($days, $today),
+            'daily' => $daily,
             'weekly' => $this->weekly($studentIds, $recent, $today),
             'scoreTrend' => $this->scoreTrend($recent, $today),
             'rhythm' => $this->rhythm($recent),
-            'engagement' => $this->engagement($daysPractised),
             'practiceVsScore' => $this->practiceVsScore($daysPractised, $scoreOf),
-            'grades' => $this->grades($studentIds, $gradeOf, $activeWeek, $scoreFor),
+            'classBands' => $this->classBands($scope, $membership, $scoreOf, $scoreFor),
             'units' => $this->units($cards),
             'skills' => $this->skills($best, $studentIds),
             'bands' => $this->bands($scoreOf),
@@ -230,14 +240,6 @@ class BuildTeachingStats
     }
 
     /**
-     * @return array<string, int> students per band of days practised
-     */
-    private function engagement(Collection $daysPractised): array
-    {
-        return collect(self::ENGAGEMENT)->map(fn ($range) => $daysPractised->filter(fn ($days) => $days >= $range[0] && $days <= $range[1])->count())->all();
-    }
-
-    /**
      * Each student with a mark as a point: days practised against average mark, and how strongly
      * the two go together (Pearson's r, null with fewer than three students).
      *
@@ -263,21 +265,47 @@ class BuildTeachingStats
     }
 
     /**
-     * Grade against grade: students, share active this week and average mark.
+     * How the marks of each class spread over the score bands, plus one row per grade when the
+     * classes span several grades. `none` counts students without a marked exercise yet.
      *
-     * @return list<array{grade: int, students: int, activeShare: ?int, averageScore: ?int}>
+     * @return list<array{label: string, grade: ?int, isGrade: bool, values: array<string, int>, averageScore: ?int}>
      */
-    private function grades(Collection $studentIds, Collection $gradeOf, Collection $activeWeek, \Closure $scoreFor): array
+    private function classBands(Collection $scope, Collection $membership, Collection $scoreOf, \Closure $scoreFor): array
     {
-        return $studentIds->groupBy(fn ($id) => $gradeOf->get($id))
-            ->filter(fn ($ids, $grade) => $grade !== '' && $grade !== null)
-            ->sortKeys()
-            ->map(fn (Collection $ids, $grade) => [
-                'grade' => (int) $grade,
-                'students' => $ids->count(),
-                'activeShare' => (int) round($ids->filter(fn ($id) => $activeWeek->has($id))->count() / $ids->count() * 100),
-                'averageScore' => $scoreFor($ids),
-            ])->values()->all();
+        $row = function (Collection $ids, string $label, ?int $grade, bool $isGrade) use ($scoreOf, $scoreFor) {
+            $values = array_fill_keys([...array_keys(self::BANDS), 'none'], 0);
+            foreach ($ids->unique() as $id) {
+                $values[$this->bandOf($scoreOf->get($id))]++;
+            }
+
+            return ['label' => $label, 'grade' => $grade, 'isGrade' => $isGrade, 'values' => $values, 'averageScore' => $scoreFor($ids->unique())];
+        };
+        $idsOf = fn (Collection $classes) => $membership->whereIn('classroom_id', $classes->pluck('id'))->pluck('user_id');
+        $byGrade = $scope->sortBy(fn (Classroom $c) => [$c->grade ?? 99, $c->name])->groupBy(fn (Classroom $c) => $c->grade ?? '');
+        $withGrades = $byGrade->filter(fn ($classes, $grade) => $grade !== '')->count() > 1;
+
+        return $byGrade->flatMap(function (Collection $classes, $grade) use ($row, $idsOf, $withGrades) {
+            $rows = $classes->map(fn (Classroom $c) => $row($idsOf(collect([$c])), $c->name, $c->grade, false))->all();
+
+            return $withGrades && $grade !== ''
+                ? [$row($idsOf($classes), __('dashboard.grade_label', ['grade' => $grade]), (int) $grade, true), ...$rows]
+                : $rows;
+        })->values()->all();
+    }
+
+    private function bandOf(?int $score): string
+    {
+        if ($score === null) {
+            return 'none';
+        }
+
+        foreach (self::BANDS as $band => $below) {
+            if ($score < $below) {
+                return $band;
+            }
+        }
+
+        return 'good';
     }
 
     /**
@@ -390,12 +418,7 @@ class BuildTeachingStats
         $bands = array_fill_keys(array_keys(self::BANDS), 0);
 
         foreach ($scoreOf->filter(fn ($score) => $score !== null) as $score) {
-            foreach (self::BANDS as $band => $below) {
-                if ($score < $below) {
-                    $bands[$band]++;
-                    break;
-                }
-            }
+            $bands[$this->bandOf($score)]++;
         }
 
         return $bands;
