@@ -2,10 +2,12 @@
 
 namespace App\Livewire;
 
+use App\Actions\Achievements\BuildBadgeStats;
 use App\Actions\Progress\BuildStreakRace;
 use App\Actions\Progress\BuildStudentProgram;
 use App\Actions\Progress\BuildTeachingStats;
 use App\Actions\Progress\CalculateLearningStreak;
+use App\Enums\Achievement;
 use App\Enums\MessageRole;
 use App\Models\Assignment;
 use App\Models\Classroom;
@@ -43,6 +45,9 @@ class Dashboard extends Component
         return [
             'streak' => $calculateStreak->handle($student),
             'race' => app(BuildStreakRace::class)->handle($student),
+            // AM-053: the latest badges, a door to the collection.
+            'latestBadges' => $student->achievements()->latest('earned_at')->latest('id')->limit(4)->get(),
+            'badgeCount' => $student->achievements()->where('achievement', '!=', Achievement::TeacherAward->value)->count(),
             // AM-042: the Global Success programme comes first; topics are extra practice.
             'program' => $program,
             'stats' => [
@@ -84,6 +89,7 @@ class Dashboard extends Component
 
         return [
             'stats' => app(BuildTeachingStats::class)->handle($teacher, $this->classroom),
+            'badgeStats' => app(BuildBadgeStats::class)->handle($teacher, $this->classroom),
             'recentActivity' => Conversation::query()
                 ->whereIn('user_id', $studentIds)
                 ->with(['user', 'scenario.topic'])

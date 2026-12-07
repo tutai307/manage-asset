@@ -23,6 +23,9 @@ return [
     'short_curriculum' => 'Lessons',
     'short_flashcards' => 'Cards',
     'short_topics' => 'Talk',
+    'achievements' => 'Badges',
+    'class_feed' => 'My class',
+    'my_profile' => 'My profile',
     'short_assigned' => 'Tasks',
     'account_menu' => 'Account',
 

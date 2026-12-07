@@ -31,6 +31,7 @@ class User extends Authenticatable
         'locale',
         'companion',
         'level',
+        'cheers_seen_at',
     ];
 
     /**
@@ -52,6 +53,7 @@ class User extends Authenticatable
             'role' => UserRole::class,
             'companion' => Companion::class,
             'level' => StudentLevel::class,
+            'cheers_seen_at' => 'datetime',
         ];
     }
 
@@ -121,6 +123,21 @@ class User extends Authenticatable
     public function exerciseAttempts(): HasMany
     {
         return $this->hasMany(ExerciseAttempt::class);
+    }
+
+    public function achievements(): HasMany
+    {
+        return $this->hasMany(UserAchievement::class);
+    }
+
+    /**
+     * Students who share at least one class with this user, this user excluded: classmates are
+     * friends automatically (discovery Session 29).
+     */
+    public function isClassmateOf(User $other): bool
+    {
+        return $this->id !== $other->id
+            && $this->classrooms()->whereIn('classrooms.id', $other->classrooms()->select('classrooms.id'))->exists();
     }
 
     /**

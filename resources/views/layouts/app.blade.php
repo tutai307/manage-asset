@@ -10,6 +10,9 @@
         @php($user = auth()->user())
         {{-- The interface follows the role, not the page (AM-036, AM-037). --}}
         @php($learn = ! $user->role->canTeach()) {{-- Same rule as @learn in AppServiceProvider. --}}
+        {{-- AM-054: congratulations from classmates the student has not opened yet light the bell. --}}
+        {{-- Inline @php only: this file mixes no @php blocks with it, which Blade would merge. --}}
+        @php($newCheers = $learn ? App\Models\AchievementCheer::query()->whereHas('achievement', fn ($q) => $q->where('user_id', $user->id))->where('user_id', '!=', $user->id)->when($user->cheers_seen_at, fn ($q, $seen) => $q->where('created_at', '>', $seen))->count() : 0)
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -65,6 +68,8 @@
                     <x-nav-link :href="route('topics.index')" icon="book" :active="request()->routeIs('topics.*')">{{ __('nav.topics') }}</x-nav-link>
                     <x-nav-link :href="route('conversations.index')" icon="chat" :active="request()->routeIs('conversations.*')">{{ __('nav.conversations') }}</x-nav-link>
                     <x-nav-link :href="route('assignments.index')" icon="check" :active="request()->routeIs('assignments.*')">{{ __('nav.assigned') }}</x-nav-link>
+                    <x-nav-link :href="route('achievements.index')" icon="trophy" :active="request()->routeIs('achievements.*')">{{ __('nav.achievements') }}</x-nav-link>
+                    <x-nav-link :href="route('feed.index')" icon="user-group" :count="$newCheers" :active="request()->routeIs('feed.*', 'classmates.*')">{{ __('nav.class_feed') }}</x-nav-link>
                 @else
                     <x-nav-link :href="route('home')" icon="home" :active="request()->routeIs('home')">{{ __('nav.dashboard') }}</x-nav-link>
 
@@ -155,6 +160,14 @@
                     <x-logo-mark :raised="$learn" @class(['size-8' => $learn, 'size-6' => ! $learn]) />
                     <span @class(['font-black text-brand-700' => $learn, 'text-sm font-semibold' => ! $learn])>{{ __('common.app_name') }}</span>
                 </span>
+                @if ($learn)
+                    <a href="{{ route('feed.index') }}" class="relative ml-auto rounded-lg p-2 text-ink-muted hover:bg-ground" aria-label="{{ __('achievements.bell_label') }}{{ $newCheers > 0 ? ': '.$newCheers : '' }}">
+                        <x-icon name="bell" class="size-6" />
+                        @if ($newCheers > 0)
+                            <span class="absolute top-0.5 right-0.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-bad px-1 text-[10px] font-black text-white tabular-nums">{{ $newCheers > 99 ? '99+' : $newCheers }}</span>
+                        @endif
+                    </a>
+                @endif
             </header>
 
             <main @class([
@@ -190,6 +203,10 @@
                     </a>
                 @endforeach
             </nav>
+        @endif
+
+        @if ($learn)
+            <livewire:achievements.celebration />
         @endif
 
         <x-toaster />

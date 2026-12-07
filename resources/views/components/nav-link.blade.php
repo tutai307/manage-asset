@@ -1,4 +1,4 @@
-@props(['href', 'icon', 'active' => false])
+@props(['href', 'icon', 'active' => false, 'count' => 0])
 
 {{-- Dense and neutral for teachers; large, rounded and coloured for students. --}}
 <a href="{{ $href }}" @if ($active) aria-current="page" @endif
@@ -14,5 +14,8 @@
         'text-white learn:text-brand-600' => $active,
         'text-white/50 group-hover:text-white/80 learn:text-ink-subtle learn:group-hover:text-ink-muted' => ! $active,
     ]) />
-    <span>{{ $slot }}</span>
+    <span class="min-w-0 flex-1">{{ $slot }}</span>
+    @if ($count > 0)
+        <span class="grid h-5 min-w-5 place-items-center rounded-full bg-bad px-1.5 text-[11px] font-black text-white tabular-nums">{{ $count > 99 ? '99+' : $count }}</span>
+    @endif
 </a>

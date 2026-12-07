@@ -72,6 +72,10 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | 54 | AM-050 | More dashboard charts: trend, units, practice vs mark, timing, grades | Story | Must | 5 | In Sprint |
 | 55 | AM-051 | School leaders remove students from a class | Story | Must | 2 | In Sprint |
 | 56 | AM-052 | Ship speaking practice for all 48 units | Story | Must | 3 | In Sprint |
+| 57 | AM-053 | Badges, the congratulation pop-up and the badge collection | Story | Must | 8 | In Sprint |
+| 58 | AM-054 | Class feed: classmates congratulate each other | Story | Must | 5 | In Sprint |
+| 59 | AM-055 | Badges given by teachers, pinned badges, classmate profiles | Story | Should | 5 | In Sprint |
+| 60 | AM-056 | Teachers moderate the class feed and see badge statistics | Story | Should | 3 | In Sprint |
 
 ---
 
@@ -91,6 +95,7 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | AM-E10 | Interface redesign | AM-036, AM-037 |
 | AM-E11 | Learning companion and levels | AM-038, AM-039, AM-040, AM-041, AM-046, AM-047 |
 | AM-E12 | School staff and class assignment | AM-043, AM-044, AM-045, AM-048, AM-049, AM-050, AM-051 |
+| AM-E13 | Achievements and classmates | AM-053, AM-054, AM-055, AM-056 |
 
 ---
 
@@ -1346,4 +1351,79 @@ Scenario: every unit has speaking practice
 Scenario: no student data reaches the AI
   When the packs are drafted
   Then only each unit's title and focus are sent to the AI
+```
+
+### AM-053 — Badges, the congratulation pop-up and the badge collection
+
+**Epic:** AM-E13 · **Status:** In Sprint · **Priority:** Must · **SP:** 8 · **Source:** customer request, 2026-12-07 (Session 29)
+
+As a student, I earn badges for what I do in the app and am congratulated when I earn one, so that
+practising every day is fun.
+
+```gherkin
+Scenario: earning a badge
+  Given I have practised on 6 days in a row
+  When I practise today
+  Then a pop-up congratulates me on the 7-day streak badge, with my companion saying it in English
+  And the badge is in my collection from then on, even if my streak later breaks
+
+Scenario: the collection
+  When I open my badges
+  Then I see every badge by group, earned ones in colour with the date, the others greyed with my
+  progress towards them, and secret ones only as a question mark until earned
+
+Scenario: badges at launch
+  Given my earlier practice already qualifies for several badges
+  When I first open the app after the launch
+  Then one summary shows the badges I already have, instead of one pop-up per badge
+```
+
+### AM-054 — Class feed: classmates congratulate each other
+
+**Epic:** AM-E13 · **Status:** In Sprint · **Priority:** Must · **SP:** 5 · **Source:** customer request, 2026-12-07 (Session 29)
+
+As a student, I see my classmates' new badges and congratulate them, so that the class cheers each
+other on.
+
+```gherkin
+Scenario: a classmate earns a badge
+  Given An and I are in the same class
+  When An earns a badge
+  Then it appears in our class feed
+  And I can react once with an emoji and send one of the preset bilingual cheers
+  And An sees in the bell how many classmates congratulated them
+
+Scenario: what classmates see
+  Then classmates see badges and learning streaks only, never marks or anything written
+  And a student can hide any of their badges from the feed
+  And there is no free text anywhere
+```
+
+### AM-055 — Badges given by teachers, pinned badges, classmate profiles
+
+**Epic:** AM-E13 · **Status:** In Sprint · **Priority:** Should · **SP:** 5 · **Source:** customer request, 2026-12-07 (Session 29)
+
+```gherkin
+Scenario: a teacher gives a badge
+  Given I teach English in a class
+  When I give a student a badge with one of the preset reasons
+  Then the student is congratulated and the badge appears in the class feed
+
+Scenario: a classmate's profile
+  When I open a classmate's profile
+  Then I see their companion, their learning streak, their badges and the three they pinned
+```
+
+### AM-056 — Teachers moderate the class feed and see badge statistics
+
+**Epic:** AM-E13 · **Status:** In Sprint · **Priority:** Should · **SP:** 3 · **Source:** customer request, 2026-12-07 (Session 29)
+
+```gherkin
+Scenario: moderation
+  Given I am a teacher of the class or a school leader
+  Then I can hide a post from the class feed and turn congratulations off for the class
+
+Scenario: statistics
+  When I open my dashboard
+  Then I see how many badges students earned and which badges are earned most
 ```

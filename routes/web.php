@@ -7,6 +7,7 @@ use App\Http\Controllers\LogoutController;
 use App\Http\Controllers\SpeechController;
 use App\Http\Middleware\EnsureCompanionChosen;
 use App\Livewire\Account\ChangePassword;
+use App\Livewire\Achievements;
 use App\Livewire\Assignments;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\StaffLogin;
@@ -74,6 +75,11 @@ Route::middleware(['auth', EnsureCompanionChosen::class])->group(function () {
 
     Route::livewire('/topics', Topics\Index::class)->name('topics.index');
     Route::livewire('/topics/{topic}', Topics\Show::class)->name('topics.show');
+
+    Route::livewire('/achievements', Achievements\Index::class)->name('achievements.index');
+    Route::livewire('/class-feed', Achievements\Feed::class)->name('feed.index');
+    Route::livewire('/classrooms/{classroom}/feed', Achievements\Feed::class)->name('classrooms.feed');
+    Route::livewire('/classmates/{user}', Achievements\Profile::class)->name('classmates.show');
 
     Route::livewire('/conversations', History::class)->name('conversations.index');
     Route::livewire('/conversations/{conversation}', ConversationPage::class)->name('conversations.show');

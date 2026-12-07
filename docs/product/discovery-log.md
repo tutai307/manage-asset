@@ -544,3 +544,30 @@ empty. The skipped student gets a regular history before her own first day.
 
 **Request, same day:** the administrator must be able to add or remove students. Adding already
 existed on the class page; removing is added for school leaders only (@assumption). AM-051 created.
+
+## 2026-12-07 — Session 29: achievements and classmates as friends
+
+**Request:** an achievements section with original titles that make practice fun; a congratulation
+pop-up when a student earns one after an activity; classmates are automatically friends and can
+congratulate and like each other.
+
+**Proposal accepted:** about thirty badges in tiers (bronze, silver, gold, diamond) across learning
+streak, vocabulary, speaking, skills, improvement, the programme, assigned work, the class and the
+companion, plus a few secret ones; badges are never taken back; there are badges for improvement, not
+only for strong students. The pop-up shows the badge with the companion congratulating in English; a
+student who already qualifies for several badges at launch sees one summary instead of many pop-ups.
+
+**Decisions (customer):**
+- Classmates congratulate each other only with reactions and preset bilingual cheers, never free text.
+- A new badge appears in the class feed automatically; the student can hide it.
+- Classmates see each other's badges and learning streak, never marks.
+- All three phases are built: badges, pop-up and collection; the class feed with reactions, cheers
+  and notifications; badges given by teachers, pinned badges and teacher statistics.
+
+**@assumption, flagged to the customer:**
+- "Best friend of a companion" counts ten calls with that companion, since the date a companion was
+  chosen is not recorded.
+- A teacher can hide a post from the class feed and turn the class's congratulations off.
+- Badges earned from activity before launch are given without appearing in the class feed.
+
+**Backlog impact:** epic AM-E13 with AM-053 to AM-056.

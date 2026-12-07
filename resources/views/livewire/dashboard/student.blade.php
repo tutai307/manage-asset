@@ -151,6 +151,24 @@
                 @endforeach
             </dl>
 
+            {{-- AM-053: the latest badges. --}}
+            <a href="{{ route('achievements.index') }}" class="card mt-4 flex items-center gap-3 p-4 transition hover:border-brand-200" data-skill="language">
+                @if ($latestBadges->isEmpty())
+                    <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-(--skill-soft) text-(--skill)"><x-icon name="trophy" class="size-6" /></span>
+                @else
+                    <span class="flex shrink-0 -space-x-3">
+                        @foreach ($latestBadges as $badge)
+                            <x-achievement.medal :badge="$badge->achievement" :emoji="$badge->emoji()" class="size-11" />
+                        @endforeach
+                    </span>
+                @endif
+                <span class="min-w-0 flex-1">
+                    <span class="block font-black">{{ __('achievements.title') }}</span>
+                    <span class="block text-sm font-semibold text-ink-muted">{{ __('achievements.earned_count', ['count' => $badgeCount, 'total' => count(App\Enums\Achievement::earnable())]) }}</span>
+                </span>
+                <x-icon name="arrow-right" class="size-5 text-(--skill-deep)" />
+            </a>
+
             {{-- The class streak race: who has practised the most days in a row. --}}
             @if ($race)
                 <div class="card mt-4 p-4" data-skill="language" aria-labelledby="race-title">
@@ -170,7 +188,7 @@
                                     'font-semibold' => $row['id'] !== $race['me']['id'],
                                 ])>
                                     <span class="w-6 text-center font-black tabular-nums">{{ match ($row['rank']) { 1 => '🥇', 2 => '🥈', 3 => '🥉', default => $row['rank'] } }}</span>
-                                    <span class="min-w-0 flex-1 truncate">{{ $row['name'] }}@if ($row['id'] === $race['me']['id']) <span class="text-ink-subtle">({{ __('dashboard.race_you') }})</span>@endif</span>
+                                    <a href="{{ route('classmates.show', $row['id']) }}" class="min-w-0 flex-1 truncate hover:underline">{{ $row['name'] }}@if ($row['id'] === $race['me']['id']) <span class="text-ink-subtle">({{ __('dashboard.race_you') }})</span>@endif</a>
                                     <span class="flex items-center gap-1 font-black tabular-nums text-(--skill-deep)"><x-icon name="fire" class="size-4" />{{ $row['streak'] }}</span>
                                 </li>
                             @endforeach

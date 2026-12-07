@@ -188,6 +188,65 @@
                 :rows="collect($stats['rhythm'])->map(fn ($slots, $day) => ['label' => __('dashboard.weekday_'.$day), 'values' => array_values($slots)])->values()->all()" />
         </section>
 
+        {{-- AM-056: badges students earned, and the ones earned most. --}}
+        <section class="panel" aria-labelledby="badge-stats-title">
+            <h3 id="badge-stats-title" class="panel-title">{{ __('achievements.stats_title') }}</h3>
+            <p class="panel-hint">{{ __('achievements.stats_hint') }}</p>
+
+            <div class="mt-5 grid gap-6 lg:grid-cols-3">
+                <dl class="grid grid-cols-3 gap-3 lg:grid-cols-1">
+                    @foreach ([
+                        [__('achievements.stats_total'), $badgeStats['total'], null],
+                        [__('achievements.stats_students'), $badgeStats['students'], '/ '.$badgeStats['studentCount']],
+                        [__('achievements.stats_week'), $badgeStats['week'], null],
+                    ] as [$label, $value, $suffix])
+                        <div class="rounded-lg border border-line p-3">
+                            <dt class="text-xs text-ink-muted">{{ $label }}</dt>
+                            <dd class="mt-1 flex items-baseline gap-1">
+                                <span class="text-xl font-semibold tabular-nums">{{ $value }}</span>
+                                @if ($suffix)<span class="text-sm text-ink-subtle tabular-nums">{{ $suffix }}</span>@endif
+                            </dd>
+                        </div>
+                    @endforeach
+                </dl>
+
+                <div class="lg:col-span-2">
+                    <p class="mb-2 text-sm font-medium">{{ __('achievements.stats_top') }}</p>
+                    @if ($badgeStats['top'] === [])
+                        <p class="text-sm text-ink-muted">{{ __('achievements.stats_empty') }}</p>
+                    @else
+                        @php $most = max(1, ...array_column($badgeStats['top'], 'count')); @endphp
+                        <table class="w-full text-sm">
+                            <caption class="sr-only">{{ __('achievements.stats_top') }}</caption>
+                            <thead class="sr-only">
+                                <tr><th scope="col">{{ __('achievements.stats_badge') }}</th><th scope="col">{{ __('achievements.stats_count') }}</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($badgeStats['top'] as $row)
+                                    <tr wire:key="top-badge-{{ $row['badge']->value }}">
+                                        <th scope="row" class="w-1/2 py-1.5 pr-3 text-left font-normal">
+                                            <span class="flex items-center gap-2">
+                                                <x-achievement.medal :badge="$row['badge']" class="size-7 shrink-0" />
+                                                <span class="truncate">{{ $row['badge']->name() }}</span>
+                                            </span>
+                                        </th>
+                                        <td class="py-1.5">
+                                            <div class="flex items-center gap-2">
+                                                <div class="h-2 flex-1 rounded-full bg-ground">
+                                                    <div class="h-full rounded-full bg-(--chart-1)" style="width: {{ round($row['count'] / $most * 100) }}%"></div>
+                                                </div>
+                                                <span class="w-8 text-right tabular-nums">{{ $row['count'] }}</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    @endif
+                </div>
+            </div>
+        </section>
+
         {{-- Classes and grades side by side. --}}
         <h2 class="section-title pt-2">{{ __('dashboard.section_classes') }}</h2>
         @if (count($stats['classBands']) > 1)

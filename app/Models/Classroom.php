@@ -16,12 +16,13 @@ class Classroom extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $fillable = ['name', 'grade', 'current_unit_id'];
+    protected $fillable = ['name', 'grade', 'current_unit_id', 'cheers_enabled'];
 
     protected function casts(): array
     {
         return [
             'grade' => 'integer',
+            'cheers_enabled' => 'boolean',
         ];
     }
 

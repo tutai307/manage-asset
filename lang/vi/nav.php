@@ -23,6 +23,9 @@ return [
     'short_curriculum' => 'Bài học',
     'short_flashcards' => 'Thẻ từ',
     'short_topics' => 'Giao tiếp',
+    'achievements' => 'Danh hiệu',
+    'class_feed' => 'Lớp mình',
+    'my_profile' => 'Hồ sơ của em',
     'short_assigned' => 'Bài tập',
     'account_menu' => 'Tài khoản',
 

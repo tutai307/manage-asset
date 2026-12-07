@@ -16,8 +16,9 @@
                     <span class="text-ink-subtle">{{ __('classrooms.no_staff') }}</span>
                 @endforelse
             </p>
-            <p class="mt-3">
+            <p class="mt-3 flex flex-wrap gap-2">
                 <a href="{{ route('classrooms.progress', $classroom) }}" class="btn-secondary">{{ __('classrooms.view_progress') }}</a>
+                <a href="{{ route('classrooms.feed', $classroom) }}" class="btn-secondary"><x-icon name="trophy" class="size-4" /> {{ __('achievements.feed_open') }}</a>
             </p>
             @if ($myDuties !== [] && ! $canTeach)
                 <p class="mt-2 text-sm text-ink-muted">{{ __('classrooms.homeroom_view_only') }}</p>

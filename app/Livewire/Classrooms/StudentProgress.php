@@ -2,8 +2,11 @@
 
 namespace App\Livewire\Classrooms;
 
+use App\Actions\Achievements\GiveTeacherBadge;
 use App\Actions\Progress\BuildClassProgress;
 use App\Actions\Progress\BuildStudentProgram;
+use App\Enums\Achievement;
+use App\Enums\AwardReason;
 use App\Models\Classroom;
 use App\Models\ExerciseAttempt;
 use App\Models\User;
@@ -34,6 +37,24 @@ class StudentProgress extends Component
         $this->studentId = $classroom->students()->whereKey($student)->firstOrFail(['users.id'])->id;
     }
 
+    /**
+     * AM-055: give the student the teacher badge for one of the preset reasons.
+     */
+    public function award(string $reason, GiveTeacherBadge $give): void
+    {
+        $reason = AwardReason::tryFrom($reason);
+        abort_if($reason === null, 422);
+
+        $student = User::query()->findOrFail($this->studentId);
+        Gate::authorize('awardBadge', $student);
+
+        $given = $give->handle(auth()->user(), $student, $reason);
+
+        $this->dispatch('notify',
+            message: __($given ? 'achievements.award_given' : 'achievements.award_already', ['reason' => $reason->label(), 'name' => $student->name]),
+            type: $given ? 'success' : 'info');
+    }
+
     public function render(BuildStudentProgram $buildStudentProgram, BuildClassProgress $buildClassProgress)
     {
         $classroom = Classroom::query()->findOrFail($this->classroomId);
@@ -52,6 +73,8 @@ class StudentProgress extends Component
             ->get()
             ->keyBy('skill_exercise_id');
 
+        $badges = $student->achievements()->latest('earned_at')->get();
+
         return view('livewire.classrooms.student-progress', [
             'classroom' => $classroom,
             'student' => $student,
@@ -59,6 +82,8 @@ class StudentProgress extends Component
             'summary' => $buildClassProgress->handle($classroom, [$student->id])['rows'][$student->id],
             'assignments' => $assignments,
             'attempts' => $attempts,
+            'badges' => $badges,
+            'givenReasons' => $badges->where('achievement', Achievement::TeacherAward)->pluck('reason')->all(),
         ])->title(__('classrooms.student_progress_title', ['name' => $student->name]));
     }
 }

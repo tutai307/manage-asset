@@ -514,3 +514,27 @@ window.downloadCsv = (table, title) => {
     // Revoking at once can cancel the download in some browsers.
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };
+
+/**
+ * Badges (AM-053): shortly after a student does something on a page, ask the congratulation pop-up
+ * to look for badges just earned. Only pages with the pop-up (student pages) ask, and a burst of
+ * actions asks once.
+ */
+document.addEventListener('livewire:init', () => {
+    let timer = null;
+
+    window.Livewire.hook('commit', ({ component, succeed }) => {
+        if (component.name === 'achievements.celebration') {
+            return;
+        }
+
+        succeed(() => {
+            if (!document.querySelector('[data-celebration]')) {
+                return;
+            }
+
+            clearTimeout(timer);
+            timer = setTimeout(() => window.Livewire.dispatch('achievements-check'), 1500);
+        });
+    });
+});

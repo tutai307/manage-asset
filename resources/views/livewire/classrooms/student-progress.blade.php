@@ -101,4 +101,38 @@
             <div class="mt-4">{{ $assignments->links() }}</div>
         @endif
     </section>
+    {{-- AM-055: badges the student holds, and the teacher badge with a preset reason. --}}
+    <section aria-labelledby="badges-title" class="panel">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+                <h2 id="badges-title" class="panel-title">{{ __('achievements.title') }} ({{ $badges->count() }})</h2>
+                <p class="panel-hint">{{ __('achievements.award_intro') }}</p>
+            </div>
+            <a href="{{ route('classmates.show', $student) }}" class="btn-quiet">{{ __('achievements.profile_title', ['name' => $student->name]) }}</a>
+        </div>
+
+        @can('awardBadge', $student)
+            <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="{{ __('achievements.award_title') }}">
+                @foreach (App\Enums\AwardReason::cases() as $reason)
+                    @php $given = in_array($reason->value, $givenReasons, true); @endphp
+                    <button type="button" wire:click="award('{{ $reason->value }}')" @disabled($given)
+                        @class(['btn-secondary h-9 text-sm', 'opacity-60' => $given])>
+                        <span aria-hidden="true">{{ $reason->emoji() }}</span> {{ $reason->label() }}
+                        @if ($given) <span class="pill bg-good-soft text-good">{{ __('achievements.award_has') }}</span> @endif
+                    </button>
+                @endforeach
+            </div>
+        @endcan
+
+        @if ($badges->isNotEmpty())
+            <ul class="mt-4 flex flex-wrap gap-3">
+                @foreach ($badges as $badge)
+                    <li wire:key="badge-{{ $badge->id }}" class="flex w-20 flex-col items-center gap-1 text-center" title="{{ $badge->achievement->how() }}">
+                        <x-achievement.medal :badge="$badge->achievement" :emoji="$badge->emoji()" class="size-12" />
+                        <span class="text-[11px] leading-tight font-medium">{{ $badge->title() }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </section>
 </div>
