@@ -32,7 +32,6 @@
     </form>
 
     <div class="mt-6 space-y-2 border-t border-line pt-5 text-sm text-ink-muted">
-        <p>{{ __($staff ? 'auth.staff_account_hint' : 'auth.account_hint') }}</p>
         <a href="{{ route($staff ? 'login' : 'login.staff') }}" class="inline-block font-medium text-brand-700 hover:underline">
             {{ __($staff ? 'auth.go_student_login' : 'auth.go_staff_login') }}
         </a>
