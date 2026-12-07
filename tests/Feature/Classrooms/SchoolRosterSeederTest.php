@@ -141,6 +141,37 @@ class SchoolRosterSeederTest extends TestCase
         $this->assertStringContainsString('gv.cogiaomot', $csv);
     }
 
+    public function test_homeroom_teachers_come_from_the_word_list(): void
+    {
+        $this->classList($this->folder.'/rosters/6A.xlsx', '6A', ['Học Sinh Một'], 'Cô Giáo Một');
+        $this->classList($this->folder.'/rosters/7A.xlsx', '7A', ['Học Sinh Hai'], 'Cô Giáo Một');
+
+        // A handover list as the school writes it: title, a table, a teacher without a class.
+        $cell = fn (string $text) => '<w:tc><w:p><w:r><w:t>'.htmlspecialchars($text).'</w:t></w:r></w:p></w:tc>';
+        $row = fn (string ...$cells) => '<w:tr>'.implode('', array_map($cell, $cells)).'</w:tr>';
+        $zip = new ZipArchive;
+        $zip->open($this->folder.'/rosters/gvcn.docx', ZipArchive::CREATE);
+        $zip->addFromString('word/document.xml', '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
+            .'<w:p><w:r><w:t>DANH SÁCH</w:t></w:r></w:p><w:tbl>'
+            .$row('STT', 'Giáo viên chủ nhiệm', 'Lớp', 'Ký nhận')
+            .$row('1', 'Cô Chủ Nhiệm', '6A', '')
+            .$row('2', 'Cô Giáo Một', '7a', 'GV tiếng Anh')
+            .$row('3', 'Cô Không Lớp', '', '')
+            .'</w:tbl></w:body></w:document>');
+        $zip->close();
+
+        $this->seedRoster();
+        $this->seedRoster();
+
+        $homeroom = fn (string $class) => Classroom::query()->where('name', $class)->first()->homeroomTeachers()->pluck('name')->all();
+        $this->assertSame(['Cô Chủ Nhiệm'], $homeroom('6A'));
+        // The same person keeps one account for both duties.
+        $this->assertSame(['Cô Giáo Một'], $homeroom('7A'));
+        $this->assertSame(1, User::query()->where('name', 'Cô Giáo Một')->count());
+        $this->assertFalse(User::query()->where('name', 'Cô Không Lớp')->exists());
+        $this->assertStringContainsString('gv.cochunhiem', File::get(File::glob($this->folder.'/roster-accounts-*.csv')[0]));
+    }
+
     public function test_without_class_lists_nothing_happens(): void
     {
         $this->seedRoster();

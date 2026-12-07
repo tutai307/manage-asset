@@ -19,7 +19,8 @@ use ZipArchive;
 /**
  * The school's real classes, students and English teachers, read from the score sheets the school
  * exported: one .xlsx per class (e.g. 6A.xlsx), the first sheet listing the class and the foreign
- * language sheet naming its teacher ("Môn học: NGOẠI NGỮ 1 - GV: …").
+ * language sheet naming its teacher ("Môn học: NGOẠI NGỮ 1 - GV: …"). Homeroom teachers come from
+ * any .docx in the same folder holding a table with a "Giáo viên chủ nhiệm" and a "Lớp" column.
  *
  * The sheets hold personal data, so they live only in docs/customer-data/ (gitignored) and are
  * never copied into the code. Only full names and classes are kept: the ministry ID, date of
@@ -79,6 +80,22 @@ class SchoolRosterSeeder extends Seeder
             });
         }
 
+        foreach (File::glob($path.'/*.docx') as $document) {
+            foreach ($this->readHomerooms($document) as $class => $teacherName) {
+                $classroom = Classroom::query()->where('name', $class)->first();
+
+                if ($classroom === null) {
+                    $this->command?->warn(basename($document).": class {$class} has no class list, homeroom skipped.");
+
+                    continue;
+                }
+
+                DB::transaction(function () use ($assignStaff, $classroom, $teacherName, &$created) {
+                    $assignStaff->handle($classroom, $this->teacher($teacherName, $created), ClassDuty::Homeroom);
+                });
+            }
+        }
+
         if ($created === []) {
             $this->command?->info('Nothing to create: every account already exists. Teachers are assigned to their classes.');
 
@@ -120,7 +137,7 @@ class SchoolRosterSeeder extends Seeder
 
         $password = CreateStudentAccounts::generatePassword();
         $teacher = User::create(['name' => $name, 'username' => $username, 'password' => $password, 'role' => UserRole::Teacher]);
-        $created[] = ['GV Tiếng Anh', $name, $username, $password];
+        $created[] = ['Giáo viên', $name, $username, $password];
 
         return $teacher;
     }
@@ -167,6 +184,62 @@ class SchoolRosterSeeder extends Seeder
         }
 
         return ['class' => mb_strtoupper($class), 'students' => $students, 'englishTeacher' => $teacher];
+    }
+
+    /**
+     * Class => homeroom teacher, from the first table of a Word document with a "Giáo viên chủ
+     * nhiệm" column and a "Lớp" column. Rows without a class (e.g. a teacher with no class) are
+     * skipped.
+     *
+     * @return array<string, string>
+     */
+    public function readHomerooms(string $file): array
+    {
+        $zip = new ZipArchive;
+
+        if ($zip->open($file) !== true || ($content = $zip->getFromName('word/document.xml')) === false) {
+            throw new RuntimeException("Cannot open {$file} as a .docx file.");
+        }
+        $zip->close();
+
+        $document = new SimpleXMLElement($content);
+        $find = fn (SimpleXMLElement $node, string $path) => $node->xpath($path) ?: [];
+        $text = fn (SimpleXMLElement $node) => trim((string) preg_replace('/\s+/u', ' ', implode('', array_map('strval', $find($node, './/*[local-name()="t"]')))));
+
+        foreach ($find($document, '//*[local-name()="tbl"]') as $table) {
+            $teacherColumn = $classColumn = null;
+            $homerooms = [];
+
+            foreach ($find($table, './*[local-name()="tr"]') as $row) {
+                $cells = array_map($text, $find($row, './*[local-name()="tc"]'));
+
+                if ($teacherColumn === null) {
+                    foreach ($cells as $i => $cell) {
+                        if (mb_stripos($cell, 'chủ nhiệm') !== false) {
+                            $teacherColumn = $i;
+                        } elseif (mb_strtolower($cell) === 'lớp') {
+                            $classColumn = $i;
+                        }
+                    }
+                    $teacherColumn = $classColumn === null ? null : $teacherColumn;
+
+                    continue;
+                }
+
+                $class = mb_strtoupper($cells[$classColumn] ?? '');
+                $name = mb_substr($cells[$teacherColumn] ?? '', 0, 100);
+
+                if (preg_match('/^[6-9][A-Z]$/', $class) && $name !== '') {
+                    $homerooms[$class] = $name;
+                }
+            }
+
+            if ($homerooms !== []) {
+                return $homerooms;
+            }
+        }
+
+        return [];
     }
 
     /**
