@@ -75,7 +75,7 @@
             <section class="panel xl:col-span-2" aria-labelledby="daily-title">
                 <h2 id="daily-title" class="panel-title">{{ __('dashboard.chart_daily') }}</h2>
                 <p class="panel-hint">{{ __('dashboard.chart_daily_hint', ['days' => App\Actions\Progress\BuildTeachingStats::DAYS]) }}</p>
-                <x-chart.line class="mt-5" :label="__('dashboard.chart_daily')" :points="array_map(fn ($d) => [
+                <x-chart.line class="mt-5" :label="__('dashboard.chart_daily')" :category="__('dashboard.table_date')" :value-label="__('dashboard.students')" :points="array_map(fn ($d) => [
                     'label' => $date($d['date']),
                     'value' => $d['active'],
                     'tip' => $date($d['date'], 'd/m/Y').': '.trans_choice('dashboard.students_count', $d['active'], ['count' => $d['active']]),
@@ -89,7 +89,7 @@
                 @if ($bandTotal === 0)
                     <p class="mt-6 text-sm text-ink-muted">{{ __('dashboard.chart_no_scores') }}</p>
                 @else
-                    <x-chart.donut class="mt-5" :label="__('dashboard.chart_bands')"
+                    <x-chart.donut class="mt-5" :label="__('dashboard.chart_bands')" :category="__('dashboard.table_band')" :value-label="__('dashboard.students')"
                         :center="$kpis['averageScore'] === null ? '—' : $kpis['averageScore'].'%'" :caption="__('dashboard.donut_center')"
                         :segments="collect([...$stats['bands'], 'none' => max(0, $kpis['students'] - $bandTotal)])
                             ->map(fn ($count, $band) => ['label' => __('dashboard.band_'.$band), 'value' => $count, 'color' => 'var(--band-'.$band.')'])->all()" />
@@ -101,7 +101,7 @@
             <section class="panel xl:col-span-2" aria-labelledby="weekly-title">
                 <h2 id="weekly-title" class="panel-title">{{ __('dashboard.chart_weekly') }}</h2>
                 <p class="panel-hint">{{ __('dashboard.chart_weekly_hint', ['weeks' => App\Actions\Progress\BuildTeachingStats::WEEKS]) }}</p>
-                <x-chart.columns class="mt-5" :label="__('dashboard.chart_weekly')" :series="$series"
+                <x-chart.columns class="mt-5" :label="__('dashboard.chart_weekly')" :category="__('dashboard.table_week')" :series="$series"
                     :columns="array_map(fn ($w) => ['label' => $date($w['week']), 'values' => $w['counts']], $stats['weekly'])" />
             </section>
 
@@ -131,7 +131,7 @@
                 @if (count($trend) < 2)
                     <p class="mt-6 text-sm text-ink-muted">{{ __('dashboard.chart_no_scores') }}</p>
                 @else
-                    <x-chart.line class="mt-5" :label="__('dashboard.chart_trend')" :max="100" :every="1" suffix="%" :points="array_map(fn ($w) => [
+                    <x-chart.line class="mt-5" :label="__('dashboard.chart_trend')" :category="__('dashboard.table_week')" :value-label="__('dashboard.col_score')" :max="100" :every="1" suffix="%" :points="array_map(fn ($w) => [
                         'label' => $date($w['week']),
                         'value' => $w['percent'],
                         'tip' => __('dashboard.week_of', ['date' => $date($w['week'])]).': '.$w['percent'].'% · '.$w['attempts'].' '.__('dashboard.submissions'),
@@ -145,7 +145,7 @@
                 @if ($stats['units'] === [])
                     <p class="mt-6 text-sm text-ink-muted">{{ __('dashboard.no_activity') }}</p>
                 @else
-                    <x-chart.columns class="mt-5" :label="__('dashboard.chart_units')"
+                    <x-chart.columns class="mt-5" :label="__('dashboard.chart_units')" :category="__('dashboard.table_unit')"
                         :series="['done' => ['label' => __('dashboard.series_done'), 'color' => 'var(--color-brand-700)'], 'started' => ['label' => __('dashboard.series_started'), 'color' => 'var(--color-brand-300)']]"
                         :columns="array_map(fn ($u) => ['label' => __('dashboard.unit_label', ['number' => $u['number']]), 'values' => ['done' => $u['done'], 'started' => $u['started']]], $stats['units'])" />
                 @endif
@@ -155,7 +155,7 @@
         <section class="panel" aria-labelledby="scatter-title">
             @php
                 $r = $stats['practiceVsScore']['r'];
-                $strength = $r === null ? null : (abs($r) >= 0.5 ? 'strong' : (abs($r) >= 0.25 ? 'some' : 'none'));
+                $strength = $r === null ? null : ($r >= 0.5 ? 'strong' : ($r >= 0.25 ? 'some' : ($r <= -0.25 ? 'negative' : 'none')));
             @endphp
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
@@ -183,7 +183,7 @@
         <section class="panel" aria-labelledby="rhythm-title">
             <h3 id="rhythm-title" class="panel-title">{{ __('dashboard.chart_rhythm') }}</h3>
             <p class="panel-hint">{{ __('dashboard.chart_rhythm_hint', ['weeks' => App\Actions\Progress\BuildTeachingStats::WEEKS]) }}</p>
-            <x-chart.heatmap class="mt-5" :label="__('dashboard.chart_rhythm')" :unit="__('dashboard.submissions')"
+            <x-chart.heatmap class="mt-5" :label="__('dashboard.chart_rhythm')" :category="__('dashboard.table_weekday')" :unit="__('dashboard.submissions')"
                 :columns="array_map(fn ($h) => sprintf('%dh–%dh', $h, $h + 2), App\Actions\Progress\BuildTeachingStats::SLOTS)"
                 :rows="collect($stats['rhythm'])->map(fn ($slots, $day) => ['label' => __('dashboard.weekday_'.$day), 'values' => array_values($slots)])->values()->all()" />
         </section>
@@ -194,7 +194,7 @@
             <section class="panel" aria-labelledby="class-bands-title">
                 <h3 id="class-bands-title" class="panel-title">{{ __('dashboard.chart_class_bands') }}</h3>
                 <p class="panel-hint">{{ __('dashboard.chart_class_bands_hint') }}</p>
-                <x-chart.share-bars class="mt-5" :label="__('dashboard.chart_class_bands')" :value-label="__('dashboard.col_score')"
+                <x-chart.share-bars class="mt-5" :label="__('dashboard.chart_class_bands')" :category="__('dashboard.col_class')" :value-label="__('dashboard.col_score')"
                     :series="collect(['weak', 'average', 'fair', 'good', 'none'])->mapWithKeys(fn ($band) => [$band => ['label' => __('dashboard.band_'.$band), 'color' => 'var(--band-'.$band.')']])->all()"
                     :rows="array_map(fn ($row) => [
                         'label' => $row['label'],

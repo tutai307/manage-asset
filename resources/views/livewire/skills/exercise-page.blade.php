@@ -64,11 +64,12 @@
     {{-- Reading: the passage is on the page --}}
     @if ($exercise->skill === App\Enums\SkillType::Reading)
         <section class="card p-5">
-            <div class="flex items-start justify-between gap-3">
+            {{-- On a phone the speaker sits above the passage, so the text keeps the full width. --}}
+            <div class="flex flex-col-reverse gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <p lang="en" class="max-w-prose text-[15px]/7 whitespace-pre-line learn:text-[17px]/8 learn:font-semibold">{{ $exercise->passage }}</p>
                 <button type="button" x-on:click="speakEnglish(@js($exercise->passage))"
                     aria-label="{{ __('skills.play') }}"
-                    class="grid size-9 shrink-0 place-items-center rounded-md text-ink-subtle transition hover:bg-(--skill-soft) hover:text-(--skill-deep) learn:size-11 learn:rounded-2xl learn:bg-(--skill) learn:text-white learn:shadow-[0_var(--lift)_0_var(--skill-deep)] learn:hover:bg-(--skill) learn:hover:text-white">
+                    class="grid size-9 shrink-0 self-end sm:self-auto place-items-center rounded-md text-ink-subtle transition hover:bg-(--skill-soft) hover:text-(--skill-deep) learn:size-11 learn:rounded-2xl learn:bg-(--skill) learn:text-white learn:shadow-[0_var(--lift)_0_var(--skill-deep)] learn:hover:bg-(--skill) learn:hover:text-white">
                     <x-icon name="speaker" class="size-5" />
                 </button>
             </div>

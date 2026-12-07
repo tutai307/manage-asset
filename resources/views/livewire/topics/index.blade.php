@@ -69,8 +69,8 @@
                 <tbody>
                     @forelse ($topics as $topic)
                         <tr wire:key="topic-{{ $topic->id }}" class="hover:bg-ground">
-                            <td class="px-4 py-2.5">
-                                <a href="{{ route('topics.show', $topic) }}" class="flex items-center gap-2.5 font-medium hover:text-brand-700">
+                            <td class="cell-wrap min-w-56 px-4 py-2.5">
+                                <a href="{{ route('topics.show', $topic) }}" class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 font-medium hover:text-brand-700">
                                     <span aria-hidden="true">{{ $topic->emoji }}</span>
                                     <span>{{ $topic->title() }}</span>
                                     @if ($topic->title() !== $topic->title_en)

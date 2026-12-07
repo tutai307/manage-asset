@@ -37,7 +37,7 @@
                         @php $duty = App\Enums\ClassDuty::from($member->pivot->duty); @endphp
                         <li wire:key="staff-{{ $member->id }}-{{ $duty->value }}" class="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
                             <span><span class="font-medium">{{ $member->name }}</span> <span class="text-ink-subtle">· {{ $duty->label() }}</span></span>
-                            <button type="button" class="btn-quiet text-bad"
+                            <button type="button" class="btn-quiet shrink-0 whitespace-nowrap text-bad"
                                 wire:click="removeStaff({{ $member->id }}, '{{ $duty->value }}')"
                                 wire:confirm="{{ __('classrooms.staff_remove_confirm', ['name' => $member->name, 'duty' => $duty->label()]) }}">
                                 {{ __('classrooms.staff_remove') }}
@@ -160,7 +160,7 @@
                     <thead>
                         <tr>
                             <th scope="col" class="px-5 py-3 font-medium">{{ __('classrooms.student_name') }}</th>
-                            <th scope="col" class="px-5 py-3 font-medium">{{ __('auth.username') }}</th>
+                            <th scope="col" class="hidden px-5 py-3 font-medium sm:table-cell">{{ __('auth.username') }}</th>
                             <th scope="col" class="px-5 py-3"><span class="sr-only">{{ __('common.actions') }}</span></th>
                         </tr>
                     </thead>
@@ -169,9 +169,11 @@
                             <tr wire:key="student-{{ $student->id }}">
                                 <td class="px-5 py-3 font-medium">
                                     <a href="{{ route('classrooms.student', [$classroom, $student->id]) }}" class="hover:text-brand-600 hover:underline">{{ $student->name }}</a>
+                                    <span class="block font-mono text-xs font-normal text-ink-muted sm:hidden">{{ $student->username }}</span>
                                 </td>
-                                <td class="px-5 py-3 font-mono text-ink-muted">{{ $student->username }}</td>
+                                <td class="hidden px-5 py-3 font-mono text-ink-muted sm:table-cell">{{ $student->username }}</td>
                                 <td class="px-5 py-3 text-right">
+                                    <div class="flex flex-col items-end gap-1 sm:flex-row sm:justify-end">
                                     @if ($canManageStudents)
                                     <button type="button"
                                         wire:click="resetPassword({{ $student->id }})"
@@ -186,6 +188,7 @@
                                         class="btn-quiet text-bad hover:bg-bad-soft"> {{ __('classrooms.remove_student') }}
                                     </button>
                                     @endif
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach

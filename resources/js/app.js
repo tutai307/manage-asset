@@ -490,3 +490,27 @@ window.companionCall = (messages) => ({
         this.$root.style.setProperty('--mouth', '0');
     },
 });
+
+/**
+ * Download a dashboard table as a CSV file. A byte-order mark leads the file so Excel reads the
+ * Vietnamese text as UTF-8; the file name is the chart title and today's date.
+ */
+window.downloadCsv = (table, title) => {
+    if (!table) {
+        return;
+    }
+
+    const cell = (text) => `"${String(text).replace(/\s+/g, ' ').trim().replaceAll('"', '""')}"`;
+    const rows = [...table.querySelectorAll('tr')].map((row) => [...row.children].map((c) => cell(c.textContent)).join(','));
+    const blob = new Blob(['﻿' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const name = String(title).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd')
+        .replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase();
+
+    const link = Object.assign(document.createElement('a'), {
+        href: URL.createObjectURL(blob),
+        download: `${name || 'bang'}-${new Date().toISOString().slice(0, 10)}.csv`,
+    });
+    link.click();
+    // Revoking at once can cancel the download in some browsers.
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
