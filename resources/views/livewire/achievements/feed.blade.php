@@ -10,9 +10,6 @@
             <a href="{{ route('classrooms.show', $classroom) }}" class="btn-quiet -ml-2 mb-2"><x-icon name="arrow-left" class="size-4" /> {{ $classroom->name }}</a>
         @endif
         <h1 class="text-2xl font-black sm:text-3xl">{{ $staff ? __('achievements.feed_open') : __('achievements.feed_title') }}</h1>
-        <p class="mt-1 text-sm font-semibold text-ink-muted">
-            {{ $staff ? __('achievements.feed_intro_staff', ['class' => $classroom->name]) : __('achievements.feed_intro') }}
-        </p>
 
         @if ($staff)
             <label class="mt-4 flex items-center justify-between gap-4 rounded-lg border border-line bg-surface p-3 text-sm font-medium">

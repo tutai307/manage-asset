@@ -2,7 +2,6 @@
 
 return [
     'title' => 'Badges',
-    'collection_intro' => 'Practise every day to unlock more badges. Once you have one, you keep it forever.',
     'earned_count' => ':count of :total badges earned',
     'earned_on' => 'Earned on :date',
     'locked' => 'Locked',
@@ -16,8 +15,6 @@ return [
     'hide_from_feed' => 'Hide from the class feed',
     'show_in_feed' => 'Show in the class feed',
     'hidden_from_feed' => 'Hidden from the class feed',
-    'not_in_feed' => 'Earned before the class feed existed, so it was not posted',
-    'times_given' => 'Received :count times',
     'from_teacher' => 'Given by :name for: :reason',
 
     'tier' => [
@@ -111,11 +108,8 @@ return [
     'popup_see_all' => 'See my badges',
     'popup_summary_title' => 'You have :count badges!',
     'popup_summary_intro' => 'Thanks to what you have already practised, here are the badges you earned.',
-    'popup_counter' => ':current/:total',
 
     'feed_title' => 'My class',
-    'feed_intro' => 'New badges from your classmates. React or send a cheer!',
-    'feed_intro_staff' => 'New badges from the students of :class. You can hide a post from the feed.',
     'feed_empty' => 'No new badges yet. Practise to be the first!',
     'feed_earned' => 'earned a badge',
     'feed_given' => 'was given a badge by :teacher',
@@ -150,10 +144,8 @@ return [
     'profile_pinned' => 'Pinned badges',
     'profile_badges' => 'Badges (:count)',
     'profile_none' => 'No badges yet.',
-    'profile_mine' => 'This is what your classmates see: your companion, your learning streak and your badges. Nobody sees your marks.',
 
     'award_title' => 'Give a badge',
-    'award_intro' => 'Choose a reason. The student is congratulated and the badge is posted to the class feed.',
     'award_given' => 'Badge “:reason” given to :name.',
     'award_already' => ':name already has the badge for this reason.',
     'award_has' => 'Given',

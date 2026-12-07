@@ -39,7 +39,6 @@ class Profile extends Component
 
         return view('livewire.achievements.profile', [
             'student' => $student,
-            'own' => $viewer->is($student),
             'streak' => $calculateStreak->handle($student),
             'pinned' => $badges->whereNotNull('pinned_at')->sortBy('pinned_at')->values(),
             'badges' => $badges,

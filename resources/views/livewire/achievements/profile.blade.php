@@ -17,10 +17,6 @@
         </div>
     </section>
 
-    @if ($own)
-        <p class="rounded-2xl bg-brand-50 p-3 text-sm font-semibold text-brand-800">{{ __('achievements.profile_mine') }}</p>
-    @endif
-
     @if ($pinned->isNotEmpty())
         <section aria-labelledby="pinned-title">
             <h2 id="pinned-title" class="mb-3 text-lg font-black">{{ __('achievements.profile_pinned') }}</h2>

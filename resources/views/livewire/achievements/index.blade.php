@@ -10,7 +10,6 @@
         </span>
         <div class="min-w-0 flex-1">
             <h1 class="text-2xl font-black sm:text-3xl">{{ __('achievements.title') }}</h1>
-            <p class="mt-1 text-sm font-semibold text-ink-muted">{{ __('achievements.collection_intro') }}</p>
             <div class="mt-3 flex items-center gap-3">
                 <div class="h-3 flex-1 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuenow="{{ $earnedCount }}" aria-valuemin="0" aria-valuemax="{{ $total }}" aria-label="{{ __('achievements.title') }}">
                     <div class="h-full rounded-full bg-skill-language transition-all" style="width: {{ $percent }}%"></div>

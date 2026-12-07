@@ -104,10 +104,7 @@
     {{-- AM-055: badges the student holds, and the teacher badge with a preset reason. --}}
     <section aria-labelledby="badges-title" class="panel">
         <div class="flex flex-wrap items-start justify-between gap-3">
-            <div>
-                <h2 id="badges-title" class="panel-title">{{ __('achievements.title') }} ({{ $badges->count() }})</h2>
-                <p class="panel-hint">{{ __('achievements.award_intro') }}</p>
-            </div>
+            <h2 id="badges-title" class="panel-title">{{ __('achievements.title') }} ({{ $badges->count() }})</h2>
             <a href="{{ route('classmates.show', $student) }}" class="btn-quiet">{{ __('achievements.profile_title', ['name' => $student->name]) }}</a>
         </div>
 

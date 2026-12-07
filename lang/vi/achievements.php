@@ -2,7 +2,6 @@
 
 return [
     'title' => 'Danh hiệu',
-    'collection_intro' => 'Học mỗi ngày để mở khoá thêm danh hiệu. Đã có rồi thì không bao giờ mất.',
     'earned_count' => 'Đã có :count/:total danh hiệu',
     'earned_on' => 'Nhận ngày :date',
     'locked' => 'Chưa mở khoá',
@@ -16,8 +15,6 @@ return [
     'hide_from_feed' => 'Ẩn khỏi bảng tin lớp',
     'show_in_feed' => 'Hiện lên bảng tin lớp',
     'hidden_from_feed' => 'Đang ẩn khỏi bảng tin lớp',
-    'not_in_feed' => 'Nhận trước khi có bảng tin, nên không đăng lên lớp',
-    'times_given' => 'Đã nhận :count lần',
     'from_teacher' => ':name trao vì: :reason',
 
     'tier' => [
@@ -111,12 +108,9 @@ return [
     'popup_see_all' => 'Xem bộ sưu tập',
     'popup_summary_title' => 'Em đã có :count danh hiệu!',
     'popup_summary_intro' => 'Nhờ những gì em đã học, đây là các danh hiệu em đã đạt được.',
-    'popup_counter' => ':current/:total',
 
     // The class feed.
     'feed_title' => 'Lớp mình',
-    'feed_intro' => 'Danh hiệu mới của các bạn trong lớp. Thả cảm xúc hoặc gửi lời chúc nhé!',
-    'feed_intro_staff' => 'Danh hiệu mới của học sinh lớp :class. Thầy cô có thể ẩn một tin khỏi bảng tin.',
     'feed_empty' => 'Chưa có danh hiệu mới nào. Học thôi để là người đầu tiên!',
     'feed_earned' => 'vừa nhận danh hiệu',
     'feed_given' => 'được :teacher trao danh hiệu',
@@ -153,11 +147,9 @@ return [
     'profile_pinned' => 'Danh hiệu nổi bật',
     'profile_badges' => 'Danh hiệu (:count)',
     'profile_none' => 'Bạn ấy chưa có danh hiệu nào.',
-    'profile_mine' => 'Đây là hồ sơ các bạn trong lớp nhìn thấy: người đồng hành, chuỗi ngày học và danh hiệu. Không ai thấy điểm của em.',
 
     // Teachers.
     'award_title' => 'Trao danh hiệu',
-    'award_intro' => 'Chọn lý do. Học sinh nhận lời chúc mừng và danh hiệu được đăng lên bảng tin lớp.',
     'award_given' => 'Đã trao danh hiệu «:reason» cho :name.',
     'award_already' => ':name đã có danh hiệu với lý do này.',
     'award_has' => 'Đã trao',
