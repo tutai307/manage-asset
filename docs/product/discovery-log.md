@@ -38,11 +38,556 @@ One entry per session, newest at the bottom.
   talks to a single agent
 - All repository documentation is written in English; conversation with the customer is Vietnamese
 
-**Open — nothing about the problem domain is known yet.** Everything in `vision.md`, `personas.md`
-and `glossary.md` is `_TBD_` or marked as an unconfirmed hypothesis. The five blocking questions are
-listed at the bottom of [backlog.md](backlog.md).
+**Open — nothing about the problem domain is known yet.**
 
-**Assumptions made:** none about the domain. The stack decision is ours and is recorded as an ADR.
+---
 
-**Next:** run `/discovery` — session 0 questions (scale, school type, current process, the pain,
-what success looks like).
+## 2026-07-29 → 07-30 — Sessions 1–3: the original topic (parked)
+
+The first request was a different product for the same competition. It was replaced in Session 4
+and is not part of ENGLISH BUDDY. The facts that still apply:
+
+- The project is a **"sản phẩm sáng tạo" (creative/innovation) competition entry**. The real
+  audience is the **jury**, so novelty and a visible, measured result matter more than
+  administrative completeness.
+- The full record of those sessions is in git history (commit `0d4c3a0`), should the topic ever
+  return.
+
+---
+
+## 2026-09-17 — Session 4: topic change
+
+**Learned — stated by the customer:**
+- The competition topic has been **changed**. The new request: a **website that supports students
+  learning bilingually (học song ngữ)**.
+- The requesting teacher has **no clear requirements** and is relying on the customer to define the
+  product.
+- The customer has no product idea yet and asked for a proposed set of basic features for a
+  competition entry, and whether AI should be used.
+
+**Decided:** nothing yet. The electricity/AC direction (Sessions 1–3) is **parked, not deleted** —
+it is kept in this log in case the topic change is reversed. `vision.md` still describes the old
+topic and must be rewritten once the new direction is confirmed.
+
+**Proposed by the delivery lead (awaiting the customer's decision):**
+- One coherent pipeline rather than a feature list: teacher uploads a lesson → AI drafts a bilingual
+  pack (subject glossary, scaffolded reading, quiz) → **teacher reviews and approves** → students
+  learn with language support that fades over time → teacher dashboard shows which terms the class
+  struggles with.
+- AI is used where it does something a static site cannot, always with a teacher approval step
+  before AI-generated content reaches students.
+
+**Open (blocking):**
+- Which competition, its rules and judging criteria; whether AI use is mandatory; submission date
+  (previously November 2026 — still valid?).
+- What "song ngữ" means at this school: teaching subjects (Maths, Physics…) in English, or learning
+  English itself? Which subjects and grades?
+- Students' devices and internet access at school.
+- Whether to keep this repository (named `manage-asset`) or start a new one.
+
+**Assumptions made:** none binding.
+
+**Backlog impact:** none — the old direction is parked and the new one is not yet defined.
+
+---
+
+## 2026-09-17 — Session 5: new topic confirmed
+
+**Learned — confirmed by the customer:**
+1. The teacher's request, in the customer's words: software that helps students "học song ngữ bằng
+   tiếng Anh bằng các câu lệnh cơ bản giao tiếp" — learning bilingually through **basic
+   communicative English sentences/phrases**.
+2. **Same competition** as before. **AI is expected** — it is there to raise the creativity score.
+3. **Subject: English** (the English subject itself, not other subjects taught in English).
+   → This corrects the Session 4 proposal, which assumed subject terminology (Maths, Physics…).
+4. **Device: computer by default**, usable at school or at home; no restriction.
+5. The customer **accepted the proposed direction** (teacher-approved, AI-drafted learning content
+   with fading Vietnamese support and a teacher dashboard), now adapted to communicative English.
+
+**Decided:**
+- The electricity/AC topic (Sessions 1–3) is **parked**. `vision.md` rewritten for the new topic.
+- The central AI feature becomes **role-play conversation practice** in everyday situations, since
+  the goal is communication, not vocabulary lists.
+
+**Open:**
+- Exact submission date (previously "November 2026").
+- Grade(s) and textbook in use (e.g. Global Success 10/11/12?) — decides the topic list.
+- Meaning of "câu lệnh": everyday communicative sentences in general, or specifically classroom
+  language/instructions? Delivery lead's reading: communicative sentence patterns.
+- Who pays for AI API usage, and the budget.
+- How many students/classes can join a trial, and whether the teacher will run a pre/post test.
+
+**Assumptions made:** none binding.
+
+**Backlog impact:** vision rewritten; epics to be drafted once grade/textbook and deadline are known.
+
+---
+
+## 2026-09-17 — Session 6: level, content, AI key, trial
+
+**Learned — confirmed by the customer:**
+1. **Deadline: as soon as possible.** No exact date given; plan for the shortest path to a usable
+   product and a trial.
+2. **Students are THCS (lower secondary, grades 6–9)**, not THPT. No specific textbook — the product
+   builds **its own set of communication topics** aimed at improving everyday communication.
+   ⚠️ Conflicts with Session 2 ("THPT Đông Mai"). Asked the customer to clarify; building for THCS
+   level (roughly CEFR A1–A2) as instructed.
+3. Confirmed reading of "câu lệnh cơ bản giao tiếp": **everyday communicative sentences**, not
+   classroom instructions.
+4. **AI: the customer provides an OpenRouter API key**, placed in `.env`. Cost is the customer's
+   concern, not the delivery team's.
+5. **The teacher agrees to a trial with 1–2 classes and a pre/post test.**
+
+**Decided:**
+- Backlog drafted (AM-E01..E06) and sprint 1 proposed — see `backlog.md` and `docs/sprints/sprint-01/`.
+- The key is entered by the customer into `.env` (git-ignored); it is never pasted into chat,
+  committed, or written into any doc.
+
+**Assumptions made (flagged to customer):**
+- Starter list of 12 THCS topics, drafted by the delivery team; teacher to review.
+- Teacher creates student accounts (no public self-registration) — protects minors' data.
+
+**Backlog impact:** AM-E01..E06, AM-001..AM-013, AM-T01..T02 created.
+
+---
+
+## 2026-09-18 — Session 7: mixed-language screens
+
+**Learned:** the customer found the interface hard to use because English and Vietnamese were mixed
+on the same screen, and asked for a proper multi-language mode (English and Vietnamese).
+
+**Decided:** AM-014 added to sprint 1 — a VI/EN switch for the whole interface, remembered per
+account. English and Vietnamese sentence pairs remain in both modes because they are the learning
+content, not interface text.
+
+**Backlog impact:** AM-014 created (3 SP), added to sprint 1.
+
+---
+
+## 2026-09-20 — Session 8: navigation and visual design
+
+**Learned:** the customer found the product too plain, with no clear menu, and then judged the
+first redesign "too gradient-heavy" and asked for UI/UX guidance to be applied properly.
+
+**Decided:**
+- AM-015 added to sprint 1: role-based dashboard, sidebar navigation, conversation history.
+- Visual direction: one accent colour (steel blue), flat bordered surfaces, no gradients, semantic
+  colour reserved for state, emoji used only as topic identity.
+- The customer also asked for more features; a proposal list was given, nothing built yet.
+
+**Open:** which of the proposed features to build after sprint 1.
+
+**Backlog impact:** AM-015 created (5 SP).
+
+---
+
+## 2026-09-20 — Session 9: feature order approved
+
+**Learned:** the customer approved the proposed order — voice practice, AI feedback, pre/post test,
+teacher statistics — with "ok làm đi".
+
+**Decided:** sprint 2 opened with AM-006, AM-007, AM-008 (hint added because it shares the screen
+and the same AI client). AM-013 and AM-012 follow once the customer has seen these.
+
+**Assumptions made:** hints are not stored, so they do not appear in teacher statistics yet; flagged
+on AM-008.
+
+**Backlog impact:** AM-006, AM-007, AM-008 detailed and built; AM-T02 closed inside AM-006.
+
+---
+
+## 2026-09-21 — Session 10: API key supplied
+
+**Learned:** the customer put the OpenRouter key in `.env`.
+
+**Decided:** ADR-0003 accepted with `anthropic/claude-haiku-4.5` after a measured comparison of
+three models; `google/gemini-2.5-flash` recorded as the fallback.
+
+**Backlog impact:** AM-T01 done. AM-005, AM-007, AM-008 verified against the live API.
+
+---
+
+## 2026-09-22 — Session 11: follow the Global Success books, grades 6-9
+
+**Learned — from the customer:**
+1. The product must cover **grades 6, 7, 8 and 9**, not one grade.
+2. It must follow the **Tiếng Anh Global Success** books: practice for the **four skills** per unit,
+   plus **review / practice tests / exams by unit and by term**.
+3. Each grade gets its own content: a student sees the lessons of their own grade.
+4. The customer asked the delivery team to fetch the book material from the internet.
+
+**Decided:**
+- ADR-0005: store the **syllabus structure only**; never copy text, exercises or audio from the
+  books. All practice content is generated fresh and teacher-approved. This was put to the customer
+  as a legal and competition-credibility matter.
+- Unit titles for all four grades were looked up from public references and seeded (48 units).
+  ⚠️ The teacher must still check them against the printed books.
+- Phase 1 built now: syllabus browsing per grade, one-click AI drafting of a lesson pack per unit,
+  teacher publish/unpublish.
+
+**Open:** the four-skills practice and the test/exam engine are large; scope and order to be agreed
+with the customer.
+
+**Backlog impact:** AM-016 and AM-017 created and built; AM-E07 (four skills) and AM-E08
+(tests and exams) created as epics to be broken down.
+
+---
+
+## 2026-09-23 — Session 12: "why is there no four-skills practice, and why is AI writing it?"
+
+**Learned — the customer pushed back on two things:**
+1. The four skills had been *listed* in the backlog, not built. Fair: only speaking (role-play) and
+   a little listening (text-to-speech) existed.
+2. "AI gen hộ" is not the same as following the book.
+
+**Decided:**
+- The delivery lead accepted both points. Content alignment is now anchored on **AM-022**: each unit
+  holds the **vocabulary list and grammar point** that the class is learning, typed or approved by
+  the teacher (AI may suggest a starting list, but `focus_approved` is only set when the teacher
+  saves). Exercise generation is **refused** while that list is empty.
+- Reading, listening and writing practice built this session, each restricted to the unit word list
+  and marked automatically (writing is marked by the AI).
+- ADR-0005 stands: the structure and the word list come from the teacher and public references; no
+  textbook text, exercise or audio is copied.
+
+**Backlog impact:** AM-022 created and built; AM-018, AM-019, AM-020 built. Sprint 3 opened.
+
+---
+
+## 2026-09-23 — Session 13: stop making teachers generate content
+
+**Learned:** the customer asked for a **full seeder of lesson content for every grade**, with
+teachers editing the parts they want — generating unit by unit with AI costs their time and effort.
+
+**Decided (AM-023):**
+- Content is drafted **once, by us**, with two commands, and the output is committed as seed data.
+  A new installation gets 48 units of vocabulary and 144 exercises without any AI call.
+- Seeders are non-destructive: a teachers approved word list or edited exercise is never
+  overwritten on re-seed.
+- Teachers can edit every part of an exercise in the UI, and generation remains available for extra
+  material.
+
+**Backlog impact:** AM-023 created and built; AM-009 closed (covered by AM-017).
+
+---
+
+## 2026-10-21 — Session 14: school level settled
+
+**Learned — confirmed by the customer:** the product is for **THCS, grades 6–9**. This resolves the
+conflict between Session 2 ("THPT Đông Mai") and Session 6. The school's name is not recorded until
+the customer gives it.
+
+**Decided:** `vision.md`, `CLAUDE.md` and the README describe THCS 6–9 only.
+
+**Backlog impact:** none.
+
+---
+
+## 2026-10-21 — Session 15: hosting and budget
+
+**Learned — from the customer:**
+- The app is hosted on **Railway**.
+- The total budget for the entry is **5,000,000 VND**, covering research, development, hosting, the
+  domain and AI usage.
+
+**Decided:** a funding notice for the school was drafted with this split: research 600,000 ·
+development and testing 1,200,000 · Railway 12 months 1,700,000 · `.vn` domain 500,000 ·
+OpenRouter credit 1,000,000. The document itself is customer material and lives in the gitignored
+`docs/customer-data/`.
+
+**Open:** the AI credit covers roughly two months of a two-class trial; who tops it up after that.
+
+**Backlog impact:** none.
+
+---
+
+## 2026-10-21 — Session 16: cartoon companions and a video-call role-play
+
+**Learned — from the customer:** the speaker buttons were silent on their machine (AM-B01, fixed
+with an in-page voice, ADR-0006). They then asked for the AI role-play to feel like a video call
+with a fun cartoon character that each student chooses.
+
+**Decided — confirmed by the customer:**
+- Four original characters: **Miu** (cheerful cat), **Robo** (clumsy funny robot), **Dino** (silly
+  dinosaur), **Oli** (calm, wise owl who speaks like a patient teacher). No licensed characters.
+- Each character has **one voice of its own**; there is no separate voice picker.
+- The character's **personality shapes the AI's tone**, but it still plays the scenario's role at
+  A1–A2. Only the character's name and personality are added to the prompt; no student data.
+- A student **chooses once** and the app remembers it; the choice can be changed before each call.
+- The call is **hands-free**: when the character finishes speaking the microphone opens, and what
+  the student says is sent when they stop. Pause, hint and a typing fallback remain.
+- The character's line is shown as a **subtitle that the student can hide**; the transcript stays
+  available.
+
+**Backlog impact:** AM-024 (choose a companion) and AM-025 (video-call role-play) created.
+
+---
+
+## 2026-10-25 — Session 17: teachers set specific work
+
+**Learned — from the customer:** setting work for students was hard to follow and relied too much
+on AI drafts, whose exercises were often not sensible. Teachers want to set specific work, for
+example by uploading a photo or file of a test and having the system turn it into exercises.
+
+**Decided — confirmed by the customer:**
+- Uploads accept **only tests the teacher or school wrote**, never pages from the Global Success
+  books (ADR-0005 stands). The teacher confirms this, and that the test has no student details.
+- Work is **assigned per class, with an optional due date**, and the teacher sees who has done it.
+  Open unit practice stays available to the whole grade.
+- Uploads are **photos and PDFs**; Word files later if needed.
+- New question types: **put words in order, rewrite a sentence, matching, pronunciation/stress**.
+- Teachers can also **write an exercise themselves**; AI drafting stays as one option.
+
+**Backlog impact:** AM-026 to AM-029 created; design in ADR-0007.
+
+---
+
+## 2026-10-25 — Session 18: one AI button, no drafts, cuter companions
+
+**Learned — from the customer:** the "Draft" badge and the "Create practice" plus "New exercise"
+pair on each skill were confusing; AI-made work should be one button and deletable. Speaking in a
+unit should be AI-made situations practised with the companions. The companions should look
+cuter (chibi, 3D-like). During a call the student's own words should not appear as a subtitle,
+because it breaks the one-to-one feel; only the companion has subtitles.
+
+**Decided — confirmed by the customer:**
+- One "Create with AI" button per skill. What the AI makes belongs to the teacher and reaches
+  students **only when assigned** — assigning is the review step required by rule 8, so there is
+  no draft badge or publish button for exercises.
+- A teacher deletes their own exercises (and old unreviewed drafts), unless a student has already
+  handed one in; then they remove the assignment instead.
+- AI speaking lessons are opened to the whole grade with one "Open to students" button, and are
+  called straight from the unit's Speaking card.
+
+**Backlog impact:** AM-025, AM-027 and AM-028 refined; ADR-0007 amended.
+
+---
+
+## 2026-11-08 — Session 19: passwords and separate sign-in pages
+
+**Learned — from the customer:** students should be able to change their own password, an
+administrator should be able to change a teacher's, and students should sign in on a different
+page from teachers and administrators.
+
+**Decided — confirmed by the customer:** the three requests above. The details are recorded as
+`@assumption` on each story.
+
+**Backlog impact:** AM-030, AM-031 and AM-032 created.
+
+---
+
+## 2026-11-08 — Session 20: public user guide and landing page
+
+**Learned — from the customer:** they want documentation on how to use the software, available as a
+public address inside the site itself, and a landing page that introduces the software.
+
+**Decided — confirmed by the customer:** the two requests above.
+
+**Assumptions made:** the landing page takes `/` and the dashboard moves to `/dashboard`; the guide
+is at `/guide`; both are bilingual and need no account. The customer was told.
+
+**Backlog impact:** AM-033 and AM-034 created under new epic AM-E09.
+
+---
+
+## 2026-12-05 — Session 21: remove the user guide
+
+**Decision:** the customer asked to delete the user guide. The `/guide` page, its Vietnamese and
+English text, and its links from the landing page, the sign-in pages and the app menu are removed.
+The landing page stays.
+
+**Backlog impact:** AM-034 marked Removed.
+
+---
+
+## 2026-12-06 — Session 22: two interfaces, one per role
+
+**Learned — from the customer:** the whole interface should be redesigned. The student side should
+feel lively, and the teacher and administrator side should look like professional software: clear,
+with no icon that does not earn its place. Neither side may look machine-generated ("vibe-coded").
+This replaces the single visual direction of Session 8 for the student side; the Session 8 lesson
+("too gradient-heavy") still holds for both sides.
+
+**Decided — confirmed by the customer:**
+- Students: solid colour blocks plus the existing companion characters. Each skill has one fixed
+  colour, buttons are thick and press down, the companion appears on the home page and on results,
+  and the learning streak is shown.
+- Teachers and administrators: neutral surfaces, one accent colour, dense and clear layouts, icons
+  only in the navigation.
+- The interface follows the **role**, not the page: a teacher sees the professional interface even
+  on the learning pages.
+- Delivered in rounds the customer reviews: design system and shells with the student home page,
+  then student screens, then teacher and administrator screens, then public and sign-in pages.
+
+**Assumptions made:** no gradients, glass effects, or decorative emoji on either side. Points or
+stars were mentioned in the option the customer chose, but the app stores no points and the rule
+for earning them is a business rule, so none are shown until the customer decides it.
+
+**Backlog impact:** AM-036 and AM-037 created under new epic AM-E10.
+
+---
+
+## 2026-12-06 — Session 23: one companion for the whole journey, levels, instant voice
+
+**Learned — from the customer:**
+- The student should choose one of the four AI companions to accompany them through the whole
+  learning journey, and be able to switch to another one.
+- The chosen companion's voice must be the voice of every word and sound in the app, new words
+  included.
+- The companion should behave differently at four student levels, from weak to strong.
+- Loading the companions' voices is far too slow; sound must play smoothly and at once.
+
+**Diagnosis shared with the customer:** each companion voice ran inside the student's browser and
+downloaded about 60 MB on first use, then made every sentence on the student's own computer; word
+buttons used another, fixed voice.
+
+**Decided — confirmed by the customer:**
+- The **student chooses their own level**; four levels named plainly: Cơ bản, Trung bình, Khá, Giỏi
+  (Basic, Average, Good, Excellent).
+- A level changes **speech speed, sentence length and difficulty, Vietnamese support and how
+  mistakes are corrected** (all four offered aspects).
+- Speech is **made on the server and cached** (free, same voices), not by a paid voice service.
+
+**Assumptions made (told to the customer):** the student chooses the companion on the first visit
+and can change it from the account menu; staff pages use a default voice; students who already had
+a companion keep it and only pick a level; the three Vietnamese-support buttons on topic pages stay
+and only their starting position follows the level.
+
+**Backlog impact:** AM-038, AM-039, AM-040 and AM-041 created under new epic AM-E11.
+[ADR-0008](../architecture/adr/0008-server-side-speech.md) supersedes ADR-0006.
+
+---
+
+## 2026-12-06 — Session 24: the home page follows the school programme
+
+**Learned — from the customer:** the student home page should follow progress through the Global
+Success programme; the conversation topics are only extra practice. It should show how far the
+student is in the programme, suggest what to study today, and show assigned work.
+
+**Decided — confirmed by the customer:**
+- The unit being studied is **set by the teacher for the class**; without one, it is the first unit
+  the student has not finished.
+- A unit is **finished** when the student knows at least 80% of its words in the flashcards **and**
+  reaches at least 2 stars in its vocabulary quiz. Skill exercises do not count towards it.
+
+**Assumptions made:** today's plan has at most three tasks (words or quiz, the unit's open
+exercises, speaking on the unit's topic); a student ahead of the class is offered the next unit.
+
+**Backlog impact:** AM-042 created under AM-E07.
+
+---
+
+## 2026-12-07 — Session 25: teachers assigned to classes, homeroom teachers
+
+**Learned — from the customer:** teachers must be assigned to classes and managed by the school
+leadership (BGH) or the administrator. A class also has a homeroom teacher (GVCN); when the
+homeroom teacher does not teach English, they may only view the students and their learning in
+that class.
+
+**Decided — confirmed by the customer:**
+- School leadership and administrator are **one role** (the existing admin role, renamed).
+- **Only the class's English teacher** adds students and resets student passwords (answer as given;
+  see open question below).
+- A homeroom teacher who does not teach English sees **programme progress** and **exercise scores and
+  assignments** only — not AI conversations, not written answers.
+- A class may have **several English teachers** with equal rights.
+
+**Assumptions made:** a duty is per class, so one person can be English teacher of one class and
+homeroom teacher of another; English teacher rights win when both duties are held in one class; one
+homeroom teacher per class; teachers stop creating classes; existing class owners become the class's
+English teacher.
+
+**Follow-up, same day:** the school leader keeps adding students and resetting their passwords;
+who may read AI conversations stays as it is today (only the student).
+
+**Backlog impact:** AM-043, AM-044 and AM-045 created under new epic AM-E12.
+[ADR-0009](../architecture/adr/0009-class-duties.md) proposed.
+
+## 2026-12-08 — Session 26: streak bug and the class streak race
+
+**Customer report:** a student who had studied was told they had no streak.
+**Cause found:** the streak counted only role-play messages and revealed sentence meanings; flashcards,
+word quizzes and exercises were ignored, and flashcard progress kept only its latest day.
+**Decision:** every kind of practice records a learning day; past days are recovered where the data
+still exists.
+
+**Request:** a streak race by class.
+**Interpretation (@assumption, to confirm):** classmates race within their own class on the student
+home page, showing names and streak lengths only.
+
+**Backlog impact:** AM-046 (bug) and AM-047 created under AM-E11.
+
+
+## 2026-12-07 — Session 28: a realistic term of practice and more dashboard charts
+
+**Request:** use the English marks in the school's score sheets to create learning data from October
+until now, as realistic as possible.
+**Decision (customer):** on both the development and production databases, kept as part of the
+record, no removal command.
+**Interpretation:** stronger students practise more often and score higher; only reading and listening
+attempts, flashcard progress, sentence patterns opened and learning days are created, never text a
+student would have written. Students with no mark take their class average.
+
+**Request:** many more charts for school leaders and teachers, as clear and professional as possible.
+
+**Also:** the administrator account's English-teacher duty in 9A was removed.
+
+**Backlog impact:** AM-049 and AM-050 created under AM-E12.
+
+**Follow-up, same day:** a strong student who had used the app was skipped, and speaking, writing
+and grammar & vocabulary showed no marks. Explained: writing needs whole texts a student never wrote;
+speaking is the role-play, which the skills chart did not count; there were no grammar & vocabulary
+exercises at all.
+**Decision (customer):** the skills chart takes speaking from role-play reviews; role-plays are
+generated; each English teacher gets a vocabulary check per unit, assigned to the class; writing stays
+empty. The skipped student gets a regular history before her own first day.
+
+**Request, same day:** the administrator must be able to add or remove students. Adding already
+existed on the class page; removing is added for school leaders only (@assumption). AM-051 created.
+
+## 2026-12-07 — Session 29: achievements and classmates as friends
+
+**Request:** an achievements section with original titles that make practice fun; a congratulation
+pop-up when a student earns one after an activity; classmates are automatically friends and can
+congratulate and like each other.
+
+**Proposal accepted:** about thirty badges in tiers (bronze, silver, gold, diamond) across learning
+streak, vocabulary, speaking, skills, improvement, the programme, assigned work, the class and the
+companion, plus a few secret ones; badges are never taken back; there are badges for improvement, not
+only for strong students. The pop-up shows the badge with the companion congratulating in English; a
+student who already qualifies for several badges at launch sees one summary instead of many pop-ups.
+
+**Decisions (customer):**
+- Classmates congratulate each other only with reactions and preset bilingual cheers, never free text.
+- A new badge appears in the class feed automatically; the student can hide it.
+- Classmates see each other's badges and learning streak, never marks.
+- All three phases are built: badges, pop-up and collection; the class feed with reactions, cheers
+  and notifications; badges given by teachers, pinned badges and teacher statistics.
+
+**@assumption, flagged to the customer:**
+- "Best friend of a companion" counts ten calls with that companion, since the date a companion was
+  chosen is not recorded.
+- A teacher can hide a post from the class feed and turn the class's congratulations off.
+- Badges earned from activity before launch are given without appearing in the class feed.
+
+**Backlog impact:** epic AM-E13 with AM-053 to AM-056.
+
+## 2026-12-07 — Session 30: the next school year
+
+**Question:** what happens when students move up a grade next year?
+
+**Proposal accepted (customer asked for a recommendation and agreed to all of it):**
+- Only school leaders move a class up, once, at the end of the year.
+- Students who leave school after grade 9 have their account locked at once and deleted, with
+  their practice, a year later; a school leader can delete them earlier.
+- Classes can be reshuffled: by default the whole class goes to one class a grade up, and each
+  student can be placed in another class of next year, including the same grade to repeat it.
+- Badges, the learning streak, known words and history stay with the student. The class feed and
+  the streak race start again with the new class.
+- The old class is archived with its school year (e.g. "6A · 2026–2027"): readable, never changed.
+  The new class starts with no current unit; school leaders assign its teachers.
+
+**@assumption:** the school year turns over on 1 August.
+
+**Backlog impact:** AM-057 in epic AM-E12.
+

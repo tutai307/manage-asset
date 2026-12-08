@@ -1,0 +1,33 @@
+<?php
+
+return [
+    'section_learn' => 'Học tập',
+    'section_teach' => 'Giảng dạy',
+    'dashboard' => 'Tổng quan',
+    'curriculum' => 'Chương trình',
+    'flashcards' => 'Flashcard',
+    'topics' => 'Chủ đề giao tiếp',
+    'conversations' => 'Hội thoại của em',
+    'conversations_staff' => 'Hội thoại của tôi',
+    'classrooms' => 'Lớp học',
+    'assigned' => 'Bài được giao',
+    'assignments' => 'Bài đã giao',
+    'new_exercise' => 'Tạo bài tập',
+    'teachers' => 'Giáo viên',
+    'change_password' => 'Đổi mật khẩu',
+    'go_to_app' => 'Vào trang học',
+    'open_menu' => 'Mở menu',
+    'close_menu' => 'Đóng menu',
+    'home' => 'Trang chủ',
+    'section_content' => 'Nội dung học',
+    'short_curriculum' => 'Bài học',
+    'short_flashcards' => 'Thẻ từ',
+    'short_topics' => 'Giao tiếp',
+    'achievements' => 'Danh hiệu',
+    'class_feed' => 'Lớp mình',
+    'my_profile' => 'Hồ sơ của em',
+    'short_assigned' => 'Bài tập',
+    'account_menu' => 'Tài khoản',
+
+    'staff_area' => 'Khu vực giáo viên',
+];

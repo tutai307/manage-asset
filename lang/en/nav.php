@@ -1,0 +1,33 @@
+<?php
+
+return [
+    'section_learn' => 'Learn',
+    'section_teach' => 'Teach',
+    'dashboard' => 'Dashboard',
+    'curriculum' => 'Syllabus',
+    'flashcards' => 'Flashcards',
+    'topics' => 'Communication topics',
+    'conversations' => 'My conversations',
+    'conversations_staff' => 'My conversations',
+    'classrooms' => 'Classes',
+    'assigned' => 'Assigned to me',
+    'assignments' => 'Assignments',
+    'new_exercise' => 'New exercise',
+    'teachers' => 'Teachers',
+    'change_password' => 'Change password',
+    'go_to_app' => 'Open the app',
+    'open_menu' => 'Open menu',
+    'close_menu' => 'Close menu',
+    'home' => 'Home',
+    'section_content' => 'Learning content',
+    'short_curriculum' => 'Lessons',
+    'short_flashcards' => 'Cards',
+    'short_topics' => 'Talk',
+    'achievements' => 'Badges',
+    'class_feed' => 'My class',
+    'my_profile' => 'My profile',
+    'short_assigned' => 'Tasks',
+    'account_menu' => 'Account',
+
+    'staff_area' => 'Staff area',
+];

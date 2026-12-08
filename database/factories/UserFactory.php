@@ -2,6 +2,10 @@
 
 namespace Database\Factories;
 
+use App\Enums\Companion;
+use App\Enums\StudentLevel;
+use App\Enums\UserRole;
+use App\Models\Classroom;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -18,28 +22,58 @@ class UserFactory extends Factory
     protected static ?string $password;
 
     /**
-     * Define the model's default state.
-     *
      * @return array<string, mixed>
      */
     public function definition(): array
     {
         return [
             'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
+            'username' => 'hs.'.fake()->unique()->userName(),
+            'email' => null,
             'password' => static::$password ??= Hash::make('password'),
+            'role' => UserRole::Student,
+            'companion' => Companion::Miu,
+            'level' => StudentLevel::Average,
             'remember_token' => Str::random(10),
         ];
     }
 
-    /**
-     * Indicate that the model's email address should be unverified.
-     */
-    public function unverified(): static
+    public function student(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
+        return $this->state(fn () => ['role' => UserRole::Student]);
+    }
+
+    /**
+     * A student on their first visit, before choosing a companion and a level.
+     */
+    public function withoutCompanion(): static
+    {
+        return $this->state(fn () => ['companion' => null, 'level' => null]);
+    }
+
+    public function teacher(): static
+    {
+        return $this->state(fn () => [
+            'role' => UserRole::Teacher,
+            'username' => 'gv.'.fake()->unique()->userName(),
+        ]);
+    }
+
+    /**
+     * A teacher who teaches English to one class, so they may author lesson content (AM-043).
+     */
+    public function englishTeacher(): static
+    {
+        return $this->teacher()->afterCreating(function (User $teacher) {
+            Classroom::factory()->taughtBy($teacher)->create();
+        });
+    }
+
+    public function admin(): static
+    {
+        return $this->state(fn () => [
+            'role' => UserRole::Admin,
+            'username' => 'admin.'.fake()->unique()->userName(),
         ]);
     }
 }
