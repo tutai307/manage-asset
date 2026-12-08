@@ -1163,7 +1163,7 @@ return [
                 'note_vi' => null,
             ],
             1 => [
-                'english' => 'My favourite artist is Sơn Tùng M-TP. He sings very well.',
+                'english' => 'My favourite artist is Son Tung M-TP. He sings very well.',
                 'vietnamese' => 'Nghệ sĩ yêu thích của tôi là Sơn Tùng M-TP. Anh ấy hát rất hay.',
                 'note_vi' => null,
             ],
@@ -1720,7 +1720,7 @@ return [
                 'note_vi' => null,
             ],
             6 => [
-                'english' => 'In the future, you will travel from Hà Nội to Sài Gòn in one hour.',
+                'english' => 'In the future, you will travel from Hanoi to Saigon in one hour.',
                 'vietnamese' => 'Trong tương lai, bạn sẽ du lịch từ Hà Nội đến Sài Gòn trong một giờ.',
                 'note_vi' => 'Dùng địa danh thực tế ở Việt Nam.',
             ],
@@ -2987,7 +2987,7 @@ return [
                 'note_vi' => 'Dùng \'used to\' để nói về thói quen trong quá khứ.',
             ],
             1 => [
-                'english' => 'I remember my grandmother making bánh chưng for Tết.',
+                'english' => 'I remember my grandmother making chung cake for Tet.',
                 'vietnamese' => 'Tôi nhớ bà tôi làm bánh chưng cho Tết.',
                 'note_vi' => null,
             ],
@@ -3022,7 +3022,7 @@ return [
                 'note_vi' => null,
             ],
             8 => [
-                'english' => 'Five years ago, my family moved to Hà Nội from the countryside.',
+                'english' => 'Five years ago, my family moved to Hanoi from the countryside.',
                 'vietnamese' => 'Năm năm trước, gia đình tôi chuyển đến Hà Nội từ nông thôn.',
                 'note_vi' => null,
             ],

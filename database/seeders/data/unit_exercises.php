@@ -162,7 +162,7 @@ Mr. Tuan: Very good, Linh!',
             'title_vi' => 'Ngôi nhà của Linh',
             'instructions_en' => 'Read the passage about Linh\'s house. Then answer the questions below.',
             'instructions_vi' => 'Đọc đoạn văn về ngôi nhà của Linh. Sau đó trả lời các câu hỏi dưới đây.',
-            'passage' => 'Linh has a small house in Hà Nội. Her house has five rooms: a bedroom, a living room, a kitchen, a bathroom, and a study room. In her bedroom, there is a bed next to the window. Under the bed, there are two boxes. In the living room, there is a sofa between two chairs. The table is next to the sofa. In the kitchen, there is a table on the wall. Linh likes her house very much.',
+            'passage' => 'Linh has a small house in Hanoi. Her house has five rooms: a bedroom, a living room, a kitchen, a bathroom, and a study room. In her bedroom, there is a bed next to the window. Under the bed, there are two boxes. In the living room, there is a sofa between two chairs. The table is next to the sofa. In the kitchen, there is a table on the wall. Linh likes her house very much.',
             'prompt_en' => null,
             'prompt_vi' => null,
             'min_words' => null,
@@ -448,7 +448,7 @@ Minh: She sounds nice!',
             'title_vi' => 'Khu phố của Linh',
             'instructions_en' => 'Read the passage about Linh\'s neighbourhood. Then answer the questions below.',
             'instructions_vi' => 'Đọc đoạn văn về khu phố của Linh. Sau đó trả lời các câu hỏi dưới đây.',
-            'passage' => 'Linh lives in a nice neighbourhood in Hà Nội. Her house is on Nguyễn Huệ Street, near a small bridge. The school is opposite her house, next to a park. The market is far from her house. To go to the market, Linh walks straight on Nguyễn Huệ Street. Then she turns left at the corner. The library is between the market and the school. Her friend Minh\'s house is next to the library. Linh\'s neighbourhood is very quiet and beautiful.',
+            'passage' => 'Linh lives in a nice neighbourhood in Hanoi. Her house is on Nguyen Hue Street, near a small bridge. The school is opposite her house, next to a park. The market is far from her house. To go to the market, Linh walks straight on Nguyen Hue Street. Then she turns left at the corner. The library is between the market and the school. Her friend Minh\'s house is next to the library. Linh\'s neighbourhood is very quiet and beautiful.',
             'prompt_en' => null,
             'prompt_vi' => null,
             'min_words' => null,
@@ -457,13 +457,13 @@ Minh: She sounds nice!',
                     'type' => 'multiple_choice',
                     'prompt' => 'Where is Linh\'s house?',
                     'options' => [
-                        0 => 'On Nguyễn Huệ Street, near a small bridge',
+                        0 => 'On Nguyen Hue Street, near a small bridge',
                         1 => 'Next to the market',
                         2 => 'Between the school and the library',
                         3 => 'Opposite the park',
                     ],
-                    'answer' => 'On Nguyễn Huệ Street, near a small bridge',
-                    'explanation_vi' => 'Đoạn văn nói \'Her house is on Nguyễn Huệ Street, near a small bridge.\'',
+                    'answer' => 'On Nguyen Hue Street, near a small bridge',
+                    'explanation_vi' => 'Đoạn văn nói \'Her house is on Nguyen Hue Street, near a small bridge.\'',
                 ],
                 1 => [
                     'type' => 'multiple_choice',
@@ -487,7 +487,7 @@ Minh: She sounds nice!',
                         3 => 'She goes between the school and the library',
                     ],
                     'answer' => 'She walks straight, then turns left at the corner',
-                    'explanation_vi' => 'Đoạn văn nói \'Linh walks straight on Nguyễn Huệ Street. Then she turns left at the corner.\'',
+                    'explanation_vi' => 'Đoạn văn nói \'Linh walks straight on Nguyen Hue Street. Then she turns left at the corner.\'',
                 ],
                 3 => [
                     'type' => 'true_false',
@@ -798,12 +798,12 @@ Minh: Perfect! Let\'s go tomorrow!',
             'title_vi' => 'Chuẩn bị cho Tết',
             'instructions_en' => 'Listen to the conversation about Tet preparations. Then answer the questions.',
             'instructions_vi' => 'Nghe cuộc hội thoại về chuẩn bị cho Tết. Sau đó trả lời các câu hỏi.',
-            'passage' => 'Mẹ: Hôm nay chúng ta phải chuẩn bị cho Tết. Bạn nên dọn dẹp phòng của bạn.
-An: Vâng, mẹ. Bạn nên trang trí nhà cái gì?
-Mẹ: Chúng ta nên trang trí với hoa và đồ trang trí truyền thống. Đó là phong tục của chúng ta.
-An: Tuyệt vời! Bạn phải thăm người thân không?
-Mẹ: Đúng rồi. Chúng ta phải thăm người thân và tặng tiền lì xì cho trẻ em. Đó là truyền thống đặc biệt.
-An: Tôi yêu Tết!',
+            'passage' => 'Mum: Today we must get ready for Tet. You should clean your room.
+An: OK, Mum. What should we decorate the house with?
+Mum: We should decorate it with flowers and traditional decorations. It\'s our custom.
+An: Great! Must we visit our relatives?
+Mum: Yes. We must visit our relatives and give lucky money to children. It\'s a special tradition.
+An: I love Tet!',
             'prompt_en' => null,
             'prompt_vi' => null,
             'min_words' => null,
@@ -817,7 +817,7 @@ An: Tôi yêu Tết!',
                         2 => 'Buy fireworks',
                     ],
                     'answer' => 'Clean her room',
-                    'explanation_vi' => 'Mẹ nói \'Bạn nên dọn dẹp phòng của bạn\' - An nên dọn dẹp phòng.',
+                    'explanation_vi' => 'Mẹ nói \'You should clean your room.\' - An nên dọn phòng của mình.',
                 ],
                 1 => [
                     'type' => 'multiple_choice',
@@ -828,7 +828,7 @@ An: Tôi yêu Tết!',
                         2 => 'Lucky money and gifts',
                     ],
                     'answer' => 'Flowers and traditional decorations',
-                    'explanation_vi' => 'Mẹ nói \'Chúng ta nên trang trí với hoa và đồ trang trí truyền thống\'.',
+                    'explanation_vi' => 'Mẹ nói \'We should decorate it with flowers and traditional decorations.\'',
                 ],
                 2 => [
                     'type' => 'multiple_choice',
@@ -839,14 +839,14 @@ An: Tôi yêu Tết!',
                         2 => 'Because they need lucky money',
                     ],
                     'answer' => 'Because it is a special tradition',
-                    'explanation_vi' => 'Mẹ nói \'Đó là truyền thống đặc biệt\' - đó là lý do tại sao họ phải thăm người thân.',
+                    'explanation_vi' => 'Mẹ nói \'It\'s a special tradition.\' - đó là lý do họ phải đi thăm người thân.',
                 ],
                 3 => [
                     'type' => 'gap_fill',
                     'prompt' => 'An\'s mother says they must give ___ to children during Tet.',
                     'options' => null,
                     'answer' => 'lucky money',
-                    'explanation_vi' => 'Mẹ nói \'Chúng ta phải thăm người thân và tặng tiền lì xì cho trẻ em\' - tiền lì xì là đáp án.',
+                    'explanation_vi' => 'Mẹ nói \'We must visit our relatives and give lucky money to children.\' - lucky money (tiền lì xì) là đáp án.',
                 ],
             ],
         ],
@@ -875,7 +875,7 @@ An: Tôi yêu Tết!',
             'title_vi' => 'Thói quen xem tivi của Minh',
             'instructions_en' => 'Read the passage about Minh\'s television viewing habits. Then answer the questions below.',
             'instructions_vi' => 'Đọc đoạn văn về thói quen xem tivi của Minh. Sau đó trả lời các câu hỏi dưới đây.',
-            'passage' => 'Minh is a Grade 6 student in Hà Nội. He usually watches television every evening. His favourite programmes are cartoons and comedies. He always turns on the television at 7 p.m. and watches for one hour. Minh sometimes watches documentaries because they are interesting and exciting. He never watches news because he thinks it is boring. His habit is to use the remote control to change channels. On weekends, Minh often watches drama programmes with his family. They usually turn off the television at 9 p.m.',
+            'passage' => 'Minh is a Grade 6 student in Hanoi. He usually watches television every evening. His favourite programmes are cartoons and comedies. He always turns on the television at 7 p.m. and watches for one hour. Minh sometimes watches documentaries because they are interesting and exciting. He never watches news because he thinks it is boring. His habit is to use the remote control to change channels. On weekends, Minh often watches drama programmes with his family. They usually turn off the television at 9 p.m.',
             'prompt_en' => null,
             'prompt_vi' => null,
             'min_words' => null,
@@ -1018,7 +1018,7 @@ Linh: No, I sometimes watch cartoons too, but I always turn off the television a
             'title_vi' => 'Những môn thể thao yêu thích của tôi',
             'instructions_en' => 'Read the passage about sports. Then answer the questions below.',
             'instructions_vi' => 'Đọc đoạn văn về thể thao. Sau đó trả lời các câu hỏi dưới đây.',
-            'passage' => 'Hoa is a student in Hà Nội. She likes many sports. Her favourite sport is swimming. She swims every day and she is very fit and healthy. Her friend Minh plays football. He is a good player and he plays for his school team. Minh and Hoa also like cycling and running. They exercise together three times a week. Minh\'s brother likes badminton and basketball. He plays badminton with his friends on weekends. All of them think sports are very good for their health.',
+            'passage' => 'Hoa is a student in Hanoi. She likes many sports. Her favourite sport is swimming. She swims every day and she is very fit and healthy. Her friend Minh plays football. He is a good player and he plays for his school team. Minh and Hoa also like cycling and running. They exercise together three times a week. Minh\'s brother likes badminton and basketball. He plays badminton with his friends on weekends. All of them think sports are very good for their health.',
             'prompt_en' => null,
             'prompt_vi' => null,
             'min_words' => null,
@@ -1161,16 +1161,16 @@ Minh: That is wonderful! You are a good player.',
             'title_vi' => 'Các thành phố trên thế giới',
             'instructions_en' => 'Read the passage about two cities. Answer the questions below.',
             'instructions_vi' => 'Đọc đoạn văn về hai thành phố. Trả lời các câu hỏi dưới đây.',
-            'passage' => 'Hà Nội is the capital of Vietnam. It is a large and busy city with a population of about 8 million people. Hà Nội has many ancient landmarks like the Temple of Literature and the Old Quarter. Many tourists visit Hà Nội every year.
+            'passage' => 'Hanoi is the capital of Vietnam. It is a large and busy city with a population of about 8 million people. Hanoi has many ancient landmarks like the Temple of Literature and the Old Quarter. Many tourists visit Hanoi every year.
 
-Dà Lạt is a smaller city in the mountains. It is more quiet than Hà Nội and more modern in some areas. Dà Lạt has beautiful buildings and natural attractions. The city is not as busy as Hà Nội, but it is very popular with tourists who love nature.',
+Da Lat is a smaller city in the mountains. It is more quiet than Hanoi and more modern in some areas. Da Lat has beautiful buildings and natural attractions. The city is not as busy as Hanoi, but it is very popular with tourists who love nature.',
             'prompt_en' => null,
             'prompt_vi' => null,
             'min_words' => null,
             'questions' => [
                 0 => [
                     'type' => 'multiple_choice',
-                    'prompt' => 'What is Hà Nội?',
+                    'prompt' => 'What is Hanoi?',
                     'options' => [
                         0 => 'The capital of Vietnam',
                         1 => 'A small city in the mountains',
@@ -1178,23 +1178,23 @@ Dà Lạt is a smaller city in the mountains. It is more quiet than Hà Nội an
                         3 => 'A city with no tourists',
                     ],
                     'answer' => 'The capital of Vietnam',
-                    'explanation_vi' => 'Đoạn văn nói rõ \'Hà Nội is the capital of Vietnam\'.',
+                    'explanation_vi' => 'Đoạn văn nói rõ \'Hanoi is the capital of Vietnam\'.',
                 ],
                 1 => [
                     'type' => 'multiple_choice',
-                    'prompt' => 'How is Dà Lạt different from Hà Nội?',
+                    'prompt' => 'How is Da Lat different from Hanoi?',
                     'options' => [
-                        0 => 'Dà Lạt is larger and busier',
-                        1 => 'Dà Lạt is smaller and more quiet',
-                        2 => 'Dà Lạt has more tourists',
-                        3 => 'Dà Lạt is the capital of Vietnam',
+                        0 => 'Da Lat is larger and busier',
+                        1 => 'Da Lat is smaller and more quiet',
+                        2 => 'Da Lat has more tourists',
+                        3 => 'Da Lat is the capital of Vietnam',
                     ],
-                    'answer' => 'Dà Lạt is smaller and more quiet',
+                    'answer' => 'Da Lat is smaller and more quiet',
                     'explanation_vi' => 'Đoạn văn nói \'Dà Lạt is a smaller city\' và \'more quiet than Hà Nội\'.',
                 ],
                 2 => [
                     'type' => 'multiple_choice',
-                    'prompt' => 'What attracts tourists to Dà Lạt?',
+                    'prompt' => 'What attracts tourists to Da Lat?',
                     'options' => [
                         0 => 'Only ancient landmarks',
                         1 => 'Only busy streets',
@@ -1202,11 +1202,11 @@ Dà Lạt is a smaller city in the mountains. It is more quiet than Hà Nội an
                         3 => 'Modern buildings only',
                     ],
                     'answer' => 'Beautiful buildings and natural attractions',
-                    'explanation_vi' => 'Đoạn văn nói \'Dà Lạt has beautiful buildings and natural attractions\'.',
+                    'explanation_vi' => 'Đoạn văn nói \'Da Lat has beautiful buildings and natural attractions\'.',
                 ],
                 3 => [
                     'type' => 'true_false',
-                    'prompt' => 'Hà Nội has a larger population than Dà Lạt.',
+                    'prompt' => 'Hanoi has a larger population than Da Lat.',
                     'options' => [
                         0 => 'True',
                         1 => 'False',
@@ -1216,10 +1216,10 @@ Dà Lạt is a smaller city in the mountains. It is more quiet than Hà Nội an
                 ],
                 4 => [
                     'type' => 'gap_fill',
-                    'prompt' => 'Dà Lạt is not ___ busy as Hà Nội.',
+                    'prompt' => 'Da Lat is not ___ busy as Hanoi.',
                     'options' => null,
                     'answer' => 'as',
-                    'explanation_vi' => 'Câu so sánh \'as...as\' được dùng: \'The city is not as busy as Hà Nội\'.',
+                    'explanation_vi' => 'Câu so sánh \'as...as\' được dùng: \'The city is not as busy as Hanoi\'.',
                 ],
             ],
         ],
@@ -1283,7 +1283,7 @@ Minh: Yes! Hanoi is as beautiful as Ho Chi Minh City.',
         'writing' => [
             'title_en' => 'Compare Two Vietnamese Cities',
             'title_vi' => 'So sánh Hai Thành Phố Việt Nam',
-            'instructions_en' => 'Write 5-8 sentences comparing two Vietnamese cities. Use comparative and superlative adjectives to describe their features. You can choose any two cities you know (for example: Hà Nội and Thành phố Hồ Chí Minh, or Đà Nẵng and Huế).',
+            'instructions_en' => 'Write 5-8 sentences comparing two Vietnamese cities. Use comparative and superlative adjectives to describe their features. You can choose any two cities you know (for example: Hanoi and Ho Chi Minh City, or Da Nang and Hue).',
             'instructions_vi' => 'Viết 5-8 câu so sánh hai thành phố Việt Nam. Sử dụng tính từ so sánh và tính từ so sánh nhất để mô tả các đặc điểm của chúng. Bạn có thể chọn bất kỳ hai thành phố nào bạn biết (ví dụ: Hà Nội và Thành phố Hồ Chí Minh, hoặc Đà Nẵng và Huế).',
             'passage' => null,
             'prompt_en' => 'Write about two Vietnamese cities. Include:
@@ -1722,7 +1722,7 @@ Minh: No, robots can help us. They are not dangerous.',
             'instructions_en' => 'Write about a robot and what it can or cannot do. Use the grammar structure \'can/cannot + base verb\' to describe the robot\'s abilities. Write 50-80 words.',
             'instructions_vi' => 'Viết về một người máy và những gì nó có thể hoặc không thể làm. Sử dụng cấu trúc ngữ pháp \'can/cannot + động từ nguyên mẫu\' để mô tả khả năng của người máy. Viết 50-80 từ.',
             'passage' => null,
-            'prompt_en' => 'Imagine a robot that helps people at home in Hà Nội. Write about:
+            'prompt_en' => 'Imagine a robot that helps people at home in Hanoi. Write about:
 - What the robot can do (use at least 2 abilities with \'can\')
 - What the robot cannot do (use at least 1 ability with \'cannot\')
 - Why this robot is useful or dangerous',
@@ -1743,7 +1743,7 @@ Minh: No, robots can help us. They are not dangerous.',
             'instructions_vi' => 'Đọc đoạn văn về sở thích của ba bạn. Sau đó trả lời các câu hỏi dưới đây.',
             'passage' => 'Linh loves reading because it is very interesting. She reads books every day. Her reason for enjoying reading is that books help her learn new things.
 
-Mai likes playing sports and swimming. She enjoys these activities because they are fun and relaxing. Mai plays badminton three times a week. Hùng loves listening to music and dancing. He enjoys dancing because it makes him happy. Hùng also likes cooking traditional Vietnamese food for his family.',
+Mai likes playing sports and swimming. She enjoys these activities because they are fun and relaxing. Mai plays badminton three times a week. Hung loves listening to music and dancing. He enjoys dancing because it makes him happy. Hung also likes cooking traditional Vietnamese food for his family.',
             'prompt_en' => null,
             'prompt_vi' => null,
             'min_words' => null,
@@ -1786,20 +1786,20 @@ Mai likes playing sports and swimming. She enjoys these activities because they 
                 ],
                 3 => [
                     'type' => 'true_false',
-                    'prompt' => 'Hùng enjoys listening to music and dancing.',
+                    'prompt' => 'Hung enjoys listening to music and dancing.',
                     'options' => [
                         0 => 'True',
                         1 => 'False',
                     ],
                     'answer' => 'True',
-                    'explanation_vi' => 'Đoạn văn nói \'Hùng loves listening to music and dancing.\'',
+                    'explanation_vi' => 'Đoạn văn nói \'Hung loves listening to music and dancing.\'',
                 ],
                 4 => [
                     'type' => 'gap_fill',
-                    'prompt' => 'Hùng likes cooking traditional Vietnamese ___ for his family.',
+                    'prompt' => 'Hung likes cooking traditional Vietnamese ___ for his family.',
                     'options' => null,
                     'answer' => 'food',
-                    'explanation_vi' => 'Từ \'food\' hoàn thành câu từ đoạn văn: \'Hùng also likes cooking traditional Vietnamese food for his family.\'',
+                    'explanation_vi' => 'Từ \'food\' hoàn thành câu từ đoạn văn: \'Hung also likes cooking traditional Vietnamese food for his family.\'',
                 ],
             ],
         ],
@@ -1885,7 +1885,7 @@ Minh: I enjoy dancing! It is fun and interesting.',
             'title_vi' => 'Những thói quen khoẻ mạnh của Minh',
             'instructions_en' => 'Read the passage about Minh\'s healthy lifestyle. Then answer the questions below.',
             'instructions_vi' => 'Đọc đoạn văn về lối sống khoẻ mạnh của Minh. Sau đó trả lời các câu hỏi dưới đây.',
-            'passage' => 'Minh is a 12-year-old student in Hà Nội. He wants to have a healthy life. Every day, he ought to exercise for 30 minutes. He plays football with his friends after school. Minh should eat a good diet with lots of vegetables and fruit. He must avoid eating too much candy and fast food. He also sleeps eight hours every night because good sleep is important for his health.
+            'passage' => 'Minh is a 12-year-old student in Hanoi. He wants to have a healthy life. Every day, he ought to exercise for 30 minutes. He plays football with his friends after school. Minh should eat a good diet with lots of vegetables and fruit. He must avoid eating too much candy and fast food. He also sleeps eight hours every night because good sleep is important for his health.
 
 Last week, Minh had a fever and a headache. He started to cough too. His mother took him to see a doctor. The doctor gave him medicine and said, "You must rest and drink warm water." Now Minh feels better. He knows that good habits help him avoid illness and disease.',
             'prompt_en' => null,
@@ -2031,7 +2031,7 @@ Minh: Thank you, doctor. I will follow your advice.',
             'title_vi' => 'Những tình nguyện viên trong cộng đồng của chúng ta',
             'instructions_en' => 'Read the passage about community service. Then answer the questions below.',
             'instructions_vi' => 'Đọc đoạn văn về hoạt động vì cộng đồng. Sau đó trả lời các câu hỏi dưới đây.',
-            'passage' => 'Linh and her friends are volunteers in Hà Nội. Every Saturday, they organize activities to help their neighborhood. They clean up the streets and parks in their community. They also care for elderly people in the local charity center. The volunteers donate food and clothes to families in need. Linh believes that volunteers make a difference in the environment and society. She thinks young people should participate in community service. Her friends ought to help the elderly more often. Through these activities, Linh and her team support their community and make it a better place.',
+            'passage' => 'Linh and her friends are volunteers in Hanoi. Every Saturday, they organize activities to help their neighborhood. They clean up the streets and parks in their community. They also care for elderly people in the local charity center. The volunteers donate food and clothes to families in need. Linh believes that volunteers make a difference in the environment and society. She thinks young people should participate in community service. Her friends ought to help the elderly more often. Through these activities, Linh and her team support their community and make it a better place.',
             'prompt_en' => null,
             'prompt_vi' => null,
             'min_words' => null,
@@ -2175,7 +2175,7 @@ Minh: You could donate to a local charity, or you could help organize a communit
             'title_vi' => 'Tình yêu âm nhạc của Linh',
             'instructions_en' => 'Read the passage about Linh and her favorite music. Then answer the questions below.',
             'instructions_vi' => 'Đọc đoạn văn về Linh và âm nhạc yêu thích của cô ấy. Sau đó trả lời các câu hỏi dưới đây.',
-            'passage' => 'Linh is a talented artist from Hà Nội. She enjoys playing the guitar and the piano. Her favorite instrument is the guitar because she loves playing modern songs. Linh\'s best friend Minh likes classical music. Minh enjoys playing the violin and performing at concerts. Last month, Linh and Minh went to a concert together. They watched a famous singer perform beautiful songs. Both girls enjoy listening to music and they want to be professional musicians in the future.',
+            'passage' => 'Linh is a talented artist from Hanoi. She enjoys playing the guitar and the piano. Her favorite instrument is the guitar because she loves playing modern songs. Linh\'s best friend Minh likes classical music. Minh enjoys playing the violin and performing at concerts. Last month, Linh and Minh went to a concert together. They watched a famous singer perform beautiful songs. Both girls enjoy listening to music and they want to be professional musicians in the future.',
             'prompt_en' => null,
             'prompt_vi' => null,
             'min_words' => null,
@@ -2241,7 +2241,7 @@ Minh: You could donate to a local charity, or you could help organize a communit
             'instructions_en' => 'Listen to the conversation between Linh and her friend Minh. Then answer the questions.',
             'instructions_vi' => 'Nghe cuộc trò chuyện giữa Linh và bạn của cô ấy là Minh. Sau đó trả lời các câu hỏi.',
             'passage' => 'Minh: Hi Linh! Do you like music?
-Linh: Yes, I do! I enjoy listening to modern songs. My favorite singer is Mỹ Tâm.
+Linh: Yes, I do! I enjoy listening to modern songs. My favorite singer is My Tam.
 Minh: That\'s great! Do you play any instruments?
 Linh: Yes, I play the guitar. I enjoy playing guitar very much.
 Minh: Wow! Are you talented?
@@ -2380,15 +2380,15 @@ Linh: That\'s amazing! We both love music!',
             ],
         ],
         'listening' => [
-            'title_en' => 'At Quán Cơm Tấm',
+            'title_en' => 'At the Broken Rice Restaurant',
             'title_vi' => 'Ở Quán Cơm Tấm',
             'instructions_en' => 'Listen to the conversation between Linh and the restaurant owner. Answer the questions below.',
             'instructions_vi' => 'Nghe cuộc hội thoại giữa Linh và chủ quán. Trả lời các câu hỏi dưới đây.',
             'passage' => 'Linh: Good morning! I would like to order a dish. What do you recommend?
-Owner: Hello! Our cơm tấm is very delicious. The ingredients are fresh. We fry the fish and mix it with rice.
+Owner: Hello! Our broken rice is very delicious. The ingredients are fresh. We fry the fish and mix it with rice.
 Linh: That sounds good. Is it spicy?
 Owner: No, it is not spicy. It is a little salty and sweet.
-Linh: Perfect! I would like one cơm tấm, please.
+Linh: Perfect! I would like one broken rice, please.
 Owner: Great! We will prepare it for you now.',
             'prompt_en' => null,
             'prompt_vi' => null,
@@ -2398,11 +2398,11 @@ Owner: Great! We will prepare it for you now.',
                     'type' => 'multiple_choice',
                     'prompt' => 'What dish does the owner recommend?',
                     'options' => [
-                        0 => 'Bún chả',
-                        1 => 'Cơm tấm',
-                        2 => 'Phở',
+                        0 => 'Bun cha',
+                        1 => 'Broken rice',
+                        2 => 'Pho',
                     ],
-                    'answer' => 'Cơm tấm',
+                    'answer' => 'Broken rice',
                     'explanation_vi' => 'Chủ quán nói \'Our cơm tấm is very delicious\' - Cơm tấm của chúng tôi rất ngon.',
                 ],
                 1 => [
@@ -2418,7 +2418,7 @@ Owner: Great! We will prepare it for you now.',
                 ],
                 2 => [
                     'type' => 'multiple_choice',
-                    'prompt' => 'Is the cơm tấm spicy?',
+                    'prompt' => 'Is the broken rice spicy?',
                     'options' => [
                         0 => 'Yes, it is very spicy',
                         1 => 'No, it is not spicy',
@@ -2429,7 +2429,7 @@ Owner: Great! We will prepare it for you now.',
                 ],
                 3 => [
                     'type' => 'gap_fill',
-                    'prompt' => 'Linh would like one cơm tấm. The ingredients are ___.',
+                    'prompt' => 'Linh would like one broken rice. The ingredients are ___.',
                     'options' => null,
                     'answer' => 'fresh',
                     'explanation_vi' => 'Chủ quán nói \'The ingredients are fresh\' - Nguyên liệu tươi.',
@@ -2461,7 +2461,7 @@ Owner: Great! We will prepare it for you now.',
             'title_vi' => 'Tham quan Trường Thăng Long',
             'instructions_en' => 'Read the passage about Minh\'s visit to Thang Long School. Then answer the questions below.',
             'instructions_vi' => 'Đọc đoạn văn về chuyến tham quan trường Thăng Long của Minh. Sau đó trả lời các câu hỏi dưới đây.',
-            'passage' => 'Last week, Minh visited Thang Long School in Hà Nội. The school is very modern and beautiful. The classrooms are as bright as the library. The playground is more spacious than the old playground at Minh\'s school. The laboratory is very different from traditional schools. Students wear blue and white uniforms. They study many subjects like Maths, English, and Science. The buildings are similar to other modern schools in the city. Minh thinks Thang Long School is more interesting than his own school.',
+            'passage' => 'Last week, Minh visited Thang Long School in Hanoi. The school is very modern and beautiful. The classrooms are as bright as the library. The playground is more spacious than the old playground at Minh\'s school. The laboratory is very different from traditional schools. Students wear blue and white uniforms. They study many subjects like Maths, English, and Science. The buildings are similar to other modern schools in the city. Minh thinks Thang Long School is more interesting than his own school.',
             'prompt_en' => null,
             'prompt_vi' => null,
             'min_words' => null,
@@ -2901,7 +2901,7 @@ Linh: Yes, I would like that!',
             'title_vi' => 'Lễ hội Tết ở Việt Nam',
             'instructions_en' => 'Read the passage about Tet Festival. Then answer the questions below.',
             'instructions_vi' => 'Đọc đoạn văn về Lễ hội Tết. Sau đó trả lời các câu hỏi dưới đây.',
-            'passage' => 'Tet is the most important festival in Vietnam. It is celebrated in January or February every year. During Tet, colorful decorations are put up in homes and streets. Lanterns are hung everywhere, and parades are organized in many cities. Families gather together to enjoy special food like bánh chưng and mứt. Traditional music and dance are performed at the festival. Fireworks are lit to welcome the new year. Many people participate in the celebrations by wearing beautiful costumes. Tet is an exciting time when Vietnamese traditions are shared and enjoyed by everyone.',
+            'passage' => 'Tet is the most important festival in Vietnam. It is celebrated in January or February every year. During Tet, colorful decorations are put up in homes and streets. Lanterns are hung everywhere, and parades are organized in many cities. Families gather together to enjoy special food like chung cake and candied fruit. Traditional music and dance are performed at the festival. Fireworks are lit to welcome the new year. Many people participate in the celebrations by wearing beautiful costumes. Tet is an exciting time when Vietnamese traditions are shared and enjoyed by everyone.',
             'prompt_en' => null,
             'prompt_vi' => null,
             'min_words' => null,
@@ -2962,13 +2962,13 @@ Linh: Yes, I would like that!',
             ],
         ],
         'listening' => [
-            'title_en' => 'Tết Festival in Vietnam',
+            'title_en' => 'Tet Festival in Vietnam',
             'title_vi' => 'Lễ hội Tết ở Việt Nam',
-            'instructions_en' => 'Listen to the conversation about Tết Festival. Then answer the questions below.',
+            'instructions_en' => 'Listen to the conversation about Tet Festival. Then answer the questions below.',
             'instructions_vi' => 'Nghe cuộc trò chuyện về Lễ hội Tết. Sau đó trả lời các câu hỏi dưới đây.',
-            'passage' => 'Linh: Hi Minh! Do you celebrate Tết Festival in your family?
-Minh: Yes, we do! Tết is celebrated in January or February. It is a very important tradition.
-Linh: That sounds exciting! What happens at Tết?
+            'passage' => 'Linh: Hi Minh! Do you celebrate Tet Festival in your family?
+Minh: Yes, we do! Tet is celebrated in January or February. It is a very important tradition.
+Linh: That sounds exciting! What happens at Tet?
 Minh: Many things! The streets are decorated with colorful lanterns and flowers. A big parade takes place in the city center. People wear beautiful costumes and dance to traditional music.
 Linh: Do you participate in the parade?
 Minh: Sometimes! But I enjoy watching the fireworks with my family. We also gather together and eat special food.
@@ -2979,14 +2979,14 @@ Linh: That\'s wonderful!',
             'questions' => [
                 0 => [
                     'type' => 'multiple_choice',
-                    'prompt' => 'When is Tết Festival celebrated?',
+                    'prompt' => 'When is Tet Festival celebrated?',
                     'options' => [
                         0 => 'January or February',
                         1 => 'March or April',
                         2 => 'December or January',
                     ],
                     'answer' => 'January or February',
-                    'explanation_vi' => 'Minh nói: \'Tết is celebrated in January or February\' (Tết được tổ chức vào tháng Một hoặc tháng Hai).',
+                    'explanation_vi' => 'Minh nói: \'Tet is celebrated in January or February\' (Tết được tổ chức vào tháng Một hoặc tháng Hai).',
                 ],
                 1 => [
                     'type' => 'multiple_choice',
@@ -3001,7 +3001,7 @@ Linh: That\'s wonderful!',
                 ],
                 2 => [
                     'type' => 'multiple_choice',
-                    'prompt' => 'What does Minh enjoy watching at Tết?',
+                    'prompt' => 'What does Minh enjoy watching at Tet?',
                     'options' => [
                         0 => 'The parade',
                         1 => 'The fireworks',
@@ -3022,7 +3022,7 @@ Linh: That\'s wonderful!',
         'writing' => [
             'title_en' => 'Writing about a Festival in Vietnam',
             'title_vi' => 'Viết về một lễ hội ở Việt Nam',
-            'instructions_en' => 'Write a short paragraph (50-80 words) about a festival celebrated in Vietnam. Use the present simple passive voice to describe what happens at the festival. You can choose Tết, Mid-Autumn Festival, or another Vietnamese festival you know.',
+            'instructions_en' => 'Write a short paragraph (50-80 words) about a festival celebrated in Vietnam. Use the present simple passive voice to describe what happens at the festival. You can choose Tet, Mid-Autumn Festival, or another Vietnamese festival you know.',
             'instructions_vi' => 'Viết một đoạn văn ngắn (50-80 từ) về một lễ hội được tổ chức ở Việt Nam. Sử dụng thể bị động ở hiện tại đơn để mô tả những gì xảy ra tại lễ hội. Bạn có thể chọn Tết, Tết Trung Thu hoặc một lễ hội Việt Nam khác mà bạn biết.',
             'passage' => null,
             'prompt_en' => 'Write about a Vietnamese festival. Include:
@@ -3477,7 +3477,7 @@ Linh: Wow! I love learning about these countries!',
             'title_vi' => 'Thời gian rảnh của Minh',
             'instructions_en' => 'Read the passage about Minh\'s hobbies and leisure activities. Then answer the questions below.',
             'instructions_vi' => 'Đọc đoạn văn về các sở thích và hoạt động rảnh rỗi của Minh. Sau đó trả lời các câu hỏi dưới đây.',
-            'passage' => 'Minh is a student in Hà Nội. In his free time, he enjoys playing sports very much. He loves playing football with his friends after school. He also likes watching films on weekends. Minh\'s favourite hobby is reading. He enjoys reading adventure stories and comic books. However, he hates doing homework! On Sundays, Minh prefers listening to music and drawing. He is interested in cooking too, and he enjoys making bánh mì and phở with his mother.',
+            'passage' => 'Minh is a student in Hanoi. In his free time, he enjoys playing sports very much. He loves playing football with his friends after school. He also likes watching films on weekends. Minh\'s favourite hobby is reading. He enjoys reading adventure stories and comic books. However, he hates doing homework! On Sundays, Minh prefers listening to music and drawing. He is interested in cooking too, and he enjoys making banh mi and pho with his mother.',
             'prompt_en' => null,
             'prompt_vi' => null,
             'min_words' => null,
@@ -3530,10 +3530,10 @@ Linh: Wow! I love learning about these countries!',
                 ],
                 4 => [
                     'type' => 'gap_fill',
-                    'prompt' => 'Minh enjoys making bánh mì and phở with his ___.',
+                    'prompt' => 'Minh enjoys making banh mi and pho with his ___.',
                     'options' => null,
                     'answer' => 'mother',
-                    'explanation_vi' => 'Đoạn văn nói \'he enjoys making bánh mì and phở with his mother.\'',
+                    'explanation_vi' => 'Đoạn văn nói \'he enjoys making banh mi and pho with his mother.\'',
                 ],
             ],
         ],
@@ -3619,26 +3619,26 @@ Minh: No, I dislike cooking. But I\'m interested in watching films on weekends.'
             'title_vi' => 'Cuộc sống ở nông thôn',
             'instructions_en' => 'Read the passage about life in the countryside. Then answer the questions below.',
             'instructions_vi' => 'Đọc đoạn văn về cuộc sống ở nông thôn. Sau đó trả lời các câu hỏi dưới đây.',
-            'passage' => 'Hạnh lives in a small village in the countryside near Hà Nội. Her lifestyle is very different from city life. The countryside is more peaceful and has fresher air compared to the city. There is less pollution here. Hạnh\'s family has a farm where they grow rice and vegetables. Every year, they harvest their crops in autumn. Life in the countryside is simpler than in the city, but the community is very strong. People help each other. However, the countryside has fewer facilities and is less convenient than the city. There are not many shops or schools nearby. Despite these challenges, Hạnh loves her peaceful life and fresh air.',
+            'passage' => 'Hanh lives in a small village in the countryside near Hanoi. Her lifestyle is very different from city life. The countryside is more peaceful and has fresher air compared to the city. There is less pollution here. Hanh\'s family has a farm where they grow rice and vegetables. Every year, they harvest their crops in autumn. Life in the countryside is simpler than in the city, but the community is very strong. People help each other. However, the countryside has fewer facilities and is less convenient than the city. There are not many shops or schools nearby. Despite these challenges, Hanh loves her peaceful life and fresh air.',
             'prompt_en' => null,
             'prompt_vi' => null,
             'min_words' => null,
             'questions' => [
                 0 => [
                     'type' => 'multiple_choice',
-                    'prompt' => 'Where does Hạnh live?',
+                    'prompt' => 'Where does Hanh live?',
                     'options' => [
-                        0 => 'In a small village in the countryside near Hà Nội',
-                        1 => 'In a big city in the center of Hà Nội',
+                        0 => 'In a small village in the countryside near Hanoi',
+                        1 => 'In a big city in the center of Hanoi',
                         2 => 'On a farm in the mountains',
                         3 => 'In a crowded neighborhood',
                     ],
-                    'answer' => 'In a small village in the countryside near Hà Nội',
-                    'explanation_vi' => 'Đoạn văn nói rõ \'Hạnh lives in a small village in the countryside near Hà Nội\'.',
+                    'answer' => 'In a small village in the countryside near Hanoi',
+                    'explanation_vi' => 'Đoạn văn nói rõ \'Hanh lives in a small village in the countryside near Hanoi\'.',
                 ],
                 1 => [
                     'type' => 'multiple_choice',
-                    'prompt' => 'What does Hạnh\'s family grow on their farm?',
+                    'prompt' => 'What does Hanh\'s family grow on their farm?',
                     'options' => [
                         0 => 'Only rice',
                         1 => 'Only vegetables',
@@ -3672,7 +3672,7 @@ Minh: No, I dislike cooking. But I\'m interested in watching films on weekends.'
                 ],
                 4 => [
                     'type' => 'gap_fill',
-                    'prompt' => 'Hạnh\'s family harvests their crops in ___.',
+                    'prompt' => 'Hanh\'s family harvests their crops in ___.',
                     'options' => null,
                     'answer' => 'autumn',
                     'explanation_vi' => 'Đoạn văn nói \'they harvest their crops in autumn\'.',
@@ -3970,12 +3970,12 @@ Bao gồm:
             ],
         ],
         'listening' => [
-            'title_en' => 'The Tày Ethnic Group',
+            'title_en' => 'The Tay Ethnic Group',
             'title_vi' => 'Dân tộc Tày',
-            'instructions_en' => 'Listen to the conversation about the Tày ethnic group. Answer the questions below.',
+            'instructions_en' => 'Listen to the conversation about the Tay ethnic group. Answer the questions below.',
             'instructions_vi' => 'Nghe cuộc trò chuyện về dân tộc Tày. Trả lời các câu hỏi dưới đây.',
-            'passage' => 'Linh: Hi Minh! Do you know about the Tày ethnic group?
-Minh: Yes! The Tày people live in northern Việt Nam. Their costumes are made from colorful fabric.
+            'passage' => 'Linh: Hi Minh! Do you know about the Tay ethnic group?
+Minh: Yes! The Tay people live in northern Viet Nam. Their costumes are made from colorful fabric.
 Linh: That\'s right. The embroidery on their clothes is very beautiful and unique.
 Minh: I agree. Their traditions are celebrated by the whole community during festivals.
 Linh: Their handicrafts are very distinctive. Baskets and cloth are woven by skilled workers.
@@ -3986,18 +3986,18 @@ Minh: Yes, and their heritage is preserved by young people today.',
             'questions' => [
                 0 => [
                     'type' => 'multiple_choice',
-                    'prompt' => 'Where do the Tày people live?',
+                    'prompt' => 'Where do the Tay people live?',
                     'options' => [
-                        0 => 'In southern Việt Nam',
-                        1 => 'In northern Việt Nam',
-                        2 => 'In central Việt Nam',
+                        0 => 'In southern Viet Nam',
+                        1 => 'In northern Viet Nam',
+                        2 => 'In central Viet Nam',
                     ],
-                    'answer' => 'In northern Việt Nam',
-                    'explanation_vi' => 'Minh nói \'The Tày people live in northern Việt Nam\' - dân tộc Tày sống ở miền bắc Việt Nam.',
+                    'answer' => 'In northern Viet Nam',
+                    'explanation_vi' => 'Minh nói \'The Tay people live in northern Viet Nam\' - dân tộc Tày sống ở miền bắc Việt Nam.',
                 ],
                 1 => [
                     'type' => 'multiple_choice',
-                    'prompt' => 'What are Tày costumes made from?',
+                    'prompt' => 'What are Tay costumes made from?',
                     'options' => [
                         0 => 'White fabric',
                         1 => 'Colorful fabric',
@@ -4008,7 +4008,7 @@ Minh: Yes, and their heritage is preserved by young people today.',
                 ],
                 2 => [
                     'type' => 'multiple_choice',
-                    'prompt' => 'Who preserves the Tày heritage?',
+                    'prompt' => 'Who preserves the Tay heritage?',
                     'options' => [
                         0 => 'Old people only',
                         1 => 'Young people today',
@@ -4029,7 +4029,7 @@ Minh: Yes, and their heritage is preserved by young people today.',
         'writing' => [
             'title_en' => 'Writing about an Ethnic Group\'s Traditions',
             'title_vi' => 'Viết về truyền thống của một dân tộc',
-            'instructions_en' => 'Write a short paragraph (50-80 words) about an ethnic group in Viet Nam. Use the present simple passive voice to describe how their costumes, handicrafts, or festivals are made or celebrated. You can write about the Tày, Thái, Muong, Hmong, or any ethnic group you know.',
+            'instructions_en' => 'Write a short paragraph (50-80 words) about an ethnic group in Viet Nam. Use the present simple passive voice to describe how their costumes, handicrafts, or festivals are made or celebrated. You can write about the Tay, Thai, Muong, Hmong, or any ethnic group you know.',
             'instructions_vi' => 'Viết một đoạn văn ngắn (50-80 từ) về một dân tộc ở Việt Nam. Sử dụng thể bị động ở hiện tại đơn để mô tả cách trang phục, thủ công mỹ nghệ hoặc lễ hội của họ được làm hoặc tổ chức. Bạn có thể viết về dân tộc Tày, Thái, Muong, Hmong hoặc bất kỳ dân tộc nào bạn biết.',
             'passage' => null,
             'prompt_en' => 'Write about one ethnic group in Viet Nam. Include:
@@ -4051,7 +4051,7 @@ Minh: Yes, and their heritage is preserved by young people today.',
             'title_vi' => 'Phong tục Tết ở Việt Nam',
             'instructions_en' => 'Read the passage about Tet traditions. Then answer the questions below.',
             'instructions_vi' => 'Đọc đoạn văn về phong tục Tết. Sau đó trả lời các câu hỏi dưới đây.',
-            'passage' => 'Tet is the most important festival in Vietnam. It is a lunar celebration when families gather together for reunion. During Tet, people should clean their homes and decorate with flowers. Children must respect their parents and grandparents by greeting them politely. Families ought to worship their ancestors and visit the pagoda. Many people prepare special food like bánh chưng and give lucky money to children. These customs and traditions must be passed down to the next generation. Tet helps Vietnamese people remember their culture and family values.',
+            'passage' => 'Tet is the most important festival in Vietnam. It is a lunar celebration when families gather together for reunion. During Tet, people should clean their homes and decorate with flowers. Children must respect their parents and grandparents by greeting them politely. Families ought to worship their ancestors and visit the pagoda. Many people prepare special food like chung cake and give lucky money to children. These customs and traditions must be passed down to the next generation. Tet helps Vietnamese people remember their culture and family values.',
             'prompt_en' => null,
             'prompt_vi' => null,
             'min_words' => null,
@@ -4608,7 +4608,7 @@ Shop assistant: Yes, you can. Here is your receipt.',
             'instructions_en' => 'Write a short dialogue between a customer and a shop assistant. Use the grammar points and vocabulary from this unit. Write 50-80 words.',
             'instructions_vi' => 'Viết một đoạn hội thoại ngắn giữa khách hàng và nhân viên cửa hàng. Sử dụng cấu trúc ngữ pháp và từ vựng từ bài học này. Viết 50-80 từ.',
             'passage' => null,
-            'prompt_en' => 'Imagine you are shopping for a new shirt at a clothing shop in Hà Nội. Write a dialogue where you:
+            'prompt_en' => 'Imagine you are shopping for a new shirt at a clothing shop in Hanoi. Write a dialogue where you:
 - Ask about the price and size of a shirt
 - Ask to try it on
 - Ask about the color or material
@@ -5406,7 +5406,7 @@ Minh: Yes, we pass down our knowledge to young people. We want to preserve this 
             'title_vi' => 'Cuộc sống thành thị so với cuộc sống nông thôn',
             'instructions_en' => 'Listen to the conversation between Linh and Minh about city life and country life. Then answer the questions below.',
             'instructions_vi' => 'Nghe cuộc hội thoại giữa Linh và Minh về cuộc sống thành thị và nông thôn. Sau đó trả lời các câu hỏi dưới đây.',
-            'passage' => 'Linh: Hi Minh! Do you like living in Hà Nội?
+            'passage' => 'Linh: Hi Minh! Do you like living in Hanoi?
 Minh: Yes, but it\'s more crowded and noisier than my village. The traffic is terrible.
 Linh: I agree. But the city has better education and more job opportunities.
 Minh: That\'s true. However, living in the city is more expensive. And there is more pollution.
@@ -5626,7 +5626,7 @@ Linh: You should drink more water. These habits will help you feel better!',
             'title_vi' => 'Những câu chuyện của bà tôi',
             'instructions_en' => 'Read the passage about a student\'s grandmother and her memories. Then answer the questions below.',
             'instructions_vi' => 'Đọc đoạn văn về bà của một học sinh và những ký ức của bà. Sau đó trả lời các câu hỏi dưới đây.',
-            'passage' => 'My grandmother often tells me about her childhood in Hà Nội. Back then, she used to walk to school every day, and she would play with her friends in the park after classes. Those were unforgettable memories for her. She says that life was different from nowadays. Her generation did not have computers or smartphones. They would spend time together more than young people do today. Nowadays, I compare my life with hers, and I see many changes. However, some traditions are similar. We still celebrate Tết together as a family, just like she did. My grandmother feels nostalgic when she remembers those old days.',
+            'passage' => 'My grandmother often tells me about her childhood in Hanoi. Back then, she used to walk to school every day, and she would play with her friends in the park after classes. Those were unforgettable memories for her. She says that life was different from nowadays. Her generation did not have computers or smartphones. They would spend time together more than young people do today. Nowadays, I compare my life with hers, and I see many changes. However, some traditions are similar. We still celebrate Tet together as a family, just like she did. My grandmother feels nostalgic when she remembers those old days.',
             'prompt_en' => null,
             'prompt_vi' => null,
             'min_words' => null,
@@ -5661,11 +5661,11 @@ Linh: You should drink more water. These habits will help you feel better!',
                     'options' => [
                         0 => 'Playing in the park',
                         1 => 'Walking to school',
-                        2 => 'Celebrating Tết together as a family',
+                        2 => 'Celebrating Tet together as a family',
                         3 => 'Using smartphones',
                     ],
-                    'answer' => 'Celebrating Tết together as a family',
-                    'explanation_vi' => 'Bài văn nói \'We still celebrate Tết together as a family, just like she did\' (chúng tôi vẫn tổ chức Tết cùng gia đình, giống như bà đã làm).',
+                    'answer' => 'Celebrating Tet together as a family',
+                    'explanation_vi' => 'Bài văn nói \'We still celebrate Tet together as a family, just like she did\' (chúng tôi vẫn tổ chức Tết cùng gia đình, giống như bà đã làm).',
                 ],
                 3 => [
                     'type' => 'true_false',
@@ -5691,12 +5691,12 @@ Linh: You should drink more water. These habits will help you feel better!',
             'title_vi' => 'Nhớ về Thời Thơ Ấu',
             'instructions_en' => 'Listen to the conversation between Linh and her grandmother. Answer the questions about what you hear.',
             'instructions_vi' => 'Nghe cuộc trò chuyện giữa Linh và bà của cô ấy. Trả lời các câu hỏi về những gì bạn nghe được.',
-            'passage' => 'Linh: Bà ơi, bà có nhớ về thời thơ ấu của bà không?
-Grandmother: Vâng, con. Tôi có rất nhiều ký ức đẹp. Hồi đó, tôi thường chơi với các bạn ở công viên mỗi ngày.
-Linh: Bà thường chơi những trò chơi gì?
-Grandmother: Tôi sẽ chơi nhảy dây và đá cầu. Những ký ức đó thật không thể quên được.
-Linh: Ngày nay khác hơn nhiều. Bây giờ trẻ em thường chơi trò chơi điện tử.
-Grandmother: Đúng vậy. Thế hệ của tôi và thế hệ của con rất khác nhau. Nhưng cả hai thế hệ đều có những truyền thống đẹp.',
+            'passage' => 'Linh: Grandma, do you remember your childhood?
+Grandmother: Yes, dear. I have a lot of beautiful memories. Back then, I used to play with my friends in the park every day.
+Linh: What games did you use to play?
+Grandmother: We used to play jump rope and shuttlecock kicking. Those memories are unforgettable.
+Linh: It\'s very different now. Nowadays, children often play video games.
+Grandmother: That\'s right. My generation and your generation are very different. But both generations have beautiful traditions.',
             'prompt_en' => null,
             'prompt_vi' => null,
             'min_words' => null,
@@ -5710,7 +5710,7 @@ Grandmother: Đúng vậy. Thế hệ của tôi và thế hệ của con rất 
                         2 => 'She used to stay at home and read books',
                     ],
                     'answer' => 'She used to play jump rope and shuttlecock every day',
-                    'explanation_vi' => 'Bà ngoại nói: \'Hồi đó, tôi thường chơi với các bạn ở công viên mỗi ngày\' và \'Tôi sẽ chơi nhảy dây và đá cầu.\'',
+                    'explanation_vi' => 'Bà nói: \'Back then, I used to play with my friends in the park every day.\' và \'We used to play jump rope and shuttlecock kicking.\'',
                 ],
                 1 => [
                     'type' => 'multiple_choice',
@@ -5721,7 +5721,7 @@ Grandmother: Đúng vậy. Thế hệ của tôi và thế hệ của con rất 
                         2 => 'They play traditional games with friends',
                     ],
                     'answer' => 'They play video games',
-                    'explanation_vi' => 'Linh nói: \'Ngày nay khác hơn nhiều. Bây giờ trẻ em thường chơi trò chơi điện tử.\'',
+                    'explanation_vi' => 'Linh nói: \'Nowadays, children often play video games.\' và bà đồng ý: \'That\'s right.\'',
                 ],
                 2 => [
                     'type' => 'multiple_choice',
@@ -5732,14 +5732,14 @@ Grandmother: Đúng vậy. Thế hệ của tôi và thế hệ của con rất 
                         2 => 'Similar to nowadays',
                     ],
                     'answer' => 'Unforgettable and beautiful',
-                    'explanation_vi' => 'Bà ngoại nói: \'Tôi có rất nhiều ký ức đẹp\' và \'Những ký ức đó thật không thể quên được.\'',
+                    'explanation_vi' => 'Bà nói: \'I have a lot of beautiful memories.\' và \'Those memories are unforgettable.\'',
                 ],
                 3 => [
                     'type' => 'gap_fill',
                     'prompt' => 'The grandmother\'s generation and Linh\'s generation are very ___ to each other.',
                     'options' => null,
                     'answer' => 'different',
-                    'explanation_vi' => 'Bà ngoại nói: \'Thế hệ của tôi và thế hệ của con rất khác nhau.\' (different = khác nhau)',
+                    'explanation_vi' => 'Bà nói: \'My generation and your generation are very different.\' (different = khác nhau)',
                 ],
             ],
         ],
@@ -5768,7 +5768,7 @@ Grandmother: Đúng vậy. Thế hệ của tôi và thế hệ của con rất 
             'title_vi' => 'Chuyến đi không thể quên của Linh',
             'instructions_en' => 'Read the passage about Linh\'s experience. Then answer the questions below.',
             'instructions_vi' => 'Đọc đoạn văn về trải nghiệm của Linh. Sau đó trả lời các câu hỏi dưới đây.',
-            'passage' => 'Last summer, Linh had an unforgettable adventure in Hạ Long Bay. Before she went there, she had never seen such a beautiful place. During her journey, she encountered many challenges. The boat had broken down before they reached the island, but Linh overcame her fear and helped the captain. Her achievement made a strong impression on everyone. The trip turned out to be thrilling and memorable. Now when Linh looks back on that experience, she does not regret anything. She reflects on how brave she was, and she feels proud of herself.',
+            'passage' => 'Last summer, Linh had an unforgettable adventure in Ha Long Bay. Before she went there, she had never seen such a beautiful place. During her journey, she encountered many challenges. The boat had broken down before they reached the island, but Linh overcame her fear and helped the captain. Her achievement made a strong impression on everyone. The trip turned out to be thrilling and memorable. Now when Linh looks back on that experience, she does not regret anything. She reflects on how brave she was, and she feels proud of herself.',
             'prompt_en' => null,
             'prompt_vi' => null,
             'min_words' => null,
@@ -5777,13 +5777,13 @@ Grandmother: Đúng vậy. Thế hệ của tôi và thế hệ của con rất 
                     'type' => 'multiple_choice',
                     'prompt' => 'Where did Linh go on her adventure?',
                     'options' => [
-                        0 => 'Hạ Long Bay',
-                        1 => 'Phú Quốc Island',
+                        0 => 'Ha Long Bay',
+                        1 => 'Phu Quoc Island',
                         2 => 'Da Nang',
                         3 => 'Nha Trang',
                     ],
-                    'answer' => 'Hạ Long Bay',
-                    'explanation_vi' => 'Đoạn văn nói rõ \'Linh had an unforgettable adventure in Hạ Long Bay\'.',
+                    'answer' => 'Ha Long Bay',
+                    'explanation_vi' => 'Đoạn văn nói rõ \'Linh had an unforgettable adventure in Ha Long Bay\'.',
                 ],
                 1 => [
                     'type' => 'multiple_choice',
@@ -5811,7 +5811,7 @@ Grandmother: Đúng vậy. Thế hệ của tôi và thế hệ của con rất 
                 ],
                 3 => [
                     'type' => 'true_false',
-                    'prompt' => 'Linh had seen Hạ Long Bay many times before her journey last summer.',
+                    'prompt' => 'Linh had seen Ha Long Bay many times before her journey last summer.',
                     'options' => [
                         0 => 'True',
                         1 => 'False',
@@ -5977,8 +5977,8 @@ Nowadays, Vietnamese lifestyle has changed a lot. Modern technology brings conve
             'title_vi' => 'Lối sống Việt xưa và nay',
             'instructions_en' => 'Listen to the conversation between Linh and her grandmother. Answer the questions below.',
             'instructions_vi' => 'Nghe cuộc trò chuyện giữa Linh và bà của cô ấy. Trả lời các câu hỏi dưới đây.',
-            'passage' => 'Linh: Bà ơi, lối sống xưa và nay có khác nhau không?
-Grandmother: Có chứ, con yêu. In the past, we used to work in agriculture every day. Nowadays, many people work in the city with modern technology.
+            'passage' => 'Linh: Grandma, is the way of life different now from the past?
+Grandmother: Of course, my dear. In the past, we used to work in agriculture every day. Nowadays, many people work in the city with modern technology.
 Linh: Compared to the past, is life better now?
 Grandmother: Yes, we have more convenience. Whereas in the past we valued community and customs very much, nowadays young people focus on their own life.
 Linh: So the values are different?
