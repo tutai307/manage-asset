@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Actions\Classrooms\TrimToPilotClasses;
 use Illuminate\Console\Command;
+use Throwable;
 
 /**
  * AM-061: keep only the trial classes and clear the practice history written for them, so
@@ -11,7 +12,8 @@ use Illuminate\Console\Command;
  *
  * Protect a student who really used the app with --keep=hs.username:2026-12-01 (nothing of theirs
  * from that day on is touched, and the account is never deleted) or --keep=hs.username (nothing of
- * theirs at all). Run it with --dry-run first: the figures are real, the changes are undone.
+ * theirs at all). Every run reports exactly what would go before it asks, by doing the whole job in
+ * a transaction it rolls back; --dry-run stops there.
  */
 class TrimToPilot extends Command
 {
@@ -24,15 +26,7 @@ class TrimToPilot extends Command
 
     public function handle(TrimToPilotClasses $trim): int
     {
-        $pilot = (array) config('school.pilot_classes');
         $dryRun = (bool) $this->option('dry-run');
-
-        if ($pilot === []) {
-            $this->error('No trial class in config/school.php: that would remove every class.');
-
-            return self::FAILURE;
-        }
-
         [$keep, $malformed] = $this->keep();
 
         if ($malformed !== []) {
@@ -41,50 +35,59 @@ class TrimToPilot extends Command
             return self::FAILURE;
         }
 
-        $this->line('Trial classes: '.implode(', ', $pilot));
+        $this->line('Trial classes: '.implode(', ', (array) config('school.pilot_classes')));
 
         foreach ($keep as $username => $from) {
             $this->line($from === null ? "Untouched: {$username}" : "Untouched from {$from}: {$username}");
         }
 
-        $warning = 'This deletes every class outside the trial with its students’ accounts, and the '
-            .'trial classes’ practice history. Continue?';
+        try {
+            // The whole job, rolled back: the figures below are what a real run would do.
+            $this->report($trim->handle($keep, dryRun: true));
 
-        if (! $dryRun && ! $this->option('force') && ! $this->confirm($warning)) {
-            $this->info('Nothing was changed.');
+            if ($dryRun) {
+                $this->warn('Dry run: nothing was changed.');
+
+                return self::SUCCESS;
+            }
+
+            if (! $this->option('force') && ! $this->confirm('Delete exactly this, for good?')) {
+                $this->info('Nothing was changed.');
+
+                return self::SUCCESS;
+            }
+
+            $trim->handle($keep);
+        } catch (Throwable $failure) {
+            $this->error($failure->getMessage());
 
             return self::FAILURE;
         }
 
-        $report = $trim->handle($keep, $dryRun);
+        $this->info('Done. Write the history again with: php artisan db:seed --class=SchoolActivitySeeder');
+        $this->info('Then: php artisan achievements:backfill, and php artisan cache:clear for the dashboards.');
 
+        return self::SUCCESS;
+    }
+
+    /**
+     * @param  array{classes: array<string, int>, students: int, teachers_without_class: int, orphan_accounts: int, history: array<string, int>, assignments: int, checks: int, kept: array<string, ?string>}  $report
+     */
+    private function report(array $report): void
+    {
         $this->table(
-            ['Class removed', 'Accounts deleted'],
+            ['Class to remove', 'Accounts to delete'],
             collect($report['classes'])->map(fn (int $count, string $name) => [$name, $count])->values()->all(),
         );
         $this->table(
-            ['Practice cleared', 'Rows'],
+            ['Practice to clear', 'Rows'],
             collect($report['history'])->map(fn (int $count, string $table) => [$table, $count])->values()->all(),
         );
 
-        $this->line("Student accounts deleted: {$report['students']}");
-        $this->line("Vocabulary checks: {$report['assignments']} assignments and {$report['checks']} checks removed");
-        $this->line("Teachers left without a class: {$report['teachers_without_class']}");
-
-        if ($report['unknown'] !== []) {
-            $this->warn('No account with this username: '.implode(', ', $report['unknown']));
-        }
-
-        if ($dryRun) {
-            $this->warn('Dry run: nothing was changed.');
-
-            return self::SUCCESS;
-        }
-
-        $this->info('Done. Write the history again with: php artisan db:seed --class=SchoolActivitySeeder');
-        $this->info('Then give the badges it earns with: php artisan achievements:backfill');
-
-        return self::SUCCESS;
+        $this->line("Student accounts to delete: {$report['students']}");
+        $this->line("Vocabulary checks: {$report['assignments']} assignments and {$report['checks']} checks to remove");
+        $this->line("Teachers to be left without a class, keeping their account: {$report['teachers_without_class']}");
+        $this->line("Closed accounts in no class, left as they are: {$report['orphan_accounts']}");
     }
 
     /**
@@ -98,9 +101,9 @@ class TrimToPilot extends Command
         $malformed = [];
 
         foreach ((array) $this->option('keep') as $option) {
-            [$username, $day] = array_pad(explode(':', (string) $option, 2), 2, null);
+            [$username, $day] = array_pad(explode(':', trim((string) $option), 2), 2, null);
 
-            if ($username === '' || ($day !== null && ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $day))) {
+            if ($username === '' || ($day !== null && ! $this->isDay($day))) {
                 $malformed[] = (string) $option;
 
                 continue;
@@ -110,5 +113,11 @@ class TrimToPilot extends Command
         }
 
         return [$keep, $malformed];
+    }
+
+    private function isDay(string $day): bool
+    {
+        return preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $day, $parts) === 1
+            && checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1]);
     }
 }

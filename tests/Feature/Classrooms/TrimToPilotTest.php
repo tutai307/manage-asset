@@ -80,12 +80,16 @@ class TrimToPilotTest extends TestCase
         ]);
     }
 
-    private function vocabularyCheck(string $title, Classroom $classroom): SkillExercise
+    /**
+     * A vocabulary check as SchoolActivitySeeder writes it, assigned to a class.
+     */
+    private function vocabularyCheck(int $unit, Classroom $classroom): SkillExercise
     {
         $exercise = SkillExercise::factory()->create([
             'owner_id' => $this->teacher->id,
             'skill' => SkillType::Language,
-            'title_en' => $title,
+            'title_en' => "Unit {$unit} vocabulary check",
+            'title_vi' => "Ôn từ vựng Unit {$unit}",
         ]);
 
         DB::table('assignments')->insert([
@@ -157,10 +161,17 @@ class TrimToPilotTest extends TestCase
         $real = $this->student('hs.phuong', $this->trial);
         $gone = $this->student('hs.roi', $this->outside);
 
-        $attempted = $this->vocabularyCheck('Unit 1 vocabulary check', $this->trial);
-        $untouched = $this->vocabularyCheck('Unit 3 vocabulary check', $this->trial);
-        $ofRemovedClass = $this->vocabularyCheck('Unit 2 vocabulary check', $this->outside);
+        $attempted = $this->vocabularyCheck(1, $this->trial);
+        $untouched = $this->vocabularyCheck(3, $this->trial);
+        $ofRemovedClass = $this->vocabularyCheck(2, $this->outside);
         $written = SkillExercise::factory()->create(['owner_id' => $this->teacher->id, 'title_en' => 'My own reading test']);
+        // A check the teacher wrote by hand: the seeder's English title, but not its Vietnamese one.
+        $byHand = SkillExercise::factory()->create([
+            'owner_id' => $this->teacher->id,
+            'skill' => SkillType::Language,
+            'title_en' => 'Unit 4 vocabulary check',
+            'title_vi' => 'Bài ôn từ tôi tự soạn',
+        ]);
 
         ExerciseAttempt::factory()->create(['user_id' => $real->id, 'skill_exercise_id' => $attempted->id, 'created_at' => self::LATER]);
         ExerciseAttempt::factory()->create(['user_id' => $gone->id, 'skill_exercise_id' => $ofRemovedClass->id, 'created_at' => self::EARLIER]);
@@ -173,28 +184,73 @@ class TrimToPilotTest extends TestCase
         $this->assertFalse(SkillExercise::query()->whereKey($untouched->id)->exists());
         $this->assertFalse(SkillExercise::query()->whereKey($ofRemovedClass->id)->exists());
         $this->assertTrue(SkillExercise::query()->whereKey($written->id)->exists(), 'A teacher’s own exercise is never removed.');
+        $this->assertTrue(SkillExercise::query()->whereKey($byHand->id)->exists(), 'Only the seeder’s own checks are matched.');
     }
 
     public function test_a_dry_run_changes_nothing(): void
     {
         $this->practice($this->student('hs.sinhra', $this->trial), self::EARLIER);
         $this->practice($this->student('hs.roi', $this->outside), self::EARLIER);
-        $this->vocabularyCheck('Unit 1 vocabulary check', $this->trial);
+        $this->vocabularyCheck(1, $this->trial);
         $before = $this->rowCounts();
 
         $this->artisan('school:trim-to-pilot', ['--dry-run' => true])
+            ->expectsOutputToContain('Accounts to delete')
             ->expectsOutputToContain('Dry run')
             ->assertSuccessful();
 
         $this->assertSame($before, $this->rowCounts());
     }
 
-    public function test_an_unknown_username_is_reported(): void
+    public function test_it_stops_before_anything_goes_when_a_protected_username_matches_no_account(): void
     {
-        $this->student('hs.sinhra', $this->trial);
+        $this->practice($this->student('hs.sinhra', $this->trial), self::EARLIER);
+        $this->student('hs.roi', $this->outside);
 
         $this->artisan('school:trim-to-pilot', ['--keep' => ['hs.khongco'], '--force' => true])
             ->expectsOutputToContain('hs.khongco')
-            ->assertSuccessful();
+            ->assertFailed();
+
+        $this->assertSame(1, DB::table('learning_days')->count());
+        $this->assertTrue(Classroom::query()->where('name', '6A')->exists());
+    }
+
+    public function test_it_stops_when_a_trial_class_answers_to_no_class_in_the_database(): void
+    {
+        config(['school.pilot_classes' => ['9G', '8A']]);
+        $this->practice($this->student('hs.sinhra', $this->trial), self::EARLIER);
+
+        $this->artisan('school:trim-to-pilot', ['--force' => true])
+            ->expectsOutputToContain('8A')
+            ->assertFailed();
+
+        $this->assertSame(1, DB::table('learning_days')->count());
+        $this->assertTrue(Classroom::query()->where('name', '6A')->exists());
+    }
+
+    public function test_it_stops_when_the_trial_has_no_class_at_all(): void
+    {
+        config(['school.pilot_classes' => []]);
+
+        $this->artisan('school:trim-to-pilot', ['--force' => true])->assertFailed();
+
+        $this->assertSame(2, Classroom::query()->count());
+    }
+
+    public function test_a_deleted_accounts_session_goes_with_it(): void
+    {
+        $leaving = $this->student('hs.roi', $this->outside);
+        DB::table('sessions')->insert([
+            'id' => 'session-of-a-pupil-who-leaves',
+            'user_id' => $leaving->id,
+            'ip_address' => '127.0.0.1',
+            'user_agent' => 'PHPUnit',
+            'payload' => '',
+            'last_activity' => time(),
+        ]);
+
+        $this->artisan('school:trim-to-pilot', ['--force' => true])->assertSuccessful();
+
+        $this->assertSame(0, DB::table('sessions')->count());
     }
 }

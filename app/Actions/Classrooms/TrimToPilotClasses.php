@@ -10,6 +10,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -22,9 +23,15 @@ use Throwable;
  * A protected account is never deleted either, even when its class is: it is simply left in no
  * class. Teacher accounts are always kept, even when no class is left for them.
  *
+ * Nothing is deleted until the whole job is known to be safe: an empty trial list, a trial class
+ * that no class in the database answers to, or a protected username that matches no account, each
+ * stop the job with nothing changed. Protection is held by account id, never by the spelling of a
+ * username, so a username given in another case protects the same records the account keeps.
+ *
  * A teacher's vocabulary check is kept while anything still points at it: the trial classes'
  * assignments are removed so the seeder can set them again on the trial's dates, and a check left
- * with neither an assignment nor an attempt goes with them.
+ * with neither an assignment nor an attempt goes with them. Only the seeder's own checks are
+ * matched, by the English and Vietnamese titles it writes, so a teacher's own work is never caught.
  */
 class TrimToPilotClasses
 {
@@ -41,27 +48,38 @@ class TrimToPilotClasses
     /**
      * @param  array<string, ?string>  $keep  username => the first day of that student's real practice
      * @param  bool  $dryRun  do the work, report it, then undo it
-     * @return array{classes: array<string, int>, students: int, teachers_without_class: int, history: array<string, int>, assignments: int, checks: int, kept: array<string, ?string>, unknown: list<string>}
+     * @return array{classes: array<string, int>, students: int, teachers_without_class: int, orphan_accounts: int, history: array<string, int>, assignments: int, checks: int, kept: array<string, ?string>}
+     *
+     * @throws RuntimeException when the job is not safe to run
      */
     public function handle(array $keep = [], bool $dryRun = false): array
     {
         $pilot = (array) config('school.pilot_classes');
 
+        if ($pilot === []) {
+            throw new RuntimeException('No trial class in config/school.php: that would remove every class.');
+        }
+
         DB::beginTransaction();
 
         try {
-            $pilotClasses = Classroom::query()->withArchived()->whereIn('name', $pilot)->pluck('id');
+            $pilotClasses = $this->pilotClasses($pilot);
             $pilotStudents = $this->studentsOf($pilotClasses);
-            $protected = User::query()->withTrashed()->whereIn('username', array_keys($keep))->get(['id', 'username']);
+            $protected = $this->protectedAccounts($keep);
 
             $report = [
-                ...$this->removeClassesOutsideTrial($pilot, $pilotStudents->pluck('id')->merge($protected->pluck('id'))),
-                ...$this->clearHistory($pilotStudents, $keep),
+                ...$this->removeClassesOutsideTrial($pilot, $pilotStudents->pluck('id')->merge(array_keys($protected))),
+                ...$this->clearHistory($pilotStudents, $protected),
                 ...$this->resetVocabularyChecks($pilotClasses),
-                'unknown' => array_values(array_diff(array_keys($keep), $protected->pluck('username')->all())),
                 'teachers_without_class' => User::query()
                     ->where('role', UserRole::Teacher->value)
                     ->whereDoesntHave('staffedClassrooms')
+                    ->count(),
+                // Students a teacher took out of a class earlier: outside the trial, but their
+                // account was closed rather than deleted, so this job leaves them as they are.
+                'orphan_accounts' => User::query()->onlyTrashed()
+                    ->where('role', UserRole::Student->value)
+                    ->whereDoesntHave('classrooms')
                     ->count(),
             ];
 
@@ -73,6 +91,63 @@ class TrimToPilotClasses
         }
 
         return $report;
+    }
+
+    /**
+     * The classes of this school year the trial names, refusing the job when one of them answers to
+     * no class: a trial class the list spells differently would otherwise be removed as an outsider.
+     *
+     * @param  list<string>  $pilot
+     * @return Collection<int, int>
+     */
+    private function pilotClasses(array $pilot): Collection
+    {
+        $classes = Classroom::query()->whereIn('name', $pilot)->pluck('id', 'name');
+        $found = $classes->keys()->map(fn (string $name) => mb_strtolower($name))->all();
+        $missing = array_values(array_filter($pilot, fn (string $name) => ! in_array(mb_strtolower($name), $found, true)));
+
+        if ($missing !== []) {
+            throw new RuntimeException('No class of this school year is named '.implode(', ', $missing)
+                .': check config/school.php against the class names in the database.');
+        }
+
+        return $classes->values();
+    }
+
+    /**
+     * The accounts to leave alone, as id => the first day of their real practice. Held by id, so a
+     * username in another case cannot protect the account from deletion while losing its history.
+     *
+     * @param  array<string, ?string>  $keep
+     * @return array<int, ?string>
+     */
+    private function protectedAccounts(array $keep): array
+    {
+        $wanted = [];
+        foreach ($keep as $username => $day) {
+            $wanted[mb_strtolower(trim($username))] = $day;
+        }
+
+        $accounts = [];
+        $found = [];
+
+        foreach (User::query()->withTrashed()->whereIn('username', array_keys($keep))->get(['id', 'username']) as $user) {
+            $key = mb_strtolower($user->username);
+
+            if (array_key_exists($key, $wanted)) {
+                $accounts[$user->id] = $wanted[$key];
+                $found[] = $key;
+            }
+        }
+
+        $unknown = array_values(array_diff(array_keys($wanted), $found));
+
+        if ($unknown !== []) {
+            throw new RuntimeException('No account has the username '.implode(', ', $unknown)
+                .': nothing was changed. Check the spelling of --keep.');
+        }
+
+        return $accounts;
     }
 
     /**
@@ -93,17 +168,17 @@ class TrimToPilotClasses
 
     /**
      * Classes outside the trial, with the accounts of the students they alone hold: a student who
-     * is also in a trial class keeps their account and only loses the class.
+     * is also in a trial class, and a protected student, keep their account and only lose the class.
      *
      * @param  list<string>  $pilot
-     * @param  Collection<int, int>  $keptAccounts  accounts to leave alone, class or no class
+     * @param  Collection<int, int>  $keptAccounts
      * @return array{classes: array<string, int>, students: int}
      */
     private function removeClassesOutsideTrial(array $pilot, Collection $keptAccounts): array
     {
         $keptIds = $keptAccounts->all();
         $classes = [];
-        $students = 0;
+        $deleted = [];
 
         $outside = Classroom::query()->withArchived()->withTrashed()->whereNotIn('name', $pilot)->get();
 
@@ -114,42 +189,48 @@ class TrimToPilotClasses
             foreach ($leaving as $student) {
                 // Practice, badges and conversations go with the account (cascading keys).
                 $student->forceDelete();
+                $deleted[] = $student->id;
             }
 
             // Takes the class lists, the staff duties and the class's assignments with it.
             $classroom->forceDelete();
 
             $classes[$classroom->nameWithYear()] = $leaving->count();
-            $students += $leaving->count();
         }
 
-        return ['classes' => $classes, 'students' => $students];
+        // Sessions have no foreign key, so a deleted account's last sign-in would otherwise keep
+        // its address and browser on record.
+        foreach (array_chunk($deleted, 500) as $chunk) {
+            DB::table('sessions')->whereIn('user_id', $chunk)->delete();
+        }
+
+        return ['classes' => $classes, 'students' => count($deleted)];
     }
 
     /**
      * The trial students' practice, minus what each protected student really did.
      *
      * @param  Collection<int, User>  $students
-     * @param  array<string, ?string>  $keep
+     * @param  array<int, ?string>  $protected
      * @return array{history: array<string, int>, kept: array<string, ?string>}
      */
-    private function clearHistory(Collection $students, array $keep): array
+    private function clearHistory(Collection $students, array $protected): array
     {
         $timezone = config('app.display_timezone');
         $kept = [];
         $groups = [];
 
         foreach ($students as $student) {
-            if (! array_key_exists($student->username, $keep)) {
+            if (! array_key_exists($student->id, $protected)) {
                 $groups['all'][] = $student->id;
 
                 continue;
             }
 
-            $kept[$student->username] = $keep[$student->username];
+            $kept[$student->username] = $protected[$student->id];
 
-            if ($keep[$student->username] !== null) {
-                $groups[$keep[$student->username]][] = $student->id;
+            if ($protected[$student->id] !== null) {
+                $groups[$protected[$student->id]][] = $student->id;
             }
         }
 
@@ -174,7 +255,8 @@ class TrimToPilotClasses
 
     /**
      * The trial classes' vocabulary checks: the assignment goes, so the seeder can set it again on
-     * the trial's dates, and the check itself only when nothing else points at it.
+     * the trial's dates, and the check itself only when nothing else points at it. Matched by both
+     * titles the seeder writes, so a check a teacher wrote by hand is left alone.
      *
      * @param  Collection<int, int>  $pilotClasses
      * @return array{assignments: int, checks: int}
@@ -185,6 +267,7 @@ class TrimToPilotClasses
             ->whereNotNull('owner_id')
             ->where('skill', SkillType::Language->value)
             ->where('title_en', 'like', 'Unit % vocabulary check')
+            ->where('title_vi', 'like', 'Ôn từ vựng Unit %')
             ->pluck('id');
 
         $assignments = DB::table('assignments')
