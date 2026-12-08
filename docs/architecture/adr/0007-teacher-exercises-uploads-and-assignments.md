@@ -84,6 +84,24 @@ The first runs found two prompt defects, both fixed and covered by tests:
   student has an attempt, so no results are lost. `DeleteTopic` follows the same rule for speaking
   lessons.
 
+### Amendment — 2026-12-08, answer keys
+
+The customer reported that questions were read correctly but answers were often wrong or not in
+the stored form. One call to a small model (`anthropic/claude-haiku-4.5`) both transcribed the
+test and guessed its key. Reading an upload is now two calls:
+
+1. **Transcribe** with `OPENROUTER_VISION_MODEL`, now `anthropic/claude-sonnet-5.5` by default. Each
+   question says whether its answer was copied from the test's own key (`answer_from_key`).
+2. **Work out the answers** with `OPENROUTER_ANSWER_MODEL` (default `anthropic/claude-sonnet-5.5`),
+   text only, with reasoning (`effort: medium`). It gets the transcribed questions and passage, never
+   the file, and returns an answer, a Vietnamese explanation and `sure` per question.
+
+Merging: the test's key wins, and is marked "Check this" if the answer model disagrees. Without a key
+the answer model's answer is used, marked if it was unsure. A key given as a letter ("B"), as "B. goes",
+or a word without its `[marks]` is stored as the option's exact text. If the second call fails, the
+transcription is kept and every unkeyed answer is marked. `OPENROUTER_VISION_TIMEOUT` is now 180 s and
+applies to each call. Sonnet costs twice Haiku 4.5 per token, and the second call adds its reasoning, so an upload costs several times more than before.
+
 ## Options considered
 
 - **Allow textbook pages too.** Rejected by the customer: it would break ADR-0005 and the entry's
@@ -98,5 +116,5 @@ The first runs found two prompt defects, both fixed and covered by tests:
 - Railway's filesystem is wiped on redeploy, so originals can disappear. The exercise is
   unaffected and the editor says the original is gone. Durable storage (S3 or a volume) is a
   later decision.
-- Each upload is one vision call. That is cheap per test but counts against the AI budget in
+- Each upload is two calls (see the 2026-12-08 amendment). That is still cheap per test but counts against the AI budget in
   discovery Session 15.

@@ -49,7 +49,7 @@ enum StudentLevel: string
     }
 
     /**
-     * Whether hints come with their Vietnamese meaning.
+     * Whether hints, and the companion's lines as subtitles, come with their Vietnamese meaning.
      */
     public function showsVietnameseHints(): bool
     {

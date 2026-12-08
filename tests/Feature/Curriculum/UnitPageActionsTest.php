@@ -16,6 +16,7 @@ use App\Models\SkillExercise;
 use App\Models\Topic;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -110,6 +111,8 @@ class UnitPageActionsTest extends TestCase
 
     public function test_a_student_calls_a_companion_from_the_units_speaking_card(): void
     {
+        // An Average student gets the opening line's Vietnamese subtitle.
+        Http::fake(['openrouter.ai/*' => Http::response(['choices' => [['message' => ['content' => 'Xin chào!']]]])]);
         $topic = Topic::factory()->create(['curriculum_unit_id' => $this->unit->id, 'status' => TopicStatus::Published]);
         $scenario = RoleplayScenario::factory()->for($topic)->create(['opening_line' => 'Hi! Welcome to our club.']);
         $student = User::factory()->student()->create();

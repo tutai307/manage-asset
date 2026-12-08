@@ -83,6 +83,7 @@ class GenerateSkillExercise
         - Use ONLY the unit's vocabulary and grammar point given below, plus words a student at this level already knows.
         - Write everything yourself. Never reproduce a text, exercise or recording from any textbook.
         - The setting is Vietnam: Vietnamese names, places, food, and dong for prices.
+        - English text uses English words only, never Vietnamese words: name Vietnamese things in English ("chess", "rice noodle soup", "Lunar New Year") and write names without Vietnamese accents ("Hanoi", "Tet").
         - Reply with JSON only, no markdown fence.
         PROMPT;
 

@@ -16,7 +16,7 @@ class ConversationMessage extends Model
 
     public const UPDATED_AT = null;
 
-    protected $fillable = ['conversation_id', 'role', 'content'];
+    protected $fillable = ['conversation_id', 'role', 'content', 'translation_vi'];
 
     protected function casts(): array
     {

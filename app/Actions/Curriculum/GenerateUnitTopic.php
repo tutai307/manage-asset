@@ -105,6 +105,7 @@ class GenerateUnitTopic
         - Sentences must be ones a student really says in that situation, at the level given.
         - Vietnamese must be natural, not word-by-word translation.
         - The setting is Vietnam: dong for prices, Vietnamese places and food.
+        - English text uses English words only, never Vietnamese words: name Vietnamese things in English ("chess", "rice noodle soup", "Lunar New Year") and write names without Vietnamese accents ("Hanoi", "Tet").
         - note_vi is null unless a short tip genuinely helps.
         PROMPT;
     }

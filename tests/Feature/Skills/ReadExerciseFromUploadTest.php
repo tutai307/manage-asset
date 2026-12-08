@@ -26,9 +26,19 @@ class ReadExerciseFromUploadTest extends TestCase
         Storage::fake('local');
     }
 
-    private function fakeReading(array $payload): void
+    private function reply(array $payload): array
     {
-        Http::fake(['openrouter.ai/*' => Http::response(['choices' => [['message' => ['content' => json_encode($payload)]]]])]);
+        return ['choices' => [['message' => ['content' => json_encode($payload)]]]];
+    }
+
+    /**
+     * The first call transcribes the test; the second works out its answers.
+     */
+    private function fakeReading(array $payload, ?array $answers = null): void
+    {
+        Http::fake(['openrouter.ai/*' => Http::sequence()
+            ->push($this->reply($payload))
+            ->push($this->reply($answers ?? $this->solvedTest()))]);
     }
 
     private function readTest(): array
@@ -38,18 +48,43 @@ class ReadExerciseFromUploadTest extends TestCase
             'instructions_en' => 'Answer all questions.', 'instructions_vi' => 'Làm tất cả các câu.',
             'passage' => null,
             'questions' => [
-                ['type' => 'multiple_choice', 'prompt' => 'She ___ to school every day.', 'options' => ['A. go', 'B. goes', 'C. going'], 'answer' => 'goes', 'needs_check' => false],
-                ['type' => 'pronunciation', 'prompt' => 'Choose the word with a different sound.', 'options' => ['b[oo]k', 'l[oo]k', 'f[oo]d'], 'answer' => 'f[oo]d', 'needs_check' => false],
-                ['type' => 'reorder', 'prompt' => 'school / go / I / to', 'answer' => 'I go to school', 'needs_check' => false],
+                ['type' => 'multiple_choice', 'prompt' => 'She ___ to school every day.', 'options' => ['A. go', 'B. goes', 'C. going'], 'answer' => 'goes', 'answer_from_key' => true, 'needs_check' => false],
+                ['type' => 'pronunciation', 'prompt' => 'Choose the word with a different sound.', 'options' => ['b[oo]k', 'l[oo]k', 'f[oo]d'], 'answer' => 'f[oo]d', 'answer_from_key' => true, 'needs_check' => false],
+                ['type' => 'reorder', 'prompt' => 'school / go / I / to', 'answer' => 'I go to school', 'answer_from_key' => true, 'needs_check' => false],
                 // The model's answer is not among its options: kept, but marked for the teacher.
-                ['type' => 'multiple_choice', 'prompt' => 'He ___ a doctor.', 'options' => ['is', 'are'], 'answer' => 'am', 'needs_check' => false],
+                ['type' => 'multiple_choice', 'prompt' => 'He ___ a doctor.', 'options' => ['is', 'are'], 'answer' => 'am', 'answer_from_key' => true, 'needs_check' => false],
                 // An underlined-part question whose options lost their [marks].
-                ['type' => 'pronunciation', 'prompt' => 'Choose the word whose underlined part is pronounced differently.', 'options' => ['hat', 'cake', 'map'], 'answer' => 'cake', 'needs_check' => false],
+                ['type' => 'pronunciation', 'prompt' => 'Choose the word whose underlined part is pronounced differently.', 'options' => ['hat', 'cake', 'map'], 'answer' => 'cake', 'answer_from_key' => true, 'needs_check' => false],
                 ['type' => 'crossword', 'prompt' => 'Fill in the crossword'],
             ],
             'skipped' => ['Part D: listen to the recording (no script)'],
             'looks_like_textbook' => false,
         ];
+    }
+
+    private function solvedTest(): array
+    {
+        return ['answers' => [
+            ['n' => 1, 'answer' => 'goes', 'sure' => true],
+            ['n' => 2, 'answer' => 'f[oo]d', 'sure' => true],
+            ['n' => 3, 'answer' => 'I go to school.', 'sure' => true],
+            ['n' => 4, 'answer' => 'is', 'sure' => true],
+            ['n' => 5, 'answer' => 'cake', 'sure' => true],
+        ]];
+    }
+
+    /**
+     * A test with no answer key: every answer comes from the solver.
+     */
+    private function unkeyedTest(): array
+    {
+        return [...$this->readTest(), 'passage' => 'Lan lives in Hue. She walks to school.', 'questions' => [
+            ['type' => 'multiple_choice', 'prompt' => 'She ___ to school every day.', 'options' => ['A. go', 'B. goes', 'C. going'], 'answer' => 'go', 'answer_from_key' => false],
+            ['type' => 'true_false', 'prompt' => 'Lan lives in Hanoi.', 'answer' => 'True', 'answer_from_key' => false],
+            ['type' => 'pronunciation', 'prompt' => 'Choose the word with a different sound.', 'options' => ['b[oo]k', 'l[oo]k', 'f[oo]d'], 'answer' => 'b[oo]k', 'answer_from_key' => false],
+            ['type' => 'rewrite', 'prompt' => 'My bag is lighter than your bag. (Your bag is ...)', 'answer' => 'Your bag is heavy.', 'answer_from_key' => false],
+            ['type' => 'gap_fill', 'prompt' => 'They ___ (play) football now.', 'answer' => 'play', 'answer_from_key' => false],
+        ]];
     }
 
     private function upload(User $teacher, array $files, bool $confirm = true)
@@ -110,6 +145,85 @@ class ReadExerciseFromUploadTest extends TestCase
                 && ! str_contains($body, 'gv.nguyenthihoa')
                 && ! str_contains($body, 'de.png');
         });
+        Http::assertSentCount(2);
+        Http::assertNotSent(function (Request $request) {
+            $body = json_encode($request->data(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+            return str_contains($body, 'Nguyễn Thị Hoa') || str_contains($body, 'gv.nguyenthihoa') || str_contains($body, 'de.png');
+        });
+    }
+
+    public function test_answers_the_test_does_not_print_are_worked_out_by_the_stronger_model(): void
+    {
+        config(['services.openrouter.vision_model' => 'vision/model', 'services.openrouter.answer_model' => 'answer/model']);
+        $this->fakeReading($this->unkeyedTest(), ['answers' => [
+            // A letter, as a key gives it, becomes the option's text.
+            ['n' => 1, 'answer' => 'B', 'explanation_vi' => 'Chủ ngữ số ít, thì hiện tại đơn.', 'sure' => true],
+            ['n' => 2, 'answer' => 'F', 'sure' => true],
+            // The word without its [marks] still means the option.
+            ['n' => 3, 'answer' => 'food', 'sure' => true],
+            ['n' => 4, 'answer' => 'Your bag is heavier than my bag.', 'accepted_answers' => ['heavier than my bag'], 'sure' => true],
+            ['n' => 5, 'answer' => 'are playing', 'sure' => false],
+        ]]);
+
+        $this->upload(User::factory()->englishTeacher()->create(), [UploadedFile::fake()->image('de.jpg')])
+            ->call('readUpload')
+            ->assertHasNoErrors();
+
+        [$choice, $statement, $sound, $rewrite, $gap] = SkillExercise::with('questions')->sole()->questions->all();
+
+        $this->assertSame('goes', $choice->answer);
+        $this->assertFalse($choice->needs_check);
+        $this->assertSame('Chủ ngữ số ít, thì hiện tại đơn.', $choice->explanation_vi);
+        $this->assertSame('False', $statement->answer);
+        $this->assertSame('f[oo]d', $sound->answer);
+        $this->assertFalse($sound->needs_check);
+        $this->assertSame('Your bag is heavier than my bag.', $rewrite->answer);
+        $this->assertContains('heavier than my bag', $rewrite->accepted_answers);
+        $this->assertSame('are playing', $gap->answer);
+        $this->assertTrue($gap->needs_check, 'an answer the solver was unsure of is marked');
+
+        Http::assertSent(function (Request $request) {
+            $body = json_encode($request->data(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+            return $request['model'] === 'answer/model'
+                && $request['reasoning']['effort'] === 'medium'
+                && ! isset($request['temperature'])
+                && str_contains($body, 'Lan lives in Hue.')
+                && str_contains($body, 'Options: go | goes | going')
+                && ! str_contains($body, 'base64');
+        });
+    }
+
+    public function test_a_key_the_stronger_model_disagrees_with_is_kept_but_marked(): void
+    {
+        $this->fakeReading($this->readTest(), ['answers' => [
+            ['n' => 1, 'answer' => 'going', 'sure' => true],
+            ['n' => 2, 'answer' => 'f[oo]d', 'sure' => true],
+        ]]);
+
+        $this->upload(User::factory()->englishTeacher()->create(), [UploadedFile::fake()->image('de.jpg')])->call('readUpload');
+
+        [$choice, $sound] = SkillExercise::with('questions')->sole()->questions->all();
+        $this->assertSame('goes', $choice->answer, "the test's own key wins");
+        $this->assertTrue($choice->needs_check);
+        $this->assertFalse($sound->needs_check);
+    }
+
+    public function test_when_the_answers_cannot_be_worked_out_the_transcription_still_stands_with_its_guesses_marked(): void
+    {
+        Http::fake(['openrouter.ai/*' => Http::sequence()
+            ->push($this->reply($this->unkeyedTest()))
+            ->push([], 503)]);
+
+        $this->upload(User::factory()->englishTeacher()->create(), [UploadedFile::fake()->image('de.jpg')])
+            ->call('readUpload')
+            ->assertHasNoErrors();
+
+        $questions = SkillExercise::with('questions')->sole()->questions;
+        $this->assertCount(5, $questions);
+        $this->assertSame('go', $questions[0]->answer);
+        $this->assertTrue($questions->every->needs_check);
     }
 
     public function test_the_photo_is_re_encoded_without_its_metadata_and_shrunk(): void
