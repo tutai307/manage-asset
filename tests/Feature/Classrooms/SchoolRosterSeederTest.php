@@ -28,6 +28,9 @@ class SchoolRosterSeederTest extends TestCase
 
         $this->folder = storage_path('framework/testing/roster-'.uniqid());
         File::ensureDirectoryExists($this->folder.'/rosters');
+
+        // The classes this test works with are the trial's; one test narrows the trial again.
+        config(['school.pilot_classes' => ['6A', '6B', '6C', '7A', '7B', '8C', '9G']]);
     }
 
     protected function tearDown(): void
@@ -170,6 +173,19 @@ class SchoolRosterSeederTest extends TestCase
         $this->assertSame(1, User::query()->where('name', 'Cô Giáo Một')->count());
         $this->assertFalse(User::query()->where('name', 'Cô Không Lớp')->exists());
         $this->assertStringContainsString('gv.cochunhiem', File::get(File::glob($this->folder.'/roster-accounts-*.csv')[0]));
+    }
+
+    public function test_a_class_outside_the_trial_is_not_read(): void
+    {
+        config(['school.pilot_classes' => ['9G']]);
+        $this->classList($this->folder.'/rosters/6A.xlsx', '6A', ['Học Sinh Một'], 'Cô Giáo Một');
+        $this->classList($this->folder.'/rosters/9G.xlsx', '9G', ['Học Sinh Hai']);
+
+        $this->seedRoster();
+
+        $this->assertSame(['9G'], Classroom::query()->pluck('name')->all());
+        $this->assertSame(['Học Sinh Hai'], User::query()->where('role', UserRole::Student->value)->pluck('name')->all());
+        $this->assertFalse(User::query()->where('name', 'Cô Giáo Một')->exists());
     }
 
     public function test_without_class_lists_nothing_happens(): void

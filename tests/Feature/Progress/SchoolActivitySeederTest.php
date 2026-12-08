@@ -42,6 +42,8 @@ class SchoolActivitySeederTest extends TestCase
         $this->folder = storage_path('framework/testing/activity-'.uniqid());
         File::ensureDirectoryExists($this->folder);
 
+        config(['school.pilot_classes' => ['6A']]);
+
         $this->teacher = User::factory()->teacher()->create();
         $this->classroom = Classroom::factory()->taughtBy($this->teacher)->create(['name' => '6A', 'grade' => 6]);
         RoleplayScenario::factory()->create(['title_en' => 'Ordering at a noodle shop', 'topic_id' => Topic::factory()->create()->id]);
@@ -163,7 +165,7 @@ class SchoolActivitySeederTest extends TestCase
 
         foreach (ExerciseAttempt::query()->with('exercise.questions')->get() as $attempt) {
             $local = $attempt->created_at->setTimezone($timezone);
-            $this->assertTrue($local->betweenIncluded(SchoolActivitySeeder::START, '2026-12-06 23:59:59'));
+            $this->assertTrue($local->betweenIncluded(SchoolActivitySeeder::start(), '2026-12-06 23:59:59'));
             $this->assertContains($local->toDateString(), $days[$attempt->user_id]);
             $this->assertNotSame('writing', $attempt->exercise->skill->value);
 
@@ -200,6 +202,19 @@ class SchoolActivitySeederTest extends TestCase
             $this->assertTrue($check->attempts()->get()->every(fn ($attempt) => $attempt->created_at->gte(CarbonImmutable::parse($opens, 'UTC')->startOfDay())));
         }
         $this->assertGreaterThan(0, ExerciseAttempt::query()->whereIn('skill_exercise_id', $checks->pluck('id'))->count());
+    }
+
+    public function test_a_class_outside_the_trial_gets_no_history(): void
+    {
+        $this->students(['Học Sinh Một']);
+        $this->scoreSheet(['Học Sinh Một' => 8.0]);
+        config(['school.pilot_classes' => ['9G']]);
+
+        $this->seedActivity();
+
+        $this->assertSame(0, DB::table('learning_days')->count());
+        $this->assertSame(0, DB::table('exercise_attempts')->count());
+        $this->assertSame(0, DB::table('conversations')->count());
     }
 
     public function test_running_again_changes_nothing(): void
