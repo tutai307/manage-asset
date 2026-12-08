@@ -4,34 +4,34 @@
         <span class="text-base font-bold learn:font-black learn:text-brand-700">{{ __('common.app_name') }}</span>
     </a>
 
-    <h1 class="page-title">{{ __($staff ? 'auth.staff_welcome' : 'auth.welcome') }}</h1>
-    <p class="mt-1.5 text-sm text-ink-muted">{{ __($staff ? 'auth.staff_tagline' : 'auth.tagline') }}</p>
+    <h1 class="page-title text-3xl">{{ __($staff ? 'auth.staff_welcome' : 'auth.welcome') }}</h1>
+    <p class="mt-2 text-base text-ink-muted">{{ __($staff ? 'auth.staff_tagline' : 'auth.tagline') }}</p>
 
     <form wire:submit="login" class="mt-8 space-y-5">
         <div>
-            <label for="username" class="mb-1.5 block text-sm font-medium">{{ __('auth.username') }}</label>
-            <input wire:model="username" id="username" type="text" autocomplete="username" autofocus placeholder="{{ $staff ? 'gv.giaovien' : 'hs.nguyenvanan' }}" class="form-input">
+            <label for="username" class="mb-1.5 block text-base font-medium">{{ __('auth.username') }}</label>
+            <input wire:model="username" id="username" type="text" autocomplete="username" autofocus placeholder="{{ $staff ? 'gv.giaovien' : 'hs.nguyenvanan' }}" class="form-input py-2.5 text-base">
             @error('username') <p class="mt-1.5 text-sm text-bad">{{ $message }}</p> @enderror
         </div>
 
         <div>
-            <label for="password" class="mb-1.5 block text-sm font-medium">{{ __('auth.password_label') }}</label>
-            <input wire:model="password" id="password" type="password" autocomplete="current-password" class="form-input">
+            <label for="password" class="mb-1.5 block text-base font-medium">{{ __('auth.password_label') }}</label>
+            <input wire:model="password" id="password" type="password" autocomplete="current-password" class="form-input py-2.5 text-base">
             @error('password') <p class="mt-1.5 text-sm text-bad">{{ $message }}</p> @enderror
         </div>
 
-        <label class="flex items-center gap-2 text-sm text-ink-muted">
+        <label class="flex items-center gap-2 text-base text-ink-muted">
             <input wire:model="remember" type="checkbox" class="size-4 accent-brand-600">
             {{ __('auth.remember') }}
         </label>
 
-        <button type="submit" wire:loading.attr="disabled" wire:target="login" class="btn-primary w-full learn:py-3.5 learn:text-base">
+        <button type="submit" wire:loading.attr="disabled" wire:target="login" class="btn-primary w-full py-3 text-base learn:py-3.5">
             <span wire:loading.remove wire:target="login">{{ __('auth.sign_in') }}</span>
             <span wire:loading wire:target="login">{{ __('auth.signing_in') }}</span>
         </button>
     </form>
 
-    <div class="mt-6 space-y-2 border-t border-line pt-5 text-sm text-ink-muted">
+    <div class="mt-6 space-y-2 border-t border-line pt-5 text-base text-ink-muted">
         <a href="{{ route($staff ? 'login' : 'login.staff') }}" class="inline-block font-medium text-brand-700 hover:underline">
             {{ __($staff ? 'auth.go_student_login' : 'auth.go_staff_login') }}
         </a>

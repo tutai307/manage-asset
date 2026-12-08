@@ -25,5 +25,13 @@ return [
         'Nhập vai tình huống thật với trợ lý AI, do giáo viên chọn nội dung',
         'Nghe phát âm từng câu ngay trên trình duyệt',
     ],
+    'staff_hero_title' => 'Quản lý lớp học tiếng Anh, gọn trong một chỗ',
+    'staff_hero_points' => [
+        ['title' => 'Lớp học và bài giao', 'text' => 'Giao bài cho từng lớp, đặt hạn nộp và xem điểm từng em.'],
+        ['title' => 'Soạn bài nhanh với AI', 'text' => 'Quét đề từ ảnh hoặc PDF, hoặc để AI soạn nháp; thầy cô kiểm tra trước khi giao.'],
+        ['title' => 'Bám sát chương trình', 'text' => 'Nội dung theo từng bài của Tiếng Anh 6–9 Global Success.'],
+        ['title' => 'Theo dõi tiến bộ', 'text' => 'Thống kê luyện tập theo lớp, theo bài và theo từng học sinh.'],
+    ],
+    'staff_hero_footer' => 'Dành cho giáo viên tiếng Anh và ban giám hiệu.',
     'sample_label' => 'Ví dụ hội thoại',
 ];

@@ -56,32 +56,38 @@
 
                 </section>
             @else
-                {{-- Staff: what the product does, in words, on a quiet surface. --}}
-                <section class="hidden flex-col justify-between border-r border-line bg-surface p-12 lg:flex">
-                    <a href="{{ route('landing') }}" class="flex w-fit items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
-                        <x-logo-mark class="size-7" />
-                        <span class="text-sm font-semibold">{{ __('common.app_name') }}</span>
+                {{-- Staff: what the work interface does for a teacher, on a solid colour block. --}}
+                <section class="hidden flex-col justify-between bg-brand-700 p-12 text-white lg:flex xl:p-16">
+                    <a href="{{ route('landing') }}" class="flex w-fit items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                        <x-logo-mark inverse class="size-11" />
+                        <span class="text-xl font-bold">{{ __('common.app_name') }}</span>
                     </a>
 
-                    <div class="max-w-sm">
-                        <h2 class="text-2xl leading-snug font-semibold text-balance">{{ __('auth.hero_title') }}</h2>
-                        <ol class="mt-6 space-y-3 text-sm text-ink-muted">
-                            @foreach ([0, 1, 2] as $i)
-                                <li class="flex gap-3">
-                                    <span class="w-4 shrink-0 font-semibold text-ink tabular-nums">{{ $i + 1 }}</span>
-                                    {{ __("auth.hero_points.{$i}") }}
+                    <div class="max-w-lg">
+                        <h2 class="text-4xl leading-tight font-bold text-balance">{{ __('auth.staff_hero_title') }}</h2>
+                        <ul class="mt-10 space-y-6">
+                            @foreach (['users', 'sparkles', 'book', 'chart'] as $i => $icon)
+                                <li class="flex gap-4">
+                                    <span class="grid size-11 shrink-0 place-items-center rounded-lg bg-brand-600 text-white">
+                                        <x-icon :name="$icon" class="size-6" />
+                                    </span>
+                                    <span>
+                                        <span class="block text-lg font-semibold">{{ __("auth.staff_hero_points.{$i}.title") }}</span>
+                                        <span class="mt-0.5 block text-base text-brand-100">{{ __("auth.staff_hero_points.{$i}.text") }}</span>
+                                    </span>
                                 </li>
                             @endforeach
-                        </ol>
+                        </ul>
                     </div>
 
+                    <p class="text-base text-brand-200">{{ __('auth.staff_hero_footer') }}</p>
                 </section>
             @endif
 
             {{-- The form --}}
             <main class="relative flex items-center justify-center px-4 py-12">
                 <x-locale-switcher class="absolute top-4 right-4" />
-                <div class="w-full max-w-sm">
+                <div class="w-full max-w-md">
                     {{ $slot }}
                 </div>
             </main>
