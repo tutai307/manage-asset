@@ -80,6 +80,7 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | 62 | AM-058 | Correct answer keys for uploaded tests | Story | Must | 3 | In Sprint |
 | 63 | AM-059 | The companion speaks English only, with a Vietnamese subtitle for lower levels | Bug | Must | 3 | In Sprint |
 | 64 | AM-060 | A full staff sign-in page with readable text | Story | Should | 1 | In Sprint |
+| 65 | AM-061 | The trial runs in four classes, with practice history from July | Chore | Must | 3 | In Sprint |
 
 ---
 
@@ -92,7 +93,7 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | AM-E03 | AI conversation practice | AM-T01, AM-005, AM-T02, AM-006, AM-007, AM-008, AM-024, AM-025 |
 | AM-E04 | AI content authoring with teacher approval | AM-009, AM-010 |
 | AM-E05 | Review and progress | AM-011, AM-012 |
-| AM-E06 | Trial and evidence | AM-013 |
+| AM-E06 | Trial and evidence | AM-013, AM-061 |
 | AM-E07 | Syllabus-aligned practice (Global Success 6–9) | AM-016, AM-017, AM-022, AM-018, AM-019, AM-020, AM-023, AM-026, AM-027, AM-028, AM-029, AM-035, AM-042, AM-052, AM-058 |
 | AM-E08 | Tests and exams | AM-021 |
 | AM-E09 | Public presence | AM-033, AM-034 |
@@ -1285,6 +1286,9 @@ Scenario: run once
 @assumption The customer chose to keep this history on production as part of the real record, with
 no removal command (Session 28). The mark is read only to shape the history and is not stored.
 
+Superseded in part by **AM-061** (Session 31): the history starts on 1 July 2026 and covers the
+trial classes only, and `school:trim-to-pilot` removes what falls outside them.
+
 ### AM-050 — More dashboard charts: trend, units, practice vs mark, timing, grades
 
 **Epic:** AM-E12 · **Status:** In Sprint · **Priority:** Must · **SP:** 5 · **Source:** customer request, 2026-12-07 (Session 28)
@@ -1541,3 +1545,45 @@ Scenario: the staff sign-in page
 Scenario: readable sign-in form
   Then the form's labels, inputs, button and links use the base text size on both sign-in pages
 ```
+
+### AM-061 — The trial runs in four classes, with practice history from July
+
+**Epic:** AM-E06 · **Status:** In Sprint · **Priority:** Must · **SP:** 3 · **Source:** customer request, 2026-12-08 (Session 31)
+
+As the school preparing the competition entry, I want the data to show the trial as it really ran —
+four classes, one in each grade, from July 2026 until today — so that every figure a judge sees
+belongs to the trial.
+
+```gherkin
+Scenario: the trial classes
+  Given the trial classes are 6D, 7C, 8A and 9G
+  When the class lists are read from the school's score sheets
+  Then only those four classes become classes with student accounts
+  And no practice history is written for a class outside the trial
+
+Scenario: the trial's dates
+  When the practice history is written
+  Then nothing is dated before 1 July 2026, the day the trial started, or after yesterday
+
+Scenario: trimming what is already there
+  Given classes outside the trial exist with a generated practice history
+  When `php artisan school:trim-to-pilot` runs
+  Then those classes go, with the accounts of the students they alone hold
+  And the trial classes' practice is cleared, so the seeder can write it again in one pass
+  And every teacher account is kept, class or no class
+
+Scenario: real practice is never lost
+  Given a student has really used the app
+  When the command names them with --keep=username:the day their practice began
+  Then no record of theirs from that day on is touched, and their account is never deleted
+  And --dry-run reports exactly what would go and changes nothing
+  And without --force the command asks before it changes anything
+```
+
+The trial classes and the first day of the trial live in `config/school.php`, so changing them there
+changes what both seeders read. A student protected with `--keep` is named on the command line only:
+no pupil's name or username belongs in this repository.
+
+@assumption The history uses the first-term units of each student's current grade across the whole
+trial, the July–August holiday included: what the trial shows is the practice, not which unit the
+class sat on in the summer.

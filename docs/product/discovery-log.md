@@ -591,3 +591,19 @@ student who already qualifies for several badges at launch sees one summary inst
 
 **Backlog impact:** AM-057 in epic AM-E12.
 
+## 2026-12-08 — Session 31: the trial's four classes
+
+**Request:** put the production data right — keep classes 6D, 7C, 8A and 9G, the trial classes, with
+their data running from July to today.
+
+**Decisions (customer):**
+- The trial is four classes, one in each grade: 6D, 7C, 8A, 9G. Every other class is removed from
+  production, with the accounts of the students only it holds; teacher accounts stay.
+- The practice history starts on 1 July 2026 and runs to yesterday. It is cleared and written again
+  in one pass, so one draw covers the whole trial instead of two that meet on 1 October.
+- One student in 9G has really used the app. Her records are protected: nothing of hers from the
+  first day of her own practice on is touched, and her account is never deleted. She is named on the
+  command line (`--keep`), never in this repository.
+
+**Backlog impact:** AM-061 created under AM-E06; AM-049 superseded in part (its start date and its
+"no removal command" assumption).

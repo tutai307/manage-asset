@@ -22,6 +22,9 @@ use ZipArchive;
  * language sheet naming its teacher ("Môn học: NGOẠI NGỮ 1 - GV: …"). Homeroom teachers come from
  * any .docx in the same folder holding a table with a "Giáo viên chủ nhiệm" and a "Lớp" column.
  *
+ * Only the trial classes in config('school.pilot_classes') are read: a sheet for any other class
+ * is skipped, so no pupil outside the trial is given an account (AM-061).
+ *
  * The sheets hold personal data, so they live only in docs/customer-data/ (gitignored) and are
  * never copied into the code. Only full names and classes are kept: the ministry ID, date of
  * birth, gender, marks, comments and other subjects' teachers in the sheets are not read (the
@@ -40,6 +43,7 @@ class SchoolRosterSeeder extends Seeder
     {
         $path = $this->path ?? base_path('docs/customer-data/rosters');
         $files = File::isDirectory($path) ? File::glob($path.'/*.xlsx') : [];
+        $pilot = (array) config('school.pilot_classes');
 
         if ($files === []) {
             $this->command?->info("No class lists in {$path}: school roster skipped.");
@@ -48,10 +52,17 @@ class SchoolRosterSeeder extends Seeder
         }
 
         $created = [];
+        $imported = 0;
 
         foreach ($files as $file) {
             ['class' => $name, 'students' => $students, 'englishTeacher' => $teacherName] = $this->readClassList($file);
             $grade = (int) $name[0];
+
+            if (! in_array($name, $pilot, true)) {
+                $this->command?->info(basename($file).": {$name} is not a trial class, skipped.");
+
+                continue;
+            }
 
             if ($grade < 6 || $grade > 9 || $students === []) {
                 $this->command?->warn(basename($file).': not a grade 6–9 class list, skipped.');
@@ -79,10 +90,16 @@ class SchoolRosterSeeder extends Seeder
                     $created[] = [$name, $account['name'], $account['username'], $account['password']];
                 }
             });
+
+            $imported++;
         }
 
         foreach (File::glob($path.'/*.docx') as $document) {
             foreach ($this->readHomerooms($document) as $class => $teacherName) {
+                if (! in_array($class, $pilot, true)) {
+                    continue;
+                }
+
                 $classroom = Classroom::query()->where('name', $class)->first();
 
                 if ($classroom === null) {
@@ -112,7 +129,7 @@ class SchoolRosterSeeder extends Seeder
         }
         fclose($handle);
 
-        $this->command?->info(count($created).' accounts created from '.count($files).' class lists.');
+        $this->command?->info(count($created)." accounts created from {$imported} class lists.");
         $this->command?->warn("Their passwords are in {$csv}. Keep that file private.");
     }
 

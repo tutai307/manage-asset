@@ -22,11 +22,12 @@ use Random\Engine\Mt19937;
 use Random\Randomizer;
 
 /**
- * A term of practice history for the school's students, from 1 October to yesterday, shaped by each
- * student's first-term English mark in the school's score sheets (see SchoolRosterSeeder): stronger
- * students practise more often, keep longer streaks and answer more questions right; weaker ones
- * practise less and some stop for a while. It gives the dashboards, class progress and streak race
- * a realistic term to show.
+ * The practice history of the trial classes (config('school.pilot_classes')), from the day the
+ * trial started (config('school.pilot_started_on')) to yesterday, shaped by each student's
+ * first-term English mark in the school's score sheets (see SchoolRosterSeeder): stronger students
+ * practise more often, keep longer streaks and answer more questions right; weaker ones practise
+ * less and some stop for a while. It gives the dashboards, class progress and streak race a
+ * realistic trial to show. A class outside the trial is left untouched, score sheet or not.
  *
  * Written: reading and listening attempts (real questions, answers marked as the app marks them),
  * flashcard progress, sentence patterns opened and learning days, at evening and weekend times in
@@ -40,12 +41,13 @@ use Random\Randomizer;
  * A student who already practised is given history only before their own first day, and keeps
  * their flashcards and patterns as they are. The history is the same every run (seeded by the
  * username), so running it again changes nothing. A student who moved class takes the mark from
- * their old class's sheet when the name is unique in the school.
+ * another trial class's sheet when the name is unique among them.
+ *
+ * To build the history again from the start, first clear it with `php artisan school:trim-to-pilot`,
+ * which also removes the classes outside the trial.
  */
 class SchoolActivitySeeder extends Seeder
 {
-    public const START = '2026-10-01';
-
     /** Where the score sheets are; a test points it elsewhere. */
     public ?string $path = null;
 
@@ -62,12 +64,18 @@ class SchoolActivitySeeder extends Seeder
 
     private Randomizer $random;
 
+    /** The first day of the trial, and so of the history. */
+    public static function start(): string
+    {
+        return (string) config('school.pilot_started_on');
+    }
+
     public function run(SchoolRosterSeeder $roster): void
     {
         $path = $this->path ?? base_path('docs/customer-data/rosters');
         $files = File::isDirectory($path) ? File::glob($path.'/*.xlsx') : [];
         $timezone = config('app.display_timezone');
-        $start = CarbonImmutable::parse(self::START, $timezone);
+        $start = CarbonImmutable::parse(self::start(), $timezone);
         $end = CarbonImmutable::parse($this->until ?? 'today', $timezone)->startOfDay();
 
         if ($files === [] || $end <= $start) {
@@ -76,7 +84,19 @@ class SchoolActivitySeeder extends Seeder
             return;
         }
 
-        $sheets = collect($files)->map(fn ($file) => ['file' => $file, 'class' => $roster->readClassList($file)['class'], 'marks' => $roster->readEnglishMarks($file)]);
+        $pilot = (array) config('school.pilot_classes');
+        $sheets = collect($files)
+            ->map(fn ($file) => ['file' => $file, 'class' => $roster->readClassList($file)['class']])
+            ->filter(fn ($sheet) => in_array($sheet['class'], $pilot, true))
+            ->map(fn ($sheet) => [...$sheet, 'marks' => $roster->readEnglishMarks($sheet['file'])])
+            ->values();
+
+        if ($sheets->isEmpty()) {
+            $this->command?->info("No score sheet of a trial class in {$path}: practice history skipped.");
+
+            return;
+        }
+
         $school = $sheets->flatMap(fn ($sheet) => $sheet['marks'])->groupBy('name')
             ->filter(fn (Collection $rows) => $rows->count() === 1)->map(fn (Collection $rows) => $rows[0]['mark']);
 
@@ -98,7 +118,7 @@ class SchoolActivitySeeder extends Seeder
             }
 
             $rows = ['exercise_attempts' => [], 'flashcard_progress' => [], 'pattern_reveals' => [], 'learning_days' => []];
-            foreach (array_filter($students, fn ($student) => $student['until'] > self::START) as $student) {
+            foreach (array_filter($students, fn ($student) => $student['until'] > self::start()) as $student) {
                 $this->random = new Randomizer(new Mt19937(crc32('practice:'.$student['username'])));
                 foreach ($this->history($student, $content[$classroom->grade], $start, $end) as $table => $tableRows) {
                     array_push($rows[$table], ...$tableRows);
@@ -331,7 +351,7 @@ class SchoolActivitySeeder extends Seeder
     {
         return DB::table('learning_days')
             ->whereIn('user_id', array_column($students, 'id'))
-            ->where('day', '>=', self::START)
+            ->where('day', '>=', self::start())
             ->where('day', '<', $end->toDateString())
             ->orderBy('day')
             ->get(['user_id', 'day'])
