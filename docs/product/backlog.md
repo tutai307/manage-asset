@@ -79,6 +79,7 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | 61 | AM-057 | Move classes up a grade at the end of the school year | Story | Should | 8 | In Sprint |
 | 62 | AM-058 | Correct answer keys for uploaded tests | Story | Must | 3 | In Sprint |
 | 63 | AM-059 | The companion speaks English only, with a Vietnamese subtitle for lower levels | Bug | Must | 3 | In Sprint |
+| 64 | AM-060 | A full staff sign-in page with readable text | Story | Should | 1 | In Sprint |
 
 ---
 
@@ -95,7 +96,7 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | AM-E07 | Syllabus-aligned practice (Global Success 6–9) | AM-016, AM-017, AM-022, AM-018, AM-019, AM-020, AM-023, AM-026, AM-027, AM-028, AM-029, AM-035, AM-042, AM-052, AM-058 |
 | AM-E08 | Tests and exams | AM-021 |
 | AM-E09 | Public presence | AM-033, AM-034 |
-| AM-E10 | Interface redesign | AM-036, AM-037 |
+| AM-E10 | Interface redesign | AM-036, AM-037, AM-060 |
 | AM-E11 | Learning companion and levels | AM-038, AM-039, AM-040, AM-041, AM-046, AM-047, AM-059 |
 | AM-E12 | School staff and class assignment | AM-043, AM-044, AM-045, AM-048, AM-049, AM-050, AM-051, AM-057 |
 | AM-E13 | Achievements and classmates | AM-053, AM-054, AM-055, AM-056 |
@@ -1521,3 +1522,22 @@ Scenario: shipped lessons
 ```
 
 @assumption Basic and Average get the subtitle: the same levels that already get Vietnamese hints.
+
+---
+
+### AM-060 — A full staff sign-in page with readable text
+
+**Epic:** AM-E10 · **Status:** In Sprint · **Priority:** Should · **SP:** 1 · **Source:** customer request, 2026-12-08
+
+As a teacher or administrator, I sign in on a page that looks finished and is easy to read, so that
+the product looks as complete to staff as it does to students.
+
+```gherkin
+Scenario: the staff sign-in page
+  When I open the staff sign-in page on a large screen
+  Then the left half is a brand-coloured block with the logo, a heading and four things the staff interface does
+  And its text speaks to teachers, not to students
+
+Scenario: readable sign-in form
+  Then the form's labels, inputs, button and links use the base text size on both sign-in pages
+```

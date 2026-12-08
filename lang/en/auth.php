@@ -25,5 +25,13 @@ return [
         'Role-play real situations with an AI partner, on topics your teacher approved',
         'Hear every sentence read aloud, right in the browser',
     ],
+    'staff_hero_title' => 'Run your English classes in one place',
+    'staff_hero_points' => [
+        ['title' => 'Classes and assignments', 'text' => 'Assign work to each class, set a due date and see every student’s mark.'],
+        ['title' => 'Prepare lessons faster with AI', 'text' => 'Scan a test from a photo or PDF, or let AI draft one; you check it before you assign it.'],
+        ['title' => 'Follows the syllabus', 'text' => 'Content follows each unit of Tiếng Anh 6–9 Global Success.'],
+        ['title' => 'Track progress', 'text' => 'Practice statistics by class, by unit and by student.'],
+    ],
+    'staff_hero_footer' => 'For English teachers and school leaders.',
     'sample_label' => 'Sample exchange',
 ];
