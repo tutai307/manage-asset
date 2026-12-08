@@ -77,6 +77,8 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | 59 | AM-055 | Badges given by teachers, pinned badges, classmate profiles | Story | Should | 5 | In Sprint |
 | 60 | AM-056 | Teachers moderate the class feed and see badge statistics | Story | Should | 3 | In Sprint |
 | 61 | AM-057 | Move classes up a grade at the end of the school year | Story | Should | 8 | In Sprint |
+| 62 | AM-058 | Correct answer keys for uploaded tests | Story | Must | 3 | In Sprint |
+| 63 | AM-059 | The companion speaks English only, with a Vietnamese subtitle for lower levels | Bug | Must | 3 | In Sprint |
 
 ---
 
@@ -90,11 +92,11 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | AM-E04 | AI content authoring with teacher approval | AM-009, AM-010 |
 | AM-E05 | Review and progress | AM-011, AM-012 |
 | AM-E06 | Trial and evidence | AM-013 |
-| AM-E07 | Syllabus-aligned practice (Global Success 6–9) | AM-016, AM-017, AM-022, AM-018, AM-019, AM-020, AM-023, AM-026, AM-027, AM-028, AM-029, AM-035, AM-042, AM-052 |
+| AM-E07 | Syllabus-aligned practice (Global Success 6–9) | AM-016, AM-017, AM-022, AM-018, AM-019, AM-020, AM-023, AM-026, AM-027, AM-028, AM-029, AM-035, AM-042, AM-052, AM-058 |
 | AM-E08 | Tests and exams | AM-021 |
 | AM-E09 | Public presence | AM-033, AM-034 |
 | AM-E10 | Interface redesign | AM-036, AM-037 |
-| AM-E11 | Learning companion and levels | AM-038, AM-039, AM-040, AM-041, AM-046, AM-047 |
+| AM-E11 | Learning companion and levels | AM-038, AM-039, AM-040, AM-041, AM-046, AM-047, AM-059 |
 | AM-E12 | School staff and class assignment | AM-043, AM-044, AM-045, AM-048, AM-049, AM-050, AM-051, AM-057 |
 | AM-E13 | Achievements and classmates | AM-053, AM-054, AM-055, AM-056 |
 
@@ -1456,3 +1458,66 @@ Scenario: leaving school after grade 9
 Scenario: class names each year
   Then a class name is unique within a school year, so 7A exists again every year
 ```
+
+---
+
+### AM-058 — Correct answer keys for uploaded tests
+
+**Epic:** AM-E07 · **Status:** In Sprint · **Priority:** Must · **SP:** 3 · **Source:** customer request, 2026-12-08
+
+As a teacher, I upload my test and get the right answer for every question, so that I check the
+draft instead of re-solving it. Follows AM-029; design in
+[ADR-0007](../architecture/adr/0007-teacher-exercises-uploads-and-assignments.md#amendment--2026-12-08-answer-keys).
+
+```gherkin
+Scenario: my test prints an answer key
+  Given the test has a key, written answers or marked options
+  Then each question keeps the key's answer, as the option's text even when the key gives a letter
+  And a key answer the answer model disagrees with is marked "Check this"
+
+Scenario: my test has no key
+  Then a stronger model works out each answer, with a short Vietnamese explanation
+  And answers it is unsure of are marked "Check this"
+
+Scenario: the answer step fails
+  Then the transcribed questions are still kept, with every unkeyed answer marked
+
+Scenario: privacy
+  Then the answer step receives only the transcribed questions and passage, never a file or a name
+```
+
+### AM-059 — The companion speaks English only, with a Vietnamese subtitle for lower levels
+
+**Epic:** AM-E11 · **Status:** In Sprint · **Priority:** Must · **SP:** 3 · **Source:** customer bug report with a screenshot, 2026-12-08
+
+The companion slipped Vietnamese words into its English ("traditional games like cờ vua and đá cầu").
+English and Vietnamese are never mixed: the English line is English only, and students who need help
+read the Vietnamese meaning as a separate subtitle.
+
+```gherkin
+Scenario: English only
+  When the companion talks about something Vietnamese
+  Then it names it in English ("chess", "shuttlecock kicking", "Hanoi", "Tet")
+  And a reply that still contains Vietnamese words is asked for again, and never shown if it keeps mixing
+
+Scenario: Vietnamese subtitle for lower levels
+  Given my level is Basic or Average
+  Then every companion line, the opening line included, shows its Vietnamese meaning under the English
+  And the meaning is a separate line, never inside the English sentence
+  And the transcript shows the same meaning under each companion line
+
+Scenario: higher levels
+  Given my level is Good or Excellent
+  Then the companion's lines are English only, with no Vietnamese subtitle
+
+Scenario: privacy
+  Then the translation request sends only the English line, never the student's name or account
+
+Scenario: shipped lessons
+  Then English text in the shipped exercises and speaking packs uses English spellings
+    ("Hanoi", "Tet", "chung cake", "broken rice"), while the Vietnamese fields keep Vietnamese
+  And the three listening passages written in Vietnamese (6-6, 9-4, 9-6) are rewritten in English
+  And on a running installation only text still exactly as shipped is changed; a teacher's edits are kept
+```
+
+@assumption Basic and Average get the subtitle: the same levels that already get Vietnamese hints.

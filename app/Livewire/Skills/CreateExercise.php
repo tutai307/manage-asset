@@ -100,8 +100,9 @@ class CreateExercise extends Component
             return;
         }
 
-        // Reading a test waits on the vision model far longer than PHP's default request limit.
-        set_time_limit((int) config('services.openrouter.vision_timeout') + 30);
+        // Reading a test, then working out its answers, waits on two AI calls far longer than
+        // PHP's default request limit.
+        set_time_limit(2 * (int) config('services.openrouter.vision_timeout') + 30);
 
         try {
             $exercise = $readExerciseFromUpload->handle(auth()->user(), array_values($this->files), SkillType::from($this->skill), $this->unit(), $this->grade);
