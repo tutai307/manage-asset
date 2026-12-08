@@ -13,6 +13,7 @@ use App\Models\Topic;
 use App\Models\User;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -129,6 +130,8 @@ class TopicLearningTest extends TestCase
 
     public function test_starting_a_roleplay_creates_a_conversation_with_the_opening_line(): void
     {
+        // An Average student gets the opening line's Vietnamese subtitle.
+        Http::fake(['openrouter.ai/*' => Http::response(['choices' => [['message' => ['content' => 'Xin chào!']]]])]);
         $student = User::factory()->student()->create();
         $topic = $this->shoppingTopic();
         $scenario = RoleplayScenario::factory()->for($topic)->create(['opening_line' => 'Hello! Can I help you?']);

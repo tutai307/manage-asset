@@ -42,6 +42,7 @@ class SuggestReply
 
             Reply with JSON only, no markdown fence: {"english": "<one short sentence the student can say next>", "vietnamese": "<its Vietnamese meaning>"}
             The sentence must fit the situation, be at most 12 words, and use simple words.
+            English text uses English words only, never Vietnamese words: name Vietnamese things in English ("chess", "rice noodle soup", "Lunar New Year") and write names without Vietnamese accents ("Hanoi", "Tet").
             PROMPT],
             ['role' => 'user', 'content' => "So far:\n{$this->transcript($recent)}\n\nThe partner just said: \"{$lastFromPartner}\". What can I say next?"],
         ], maxTokens: 120, temperature: 0.4);

@@ -83,6 +83,7 @@ class GenerateFlashcardDeck
         - Make a card for EVERY word in the list, spelled exactly as given. Do not add other words.
         - Write every example and question yourself. Never reproduce a text or exercise from any textbook.
         - Examples are short (5-10 words), use only easy words, and the setting is Vietnam.
+        - English text uses English words only, never Vietnamese words: name Vietnamese things in English ("chess", "rice noodle soup", "Lunar New Year") and write names without Vietnamese accents ("Hanoi", "Tet").
         - Explanations and tips are in simple Vietnamese a 12-year-old understands.
         - Wrap the key part of a formula, example or question in **double asterisks** to highlight it.
         - Reply with JSON only, no markdown fence.

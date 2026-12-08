@@ -49,6 +49,8 @@ class CompanionTest extends TestCase
 
     public function test_the_chosen_companion_is_remembered_and_plays_the_next_role_play(): void
     {
+        // An Average student gets the opening line's Vietnamese subtitle.
+        Http::fake(['openrouter.ai/*' => Http::response(['choices' => [['message' => ['content' => 'Xin chào!']]]])]);
         $student = User::factory()->student()->create();
         $conversation = $this->conversationFor($student, null);
 

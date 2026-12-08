@@ -203,6 +203,8 @@ window.companionCall = (messages) => ({
     state: 'ready',
     subtitles: true,
     caption: '',
+    // The Vietnamese meaning of the caption, for the levels that get it; kept apart from the English.
+    captionVi: '',
     heard: '',
     error: '',
     typing: false,
@@ -300,12 +302,13 @@ window.companionCall = (messages) => ({
     start() {
         unlockAudio();
         this.error = '';
-        this.say(this.$root.dataset.opening);
+        this.say(this.$root.dataset.opening, this.$root.dataset.openingVi);
     },
 
-    async say(text) {
+    async say(text, translation = null) {
         this.stopMicrophone();
         this.caption = text;
+        this.captionVi = translation || '';
         this.heard = '';
         // Until the first sound plays (a cached clip: a blink; a new sentence: about a second).
         this.state = 'loading';
@@ -441,11 +444,11 @@ window.companionCall = (messages) => ({
     },
 
     onReply(detail) {
-        const { text, finished } = Array.isArray(detail) ? detail[0] : detail;
+        const { text, translation, finished } = Array.isArray(detail) ? detail[0] : detail;
         this.finishing = finished;
 
         if (this.state !== 'ended') {
-            this.say(text);
+            this.say(text, translation);
         }
     },
 
@@ -469,7 +472,7 @@ window.companionCall = (messages) => ({
 
     repeat() {
         if (this.caption) {
-            this.say(this.caption);
+            this.say(this.caption, this.captionVi);
         }
     },
 

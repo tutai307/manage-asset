@@ -64,7 +64,12 @@ class ConversationPage extends Component
         $this->reset('message', 'hint');
 
         // AM-025: the call screen speaks the reply and then listens again, unless the call is over.
-        $this->dispatch('companion-replied', text: $reply->content, finished: $conversation->hasReachedTurnLimit());
+        $this->dispatch(
+            'companion-replied',
+            text: $reply->content,
+            translation: $this->showsVietnamese() ? $reply->translation_vi : null,
+            finished: $conversation->hasReachedTurnLimit(),
+        );
     }
 
     /**
@@ -96,7 +101,7 @@ class ConversationPage extends Component
             $this->hint = $suggestReply->handle($conversation);
 
             // AM-041: from the "Good" level on, the hint is English only.
-            if (! auth()->user()->learningLevel()->showsVietnameseHints()) {
+            if (! $this->showsVietnamese()) {
                 $this->hint['vietnamese'] = '';
             }
         } catch (AiUnavailableException) {
@@ -152,7 +157,16 @@ class ConversationPage extends Component
             'review' => $conversation->latestReview(),
             'companion' => $conversation->companion,
             'companions' => Companion::cases(),
+            'showVietnamese' => $this->showsVietnamese(),
         ])->title($conversation->scenario->title());
+    }
+
+    /**
+     * AM-041/AM-059: the levels that get Vietnamese help see hints and subtitles with their meaning.
+     */
+    private function showsVietnamese(): bool
+    {
+        return auth()->user()->learningLevel()->showsVietnameseHints();
     }
 
     private function conversation(): Conversation

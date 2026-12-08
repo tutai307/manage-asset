@@ -10,13 +10,20 @@ use Illuminate\Support\Facades\DB;
 
 class StartRoleplay
 {
+    public function __construct(private readonly TranslateCompanionLine $translate) {}
+
     /**
-     * Open a conversation with the scenario's scripted opening line, so the student sees the AI's
-     * first message instantly without waiting for the provider.
+     * Open a conversation with the scenario's scripted opening line, so the student hears the
+     * companion's first line without waiting for a reply. A student whose level gets Vietnamese
+     * help also gets the line's meaning as a subtitle.
      */
     public function handle(User $student, RoleplayScenario $scenario): Conversation
     {
-        return DB::transaction(function () use ($student, $scenario) {
+        $translation = $student->learningLevel()->showsVietnameseHints()
+            ? $this->translate->handle($scenario->opening_line)
+            : null;
+
+        return DB::transaction(function () use ($student, $scenario, $translation) {
             $conversation = Conversation::create([
                 'user_id' => $student->id,
                 'roleplay_scenario_id' => $scenario->id,
@@ -26,6 +33,7 @@ class StartRoleplay
             $conversation->messages()->create([
                 'role' => MessageRole::Assistant,
                 'content' => $scenario->opening_line,
+                'translation_vi' => $translation,
             ]);
 
             return $conversation;

@@ -1,6 +1,9 @@
 @php
     $finished = $turnsUsed >= $maxTurns;
-    $lastLine = $conversation->messages->where('role', App\Enums\MessageRole::Assistant)->last()?->content;
+    $lastMessage = $conversation->messages->where('role', App\Enums\MessageRole::Assistant)->last();
+    $lastLine = $lastMessage?->content;
+    // AM-059: the Vietnamese meaning sits under the English, never inside it.
+    $lastTranslation = $showVietnamese ? $lastMessage?->translation_vi : null;
     $initial = mb_strtoupper(mb_substr(Illuminate\Support\Str::afterLast(auth()->user()->name, ' '), 0, 1));
     $stageTheme = [
         // One solid backdrop per companion, from the shared palette.
@@ -56,6 +59,7 @@
             })"
             data-voice="{{ json_encode(['url' => $companion->speechUrl(), 'rate' => auth()->user()->learningLevel()->speechRate()]) }}"
             data-opening="{{ $lastLine }}"
+            data-opening-vi="{{ $lastTranslation }}"
             data-finished="{{ $finished ? '1' : '0' }}"
             x-on:companion-replied.window="onReply($event.detail)"
             x-on:companion-failed.window="onFailed()">
@@ -102,8 +106,12 @@
                     </span>
                 </div>
 
-                <p x-show="subtitles && caption && inCall" x-cloak x-text="caption" lang="en"
-                    class="mt-4 max-w-md rounded-2xl bg-ink px-4 py-2 text-center text-[15px]/6 text-white learn:text-base learn:font-bold"></p>
+                <div x-show="subtitles && caption && inCall" x-cloak
+                    class="mt-4 max-w-md rounded-2xl bg-ink px-4 py-2 text-center text-white">
+                    <p x-text="caption" lang="en" class="text-[15px]/6 learn:text-base learn:font-bold"></p>
+                    <p x-show="captionVi" x-text="captionVi" lang="vi"
+                        class="mt-1 border-t border-white/20 pt-1 text-sm/5 text-white/75 italic"></p>
+                </div>
 
                 {{-- The student's own tile. What they say is not shown: the call is face to face,
                      and only the companion has subtitles. A ring runs down before it is sent. --}}
@@ -252,6 +260,9 @@
                                         <x-icon name="speaker" class="size-4" />
                                     </button>
                                 @endunless
+                                @if (! $fromStudent && $showVietnamese && $msg->translation_vi)
+                                    <span lang="vi" class="mt-1 block border-t border-line pt-1 text-xs text-ink-muted italic">{{ $msg->translation_vi }}</span>
+                                @endif
                             </div>
                         </li>
                     @endforeach
