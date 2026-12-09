@@ -631,3 +631,17 @@ Tiếng Anh 7, 8 or 9 — the upload form's grade, not the paper's. It does not 
 each class sits the papers it was given; raised as a defect for the exercise library.
 
 **Backlog impact:** AM-062 created under AM-E06.
+
+## 2026-12-09 — Session 31: the trial's badges
+
+**Report:** none of the four trial classes shows any badge.
+
+**Found:** every student held badges (1,863 in all), but `achievements:backfill` keeps caught-up
+badges out of the class feed and dates them the moment it runs, so the feed was empty and every
+badge was dated 9 December.
+
+**Decision (customer):** date each such badge to the day the student reached it during the trial and
+post it to the class feed then (option A, over flipping them into the feed as of today or leaving
+them as they are).
+
+**Backlog impact:** AM-063 created under AM-E06.

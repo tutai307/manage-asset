@@ -84,6 +84,7 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | 66 | AM-B03 | Column charts: the axis labels drift off their columns | Bug | Must | 1 | In Sprint |
 | 67 | AM-062 | The English teachers set the school's own test papers week by week | Chore | Must | 2 | In Sprint |
 | 68 | AM-B04 | An uploaded paper is filed under the wrong grade | Bug | Should | 1 | Ready |
+| 69 | AM-063 | The trial's badges are dated to the day each was reached, and shown in the class feed | Chore | Must | 2 | In Sprint |
 
 ---
 
@@ -1590,6 +1591,32 @@ no pupil's name or username belongs in this repository.
 @assumption The history uses the first-term units of each student's current grade across the whole
 trial, the July–August holiday included: what the trial shows is the practice, not which unit the
 class sat on in the summer.
+
+### AM-063 — The trial's badges are dated to the day each was reached, and shown in the class feed
+
+**Epic:** AM-E06 · **Status:** In Sprint · **Priority:** Must · **SP:** 2 · **Source:** customer report, 2026-12-09 (Session 31)
+
+As a teacher showing the trial, I want each badge my students earned during it to appear in the
+class feed on the day it was earned, so that the feed tells how the class progressed.
+
+```gherkin
+Scenario: a badge caught up from the trial's history
+  Given achievements:backfill gave a student badges for practice already in their history
+  When `php artisan achievements:date-from-history` runs
+  Then each of those badges is dated to the learning day the student first reached it
+  And it is posted to the class feed on that day
+  And it counts as seen then, so no pile of old pop-ups waits for the student
+
+Scenario: what is left alone
+  Then a badge earned live, or given by a teacher, keeps its date and its place
+  And only the students of the trial classes are touched
+  And running the command again changes nothing
+```
+
+`achievements:backfill` keeps caught-up badges out of the feed and dates them the moment it runs,
+which is right on the day badges launch but left the trial classes with an empty feed and every
+badge dated 9 December. A flashcard record keeps only what it holds now, so a word-count badge is
+dated from the day the student started that unit's cards.
 
 ### AM-B04 — An uploaded paper is filed under the wrong grade
 
