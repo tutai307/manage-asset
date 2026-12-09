@@ -3,7 +3,8 @@
 {{--
     Vertical bars, stacked when there is more than one series. `series` is
     [key => ['label' => name, 'color' => CSS colour]] in a fixed order; `columns` is a list of
-    ['label' => axis label, 'values' => [key => number]]. Segments are separated by a 2px gap,
+    ['label' => axis label, 'short' => a shorter axis label when the full one would not fit,
+    'values' => [key => number]]. Segments are separated by a 2px gap,
     the legend sits above, and hovering a column lists its figures. With `stack` false the series
     stand side by side instead, for measures that do not add up (e.g. two percentages).
 --}}
@@ -74,9 +75,11 @@
         </div>
 
         <div class="mt-2 ml-9 flex gap-[6%] px-[2%] text-center text-[10px] text-ink-subtle sm:text-[11px]" aria-hidden="true">
-            {{-- With many columns a phone shows every other label, so they never run into each other. --}}
+            {{-- Labels share the columns' widths exactly: min-w-0 keeps a long one from widening its
+                 share and pushing every label after it off its column. With many columns a phone
+                 shows every other label, so they never run into each other. --}}
             @foreach ($columns as $i => $column)
-                <span @class(['flex-1 whitespace-nowrap', 'max-sm:invisible' => count($columns) > 6 && $i % 2 === 1])>{{ $column['label'] }}</span>
+                <span @class(['min-w-0 flex-1 truncate', 'max-sm:invisible' => count($columns) > 6 && $i % 2 === 1])>{{ $column['short'] ?? $column['label'] }}</span>
             @endforeach
         </div>
     </div>

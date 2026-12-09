@@ -81,6 +81,7 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | 63 | AM-059 | The companion speaks English only, with a Vietnamese subtitle for lower levels | Bug | Must | 3 | In Sprint |
 | 64 | AM-060 | A full staff sign-in page with readable text | Story | Should | 1 | In Sprint |
 | 65 | AM-061 | The trial runs in four classes, with practice history from July | Chore | Must | 3 | In Sprint |
+| 66 | AM-B03 | Column charts: the axis labels drift off their columns | Bug | Must | 1 | In Sprint |
 
 ---
 
@@ -1587,3 +1588,24 @@ no pupil's name or username belongs in this repository.
 @assumption The history uses the first-term units of each student's current grade across the whole
 trial, the July–August holiday included: what the trial shows is the practice, not which unit the
 class sat on in the summer.
+
+### AM-B03 — Column charts: the axis labels drift off their columns
+
+**Epic:** AM-E12 · **Status:** In Sprint · **Priority:** Must · **SP:** 1 · **Source:** customer report, 2026-12-09
+
+As a teacher reading the dashboard, I see each column's label under that column, so that I can tell
+which unit or week a bar belongs to.
+
+```gherkin
+Scenario: a label wider than its column
+  Given a column chart whose labels include a wide one, such as "Unit 10"
+  When I look at the axis
+  Then every label sits under its own column, and no label pushes the ones after it sideways
+
+Scenario: the unit chart
+  Then the axis shows the unit number alone, while the tooltip and the table view still name the unit
+```
+
+The labels are a flex row sharing the columns' widths. Without `min-w-0` a label that is wider than
+its share grows its own cell, so every label after it is pushed right: with eight units the last
+labels ended up a whole column away from their bars.
