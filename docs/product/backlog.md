@@ -85,6 +85,7 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | 67 | AM-062 | The English teachers set the school's own test papers week by week | Chore | Must | 2 | In Sprint |
 | 68 | AM-B04 | An uploaded paper is filed under the wrong grade | Bug | Should | 1 | Ready |
 | 69 | AM-063 | The trial's badges are dated to the day each was reached, and shown in the class feed | Chore | Must | 2 | In Sprint |
+| 70 | AM-064 | Surveys inside the app: the administrator writes them, students and teachers answer | Story | Must | 8 | In Sprint |
 
 ---
 
@@ -97,7 +98,7 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | AM-E03 | AI conversation practice | AM-T01, AM-005, AM-T02, AM-006, AM-007, AM-008, AM-024, AM-025 |
 | AM-E04 | AI content authoring with teacher approval | AM-009, AM-010 |
 | AM-E05 | Review and progress | AM-011, AM-012 |
-| AM-E06 | Trial and evidence | AM-013, AM-061 |
+| AM-E06 | Trial and evidence | AM-013, AM-061, AM-064 |
 | AM-E07 | Syllabus-aligned practice (Global Success 6–9) | AM-016, AM-017, AM-022, AM-018, AM-019, AM-020, AM-023, AM-026, AM-027, AM-028, AM-029, AM-035, AM-042, AM-052, AM-058 |
 | AM-E08 | Tests and exams | AM-021 |
 | AM-E09 | Public presence | AM-033, AM-034 |
@@ -1591,6 +1592,57 @@ no pupil's name or username belongs in this repository.
 @assumption The history uses the first-term units of each student's current grade across the whole
 trial, the July–August holiday included: what the trial shows is the practice, not which unit the
 class sat on in the summer.
+
+### AM-064 — Surveys inside the app: the administrator writes them, students and teachers answer
+
+**Epic:** AM-E06 · **Status:** In Sprint · **Priority:** Must · **SP:** 8 · **Source:** customer request, 2026-12-09 (Session 32)
+
+As the research team, I want the trial's questionnaires (the student survey before and after the
+trial, the teacher survey) answered inside the app, so that every answer comes from a real account
+and is ready to analyse without retyping paper forms.
+
+```gherkin
+Scenario: the administrator writes a survey
+  Given I am the administrator
+  When I create a survey for students or for teachers
+  And I add questions: an agreement scale of 1 to 5, one choice, several choices, or a written answer
+  Then the survey is saved as a draft that nobody answers yet
+  And a draft can be edited, duplicated (for the "after" round) or deleted
+
+Scenario: opening and closing
+  When I open the survey
+  Then its questions can no longer be changed
+  And every student (or teacher) can answer it once
+  When I close it, nobody can answer it any more, and I may open it again
+
+Scenario: the reminder pop-up
+  Given an open survey I have not answered
+  When I sign in and open any page
+  Then a pop-up asks me to answer it, with "Answer now" and "Later"
+  When I choose "Later", the pop-up stays away until my next sign-in
+
+Scenario: answering
+  Given an open survey for my role
+  When I open "Surveys" and answer every required question
+  Then my answers are saved with my account, once, and the survey shows as done
+  And a student never sees a teacher survey, nor a teacher a student survey
+
+Scenario: results
+  When the administrator opens a survey's results
+  Then they see how many answered, each scale question's spread and mean, each choice's count,
+    and the written answers
+  And they can download every answer as a CSV, one row per person, with the class
+```
+
+Decisions (customer, Session 32): answers are stored with the account, not anonymously; the pop-up
+offers "Later", not a hard block, because taking part is voluntary (research plan, appendix 3).
+The three questionnaires of the research plan's appendices 1–2 are shipped as draft surveys by
+`ResearchSurveySeeder`, so the administrator only has to open them.
+
+No survey answer is ever generated or seeded: every response in the database is one a person gave.
+
+@assumption A survey goes to every student or every teacher in the school, not to chosen classes:
+after AM-061 only the trial classes hold student accounts.
 
 ### AM-063 — The trial's badges are dated to the day each was reached, and shown in the class feed
 

@@ -70,6 +70,7 @@
                     <x-nav-link :href="route('assignments.index')" icon="check" :active="request()->routeIs('assignments.*')">{{ __('nav.assigned') }}</x-nav-link>
                     <x-nav-link :href="route('achievements.index')" icon="trophy" :active="request()->routeIs('achievements.*')">{{ __('nav.achievements') }}</x-nav-link>
                     <x-nav-link :href="route('feed.index')" icon="user-group" :count="$newCheers" :active="request()->routeIs('feed.*', 'classmates.*')">{{ __('nav.class_feed') }}</x-nav-link>
+                    <x-nav-link :href="route('surveys.index')" icon="pencil" :active="request()->routeIs('surveys.*')">{{ __('nav.surveys') }}</x-nav-link>
                 @else
                     <x-nav-link :href="route('home')" icon="home" :active="request()->routeIs('home')">{{ __('nav.dashboard') }}</x-nav-link>
 
@@ -93,6 +94,11 @@
                         <x-nav-link :href="route('flashcards.index')" icon="sparkles" :active="request()->routeIs('flashcards.*')">{{ __('nav.flashcards') }}</x-nav-link>
                         <x-nav-link :href="route('topics.index')" icon="book" :active="request()->routeIs('topics.*')">{{ __('nav.topics') }}</x-nav-link>
                         <x-nav-link :href="route('conversations.index')" icon="chat" :active="request()->routeIs('conversations.*')">{{ __('nav.conversations_staff') }}</x-nav-link>
+                    </div>
+
+                    <div class="space-y-0.5">
+                        <p class="px-2.5 pb-1 text-[11px] font-semibold tracking-wider text-white/45 uppercase">{{ __('nav.section_research') }}</p>
+                        <x-nav-link :href="route('surveys.index')" icon="pencil" :active="request()->routeIs('surveys.*')">{{ __('nav.surveys') }}</x-nav-link>
                     </div>
                 @endif
             </nav>
@@ -209,6 +215,11 @@
 
         @if ($learn)
             <livewire:achievements.celebration />
+        @endif
+
+        {{-- AM-064: an open survey not answered yet; never over the survey pages themselves. --}}
+        @if (App\Enums\SurveyAudience::for($user->role) && ! request()->routeIs('surveys.*'))
+            <livewire:surveys.prompt />
         @endif
 
         <x-toaster />
