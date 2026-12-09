@@ -147,7 +147,7 @@
                 @else
                     <x-chart.columns class="mt-5" :label="__('dashboard.chart_units')" :category="__('dashboard.table_unit')"
                         :series="['done' => ['label' => __('dashboard.series_done'), 'color' => 'var(--color-brand-700)'], 'started' => ['label' => __('dashboard.series_started'), 'color' => 'var(--color-brand-300)']]"
-                        :columns="array_map(fn ($u) => ['label' => __('dashboard.unit_label', ['number' => $u['number']]), 'values' => ['done' => $u['done'], 'started' => $u['started']]], $stats['units'])" />
+                        :columns="array_map(fn ($u) => ['label' => __('dashboard.unit_label', ['number' => $u['number']]), 'short' => (string) $u['number'], 'values' => ['done' => $u['done'], 'started' => $u['started']]], $stats['units'])" />
                 @endif
             </section>
         </div>
