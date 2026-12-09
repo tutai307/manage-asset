@@ -5,6 +5,7 @@ use App\Http\Controllers\ExerciseSourceController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\LogoutController;
 use App\Http\Controllers\SpeechController;
+use App\Http\Controllers\SurveyExportController;
 use App\Http\Middleware\EnsureCompanionChosen;
 use App\Livewire\Account\ChangePassword;
 use App\Livewire\Achievements;
@@ -19,6 +20,7 @@ use App\Livewire\Flashcards;
 use App\Livewire\Roleplay\ConversationPage;
 use App\Livewire\Roleplay\History;
 use App\Livewire\Skills;
+use App\Livewire\Surveys;
 use App\Livewire\Teachers;
 use App\Livewire\Topics;
 use Illuminate\Support\Facades\Route;
@@ -81,6 +83,15 @@ Route::middleware(['auth', EnsureCompanionChosen::class])->group(function () {
     Route::livewire('/class-feed', Achievements\Feed::class)->name('feed.index');
     Route::livewire('/classrooms/{classroom}/feed', Achievements\Feed::class)->name('classrooms.feed');
     Route::livewire('/classmates/{user}', Achievements\Profile::class)->name('classmates.show');
+
+    Route::livewire('/surveys', Surveys\Index::class)->name('surveys.index');
+    Route::livewire('/surveys/create', Surveys\Edit::class)
+        ->middleware('can:create,App\Models\Survey')
+        ->name('surveys.create');
+    Route::livewire('/surveys/{survey}/edit', Surveys\Edit::class)->name('surveys.edit');
+    Route::livewire('/surveys/{survey}/results', Surveys\Results::class)->name('surveys.results');
+    Route::get('/surveys/{survey}/export', SurveyExportController::class)->name('surveys.export');
+    Route::livewire('/surveys/{survey}', Surveys\Take::class)->name('surveys.show');
 
     Route::livewire('/conversations', History::class)->name('conversations.index');
     Route::livewire('/conversations/{conversation}', ConversationPage::class)->name('conversations.show');

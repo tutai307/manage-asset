@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             FlashcardDeckSeeder::class,
             StarterTopicSeeder::class,
             UnitTopicSeeder::class,
+            ResearchSurveySeeder::class,
         ]);
 
         User::factory()->admin()->create(['name' => 'Quản trị', 'username' => 'admin']);

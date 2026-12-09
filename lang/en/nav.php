@@ -27,6 +27,8 @@ return [
     'class_feed' => 'My class',
     'my_profile' => 'My profile',
     'short_assigned' => 'Tasks',
+    'section_research' => 'Research',
+    'surveys' => 'Surveys',
     'account_menu' => 'Account',
 
     'staff_area' => 'Staff area',

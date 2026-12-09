@@ -27,6 +27,8 @@ return [
     'class_feed' => 'Lớp mình',
     'my_profile' => 'Hồ sơ của em',
     'short_assigned' => 'Bài tập',
+    'section_research' => 'Nghiên cứu',
+    'surveys' => 'Khảo sát',
     'account_menu' => 'Tài khoản',
 
     'staff_area' => 'Khu vực giáo viên',
