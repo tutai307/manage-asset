@@ -41,28 +41,33 @@ class MeasureAchievements
     public const COMEBACK_GAP = 7;
 
     /**
+     * @param  ?CarbonImmutable  $asOf  count only what was done up to this moment, to tell when a
+     *                                  badge was reached; a flashcard record counts with what it
+     *                                  holds now, from the day it was started
      * @return array<string, int>
      */
-    public function handle(User $student): array
+    public function handle(User $student, ?CarbonImmutable $asOf = null): array
     {
         $timezone = config('app.display_timezone');
+        $until = fn ($query, string $column) => $query->when($asOf, fn ($q) => $q->where($column, '<=', $asOf->utc()));
 
         $days = LearningDay::query()
             ->where('user_id', $student->id)
+            ->when($asOf, fn ($q) => $q->where('day', '<=', $asOf->setTimezone($timezone)->toDateString()))
             ->orderBy('day')
             ->pluck('day')
             ->map(fn ($day) => CarbonImmutable::parse($day->toDateString()));
 
-        $flashcards = FlashcardProgress::query()
+        $flashcards = $until(FlashcardProgress::query(), 'created_at')
             ->where('user_id', $student->id)
             ->get(['curriculum_unit_id', 'known', 'quiz_stars', 'best_match_ms', 'updated_at']);
 
-        $calls = Conversation::query()
+        $calls = $until(Conversation::query(), 'created_at')
             ->where('user_id', $student->id)
             ->whereHas('messages', fn ($q) => $q->where('role', MessageRole::Student->value))
             ->get(['id', 'companion']);
 
-        $attempts = ExerciseAttempt::query()
+        $attempts = $until(ExerciseAttempt::query(), 'exercise_attempts.created_at')
             ->where('exercise_attempts.user_id', $student->id)
             ->join('skill_exercises', 'skill_exercises.id', '=', 'exercise_attempts.skill_exercise_id')
             ->orderBy('exercise_attempts.id')
@@ -95,11 +100,11 @@ class MeasureAchievements
                 return $shares->count() > 1 && ($shares->slice(1)->max() - $shares->first()) * 100 >= self::SELF_BEAT_POINTS;
             }),
             'on_time' => $this->onTime($student, $attempts),
-            'cheers_given' => AchievementCheer::query()->where('user_id', $student->id)->count(),
-            'cheers_received' => AchievementCheer::query()
+            'cheers_given' => $until(AchievementCheer::query(), 'created_at')->where('user_id', $student->id)->count(),
+            'cheers_received' => $until(AchievementCheer::query(), 'created_at')
                 ->whereHas('achievement', fn ($q) => $q->where('user_id', $student->id))
                 ->count(),
-            'all_rounder' => (int) $this->allRounder($student, $flashcards, $attempts, $timezone),
+            'all_rounder' => (int) $this->allRounder($student, $flashcards, $attempts, $timezone, $asOf),
         ];
     }
 
@@ -217,7 +222,7 @@ class MeasureAchievements
      * @param  Collection<int, FlashcardProgress>  $flashcards
      * @param  Collection<int, Collection<int, ExerciseAttempt>>  $attempts
      */
-    private function allRounder(User $student, Collection $flashcards, Collection $attempts, string $timezone): bool
+    private function allRounder(User $student, Collection $flashcards, Collection $attempts, string $timezone, ?CarbonImmutable $asOf): bool
     {
         if ($flashcards->isEmpty() || $attempts->isEmpty()) {
             return false;
@@ -231,6 +236,7 @@ class MeasureAchievements
         return ConversationMessage::query()
             ->whereHas('conversation', fn ($q) => $q->where('user_id', $student->id))
             ->where('role', MessageRole::Student->value)
+            ->when($asOf, fn ($q) => $q->where('created_at', '<=', $asOf->utc()))
             ->pluck('created_at')
             ->map($local)
             ->contains(fn ($day) => $flashcardDays->has($day) && $exerciseDays->has($day));
