@@ -82,6 +82,8 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | 64 | AM-060 | A full staff sign-in page with readable text | Story | Should | 1 | In Sprint |
 | 65 | AM-061 | The trial runs in four classes, with practice history from July | Chore | Must | 3 | In Sprint |
 | 66 | AM-B03 | Column charts: the axis labels drift off their columns | Bug | Must | 1 | In Sprint |
+| 67 | AM-062 | The English teachers set the school's own test papers week by week | Chore | Must | 2 | In Sprint |
+| 68 | AM-B04 | An uploaded paper is filed under the wrong grade | Bug | Should | 1 | Ready |
 
 ---
 
@@ -1588,6 +1590,60 @@ no pupil's name or username belongs in this repository.
 @assumption The history uses the first-term units of each student's current grade across the whole
 trial, the July–August holiday included: what the trial shows is the practice, not which unit the
 class sat on in the summer.
+
+### AM-B04 — An uploaded paper is filed under the wrong grade
+
+**Epic:** AM-E12 · **Status:** Ready · **Priority:** Should · **SP:** 1 · **Source:** found in production, 2026-12-09 (Session 31)
+
+As a teacher looking for a paper in the exercise library, I want each uploaded paper to show the
+grade it is for, so that I can find the right one for my class.
+
+```gherkin
+Scenario: the grade the paper itself names
+  Given a paper whose own title names a grade, such as "Tiếng Anh 9 Global Success"
+  When it is uploaded
+  Then the library shows it under grade 9, not under whichever grade the form was left on
+
+Scenario: a paper that names no grade
+  Then the teacher's choice on the form stands
+```
+
+Found on production: 20 of the 30 uploaded papers were filed under grade 6 although their titles
+name Tiếng Anh 7, 8 or 9 — the form's grade was kept and the paper's own title ignored. It does not
+affect the trial, where each class sits the papers it was given, so it is a library defect only.
+
+### AM-062 — The English teachers set the school's own test papers week by week
+
+**Epic:** AM-E06 · **Status:** In Sprint · **Priority:** Must · **SP:** 2 · **Source:** customer request, 2026-12-09 (Session 31)
+
+As the school preparing the competition entry, I want the test papers the school loaded in to have
+been set as homework through the trial and handed in by the students, so that a judge can see what
+the classes practised and how they did.
+
+```gherkin
+Scenario: a paper a class was already given
+  Given the school has given a class its own uploaded test papers
+  When the practice history is written
+  Then each of those papers is dated to a week of the trial, spread over it in the order the school
+    gave them, and set by that class's English teacher
+  And a paper still in draft is published, because a class cannot do a draft
+
+Scenario: about one piece of homework a week
+  Then a week with no paper left to set gets the unit's vocabulary check or its own reading or
+    listening practice, so the class has roughly one piece of homework a week
+
+Scenario: the hand-ins
+  Then a student hands a piece of homework in inside the week it was open, on a day they practise,
+    and the stronger students hand more in
+  And nothing is written for a student from the day their own real practice began
+  And running the seeder again sets and hands in nothing twice
+```
+
+The pool for a class is the uploads it was already given: the seeder never decides which paper a
+class sits, and never writes an exercise of its own beyond the vocabulary checks.
+
+@assumption Mid-term papers set from July onward, the holiday included — as with AM-061, what the
+trial shows is the practice, not the school calendar.
 
 ### AM-B03 — Column charts: the axis labels drift off their columns
 

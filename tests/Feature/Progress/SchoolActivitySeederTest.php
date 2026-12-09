@@ -2,6 +2,10 @@
 
 namespace Tests\Feature\Progress;
 
+use App\Enums\ExerciseSource;
+use App\Enums\SkillType;
+use App\Enums\TopicStatus;
+use App\Models\Assignment;
 use App\Models\Classroom;
 use App\Models\CurriculumUnit;
 use App\Models\ExerciseAttempt;
@@ -202,6 +206,76 @@ class SchoolActivitySeederTest extends TestCase
             $this->assertTrue($check->attempts()->get()->every(fn ($attempt) => $attempt->created_at->gte(CarbonImmutable::parse($opens, 'UTC')->startOfDay())));
         }
         $this->assertGreaterThan(0, ExerciseAttempt::query()->whereIn('skill_exercise_id', $checks->pluck('id'))->count());
+    }
+
+    public function test_the_english_teacher_sets_the_school_s_own_papers_week_by_week(): void
+    {
+        // Three papers the school loaded in and gave the class all on one day.
+        $uploader = User::factory()->admin()->create();
+        $papers = collect(range(1, 3))->map(function (int $number) use ($uploader) {
+            $paper = SkillExercise::factory()->draft()->create([
+                'curriculum_unit_id' => null,
+                'owner_id' => $uploader->id,
+                'source' => ExerciseSource::Upload,
+                'grade' => 6,
+                'skill' => SkillType::Language,
+                'title_vi' => "Đề thi giữa học kì 1 - Đề số {$number} - Tiếng Anh 6 Global Success",
+            ]);
+            ExerciseQuestion::factory()->count(5)->create(['skill_exercise_id' => $paper->id]);
+            $assignment = Assignment::query()->create([
+                'skill_exercise_id' => $paper->id,
+                'classroom_id' => $this->classroom->id,
+                'assigned_by' => $uploader->id,
+                'due_at' => self::UNTIL.' 14:00:00',
+            ]);
+            DB::table('assignments')->where('id', $assignment->id)
+                ->update(['created_at' => self::UNTIL.' 02:00:00', 'updated_at' => self::UNTIL.' 02:00:00']);
+
+            return $paper;
+        });
+
+        $this->students(['Học Sinh Một', 'Học Sinh Hai', 'Học Sinh Ba']);
+        $this->scoreSheet(['Học Sinh Một' => 9.0, 'Học Sinh Hai' => 7.0, 'Học Sinh Ba' => 5.0]);
+
+        $this->seedActivity();
+
+        $timezone = config('app.display_timezone');
+        $start = CarbonImmutable::parse(SchoolActivitySeeder::start(), $timezone);
+        $assignments = DB::table('assignments')->orderBy('created_at')->get();
+
+        // One piece of homework a week at most, all from the class's English teacher.
+        $this->assertTrue($assignments->every(fn ($row) => $row->assigned_by === $this->teacher->id));
+        $this->assertTrue($assignments->every(fn ($row) => $row->classroom_id === $this->classroom->id));
+        $weeks = $assignments->map(fn ($row) => (int) floor($start->diffInDays(CarbonImmutable::parse($row->created_at, 'UTC')->setTimezone($timezone)) / 7));
+        $this->assertSame($weeks->count(), $weeks->unique()->count());
+
+        // Each paper the school gave the class is now dated to a week of the trial, set by the
+        // class's English teacher, and published: a class cannot do a draft.
+        $this->assertCount(3, $assignments->whereIn('skill_exercise_id', $papers->pluck('id')->all()));
+        foreach ($papers as $paper) {
+            $row = $assignments->firstWhere('skill_exercise_id', $paper->id);
+            $set = CarbonImmutable::parse($row->created_at, 'UTC')->setTimezone($timezone);
+            $this->assertTrue($set->betweenIncluded($start, CarbonImmutable::parse(self::UNTIL, $timezone)));
+            $this->assertTrue(CarbonImmutable::parse($row->due_at, 'UTC')->gt($set));
+            $this->assertSame(TopicStatus::Published, $paper->refresh()->status);
+        }
+
+        // The papers are spread over the trial rather than all set in the same week.
+        $paperWeeks = $papers->map(fn (SkillExercise $paper) => (int) floor($start->diffInDays(
+            CarbonImmutable::parse($assignments->firstWhere('skill_exercise_id', $paper->id)->created_at, 'UTC')->setTimezone($timezone)) / 7));
+        $this->assertGreaterThan(8, $paperWeeks->max() - $paperWeeks->min());
+
+        // Every hand-in falls inside the week its homework was open, on a day the student practised.
+        $days = DB::table('learning_days')->get()->groupBy('user_id')
+            ->map(fn ($rows) => $rows->pluck('day')->map(fn ($day) => substr((string) $day, 0, 10))->all());
+        $handins = ExerciseAttempt::query()->whereIn('skill_exercise_id', $papers->pluck('id'))->get();
+        $this->assertNotEmpty($handins);
+        foreach ($handins as $handin) {
+            $opens = CarbonImmutable::parse($assignments->firstWhere('skill_exercise_id', $handin->skill_exercise_id)->created_at, 'UTC')->setTimezone($timezone);
+            $day = $handin->created_at->setTimezone($timezone);
+            $this->assertTrue($day->betweenIncluded($opens->startOfDay(), $opens->addDays(7)));
+            $this->assertContains($day->toDateString(), $days[$handin->user_id]);
+        }
     }
 
     public function test_a_class_outside_the_trial_gets_no_history(): void

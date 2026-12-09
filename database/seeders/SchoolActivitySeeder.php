@@ -101,7 +101,7 @@ class SchoolActivitySeeder extends Seeder
             ->filter(fn (Collection $rows) => $rows->count() === 1)->map(fn (Collection $rows) => $rows[0]['mark']);
 
         $content = [];
-        $totals = ['students' => 0, 'attempts' => 0, 'flashcards' => 0, 'reveals' => 0, 'days' => 0, 'roleplays' => 0, 'checks' => 0];
+        $totals = ['students' => 0, 'attempts' => 0, 'flashcards' => 0, 'reveals' => 0, 'days' => 0, 'roleplays' => 0, 'homework' => 0, 'handins' => 0];
 
         foreach ($sheets as $sheet) {
             $classroom = Classroom::query()->where('name', $sheet['class'])->first();
@@ -139,13 +139,19 @@ class SchoolActivitySeeder extends Seeder
             $totals['reveals'] += count($rows['pattern_reveals']);
             $totals['days'] += count($rows['learning_days']);
 
-            $days = $this->learningDays($students, $end);
-            $totals['roleplays'] += $this->rolePlays($students, $days, $content[$classroom->grade]['scenarios']);
-            $totals['checks'] += $this->vocabularyChecks($classroom, $students, $days, $content[$classroom->grade]['units'], $start, $end);
+            // Homework first: a hand-in is a learning day too, and a role-play happens on a day
+            // the student already opens the app, so the day list has to be complete before it.
+            $homework = $this->weeklyHomework($classroom, $students, $this->learningDays($students, $end),
+                $content[$classroom->grade]['units'], $start, $end);
+            $totals['homework'] += $homework['assignments'];
+            $totals['handins'] += $homework['attempts'];
+            $totals['days'] += $homework['days'];
+
+            $totals['roleplays'] += $this->rolePlays($students, $this->learningDays($students, $end), $content[$classroom->grade]['scenarios']);
         }
 
-        $this->command?->info(sprintf('Practice history for %d students: %d exercises, %d flashcard units, %d patterns opened, %d learning days, %d role-plays, %d vocabulary checks.',
-            $totals['students'], $totals['attempts'], $totals['flashcards'], $totals['reveals'], $totals['days'], $totals['roleplays'], $totals['checks']));
+        $this->command?->info(sprintf('Practice history for %d students: %d exercises, %d flashcard units, %d patterns opened, %d learning days, %d role-plays, %d pieces of homework set and %d handed in.',
+            $totals['students'], $totals['attempts'], $totals['flashcards'], $totals['reveals'], $totals['days'], $totals['roleplays'], $totals['homework'], $totals['handins']));
     }
 
     /**
@@ -467,67 +473,156 @@ class SchoolActivitySeeder extends Seeder
     }
 
     /**
-     * The class's English teacher sets a vocabulary check as each unit starts; students do it on
-     * some of their learning days after that, before their own first try at one.
+     * AM-062: the class's English teacher sets about one piece of homework a week across the
+     * trial. The school's own test papers for this class come first, spread evenly over the weeks
+     * and kept in the order the school set them; each unit's vocabulary check goes in from the week
+     * the unit is taught, and the unit's own reading or listening fills a week still empty. A paper
+     * is published as it is set, since a class cannot do a draft, and the paper is dated to the
+     * week it was set in — whoever loaded it in, it is the English teacher who sets it.
      *
+     * A student hands a piece in during the week it is set, on a day they practise; when it is
+     * their only practice that day, the day is recorded with it. Whether they hand it in at all
+     * follows their level, and rises slowly over the trial, as do their marks (see attempt()):
+     * that rise is what the school's figures are meant to show.
+     *
+     * Nothing is written over a student's own work: from the first day of their real practice —
+     * a conversation with a companion, a written answer or an AI-marked attempt, none of which
+     * this seeder writes — no homework is added for them, and an exercise they have already
+     * attempted is never handed in again.
+     *
+     * @param  list<array{id: int, username: string, mark: float, until: string, units: list<int>, patterns: list<int>}>  $students
      * @param  Collection<int, list<string>>  $days
+     * @param  Collection<int, array<string, mixed>>  $units
+     * @return array{assignments: int, attempts: int, days: int}
      */
-    private function vocabularyChecks(Classroom $classroom, array $students, Collection $days, Collection $units, CarbonImmutable $start, CarbonImmutable $end): int
+    private function weeklyHomework(Classroom $classroom, array $students, Collection $days, Collection $units, CarbonImmutable $start, CarbonImmutable $end): array
     {
         $teacher = $classroom->staff()->wherePivot('duty', ClassDuty::EnglishTeacher->value)->orderBy('users.id')->first();
+        $nothing = ['assignments' => 0, 'attempts' => 0, 'days' => 0];
 
         if ($teacher === null || $units->isEmpty()) {
-            return 0;
+            return $nothing;
         }
 
         $timezone = config('app.display_timezone');
-        $totalDays = (int) $start->diffInDays($end);
-        $checks = [];
+        $weeks = max(1, (int) ceil($start->diffInDays($end) / 7));
+
+        // The test papers the school itself gave this class, in the order it gave them.
+        $papers = SkillExercise::query()
+            ->join('assignments', 'assignments.skill_exercise_id', '=', 'skill_exercises.id')
+            ->where('assignments.classroom_id', $classroom->id)
+            ->where('skill_exercises.source', ExerciseSource::Upload->value)
+            ->orderBy('assignments.created_at')
+            ->orderBy('skill_exercises.id')
+            ->select('skill_exercises.*')
+            ->with('questions')
+            ->get()
+            ->filter(fn (SkillExercise $paper) => $paper->questions->isNotEmpty())
+            ->values();
+
+        $homework = [];
+
+        foreach ($papers as $i => $paper) {
+            $week = $this->freeWeek($homework, (int) floor(($i + 0.5) * $weeks / $papers->count()), $weeks);
+
+            if ($week !== null) {
+                $homework[$week] = $paper;
+            }
+        }
 
         foreach ($units as $index => $unit) {
-            $opens = $start->addDays((int) ceil($index * $totalDays / $units->count()))->setTime(7, 30);
+            $week = count($unit['words']) >= 4
+                ? $this->freeWeek($homework, (int) floor($index * $weeks / $units->count()), $weeks)
+                : null;
 
-            if (count($unit['words']) < 4 || $opens >= $end) {
+            if ($week !== null) {
+                $homework[$week] = $this->vocabularyCheck($teacher, $classroom->grade, $unit, $start->subDay());
+            }
+        }
+
+        // A week with nothing set yet: the unit's own reading or listening practice.
+        $shipped = $units->map(fn (array $unit) => $unit['exercises']->all())->all();
+
+        for ($week = 0; $week < $weeks; $week++) {
+            if (isset($homework[$week])) {
                 continue;
             }
 
-            $exercise = $this->vocabularyCheck($teacher, $classroom->grade, $unit, $opens->subDay());
-            $assignment = Assignment::query()->firstOrCreate(
-                ['skill_exercise_id' => $exercise->id, 'classroom_id' => $classroom->id],
-                ['assigned_by' => $teacher->id, 'due_at' => $opens->addDays(7)->setTime(21, 0)->utc()],
-            );
-            if ($assignment->wasRecentlyCreated) {
-                DB::table('assignments')->where('id', $assignment->id)->update(['created_at' => $opens->utc(), 'updated_at' => $opens->utc()]);
-            }
+            $exercise = array_shift($shipped[min($units->count() - 1, (int) floor($week * $units->count() / $weeks))]);
 
-            $checks[] = ['exercise' => $exercise, 'opens' => DB::table('assignments')->where('id', $assignment->id)->value('created_at')];
+            if ($exercise !== null) {
+                $homework[$week] = $exercise;
+            }
         }
 
-        $checks = array_map(fn ($check) => [...$check, 'opens' => CarbonImmutable::parse($check['opens'], 'UTC')->setTimezone($timezone)->toDateString()], $checks);
-        $ids = array_map(fn ($check) => $check['exercise']->id, $checks);
-        $first = DB::table('exercise_attempts')->whereIn('skill_exercise_id', $ids)->whereIn('user_id', array_column($students, 'id'))
-            ->groupBy('user_id')->selectRaw('user_id, min(created_at) as at')->pluck('at', 'user_id')
-            ->map(fn ($at) => CarbonImmutable::parse($at, 'UTC')->setTimezone($timezone)->toDateString());
+        if ($homework === []) {
+            return $nothing;
+        }
 
+        ksort($homework);
+
+        $realFrom = $this->firstRealDay($students);
+        $alreadyDone = DB::table('exercise_attempts')
+            ->whereIn('user_id', array_column($students, 'id'))
+            ->whereIn('skill_exercise_id', array_map(fn (SkillExercise $exercise) => $exercise->id, array_values($homework)))
+            ->get(['user_id', 'skill_exercise_id'])
+            ->map(fn ($row) => $row->user_id.':'.$row->skill_exercise_id)
+            ->flip();
+
+        $set = 0;
         $rows = [];
-        foreach ($students as $student) {
-            $ability = $student['mark'] / 10;
-            $done = [];
+        $recorded = [];
+        $last = array_key_last($homework);
 
-            foreach ($days->get($student['id'], []) as $day) {
-                $open = array_values(array_filter($checks, fn ($check) => $check['opens'] <= $day));
-                $this->drawFor('check', $student['username'], $day);
+        foreach ($homework as $week => $exercise) {
+            $opens = $start->addDays($week * 7)->setTime(7, 30);
 
-                if ($day >= $first->get($student['id'], '9999-12-31') || $open === [] || ! $this->chance(0.2 + 0.25 * $ability)) {
+            if ($opens >= $end) {
+                break;
+            }
+
+            // A class cannot do a paper that is still a draft.
+            if ($exercise->status !== TopicStatus::Published) {
+                $exercise->update(['status' => TopicStatus::Published]);
+            }
+
+            $closes = $opens->startOfDay()->addDays(7)->min($end);
+            $assignment = Assignment::query()->firstOrCreate(
+                ['skill_exercise_id' => $exercise->id, 'classroom_id' => $classroom->id],
+                ['assigned_by' => $teacher->id, 'due_at' => $opens->addDays(6)->setTime(21, 0)->utc()],
+            );
+
+            // The English teacher sets it, in the week the plan gives it.
+            DB::table('assignments')->where('id', $assignment->id)->update([
+                'assigned_by' => $teacher->id,
+                'due_at' => $opens->addDays(6)->setTime(21, 0)->utc(),
+                'created_at' => $opens->utc(),
+                'updated_at' => $opens->utc(),
+            ]);
+            $set++;
+
+            foreach ($students as $student) {
+                $ability = $student['mark'] / 10;
+                $this->drawFor('homework', $student['username'], $opens->toDateString());
+
+                if ($opens->toDateString() >= ($realFrom[$student['id']] ?? '9999-12-31')
+                    || $alreadyDone->has($student['id'].':'.$exercise->id)
+                    || ! $this->chance($this->clamp(0.3 + 0.55 * $ability + 0.12 * $week / max(1, $last), 0.08, 0.96))) {
                     continue;
                 }
 
-                $todo = array_values(array_filter($open, fn ($check) => ! isset($done[$check['exercise']->id])));
-                $check = $todo !== [] ? end($todo) : $open[$this->int(0, count($open) - 1)];
-                $retry = isset($done[$check['exercise']->id]);
-                $done[$check['exercise']->id] = true;
-                $progress = $start->diffInDays(CarbonImmutable::parse($day, $timezone)) / max(1, $totalDays);
-                $rows[] = $this->attempt($student['id'], $check['exercise'], $ability, $progress, $retry, $this->startTime(CarbonImmutable::parse($day, $timezone)));
+                $day = $this->handInDay($days->get($student['id'], []), $opens, $closes);
+
+                if ($day === null) {
+                    continue;
+                }
+
+                if (! in_array($day, $days->get($student['id'], []), true)) {
+                    $recorded[] = ['user_id' => $student['id'], 'day' => $day];
+                }
+
+                $rows[] = $this->attempt($student['id'], $exercise, $ability, $week / max(1, $last), false,
+                    $this->startTime(CarbonImmutable::parse($day, $timezone)));
             }
         }
 
@@ -535,7 +630,93 @@ class SchoolActivitySeeder extends Seeder
             DB::table('exercise_attempts')->insert($chunk);
         }
 
-        return count($rows);
+        foreach (array_chunk($recorded, 500) as $chunk) {
+            DB::table('learning_days')->insertOrIgnore($chunk);
+        }
+
+        return ['assignments' => $set, 'attempts' => count($rows), 'days' => count($recorded)];
+    }
+
+    /**
+     * The first week from a given one with no homework set in it, or the last one before it that
+     * is free; null when the trial has no free week left.
+     *
+     * @param  array<int, SkillExercise>  $homework
+     */
+    private function freeWeek(array $homework, int $from, int $weeks): ?int
+    {
+        for ($week = $from; $week < $weeks; $week++) {
+            if (! isset($homework[$week])) {
+                return $week;
+            }
+        }
+
+        for ($week = $from - 1; $week >= 0; $week--) {
+            if (! isset($homework[$week])) {
+                return $week;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The day a student hands a piece of homework in: a day they already practise in that week,
+     * else a school day of it, drawn the same way every run.
+     *
+     * @param  list<string>  $practised
+     */
+    private function handInDay(array $practised, CarbonImmutable $opens, CarbonImmutable $closes): ?string
+    {
+        $window = [];
+        for ($day = $opens->startOfDay(); $day < $closes; $day = $day->addDay()) {
+            $window[] = $day->toDateString();
+        }
+
+        if ($window === []) {
+            return null;
+        }
+
+        $known = array_values(array_intersect($window, $practised));
+
+        if ($known !== []) {
+            return $known[$this->int(0, count($known) - 1)];
+        }
+
+        // Nothing else that week: the student opens the app for the homework itself, on a school
+        // day rather than at the weekend.
+        $schooldays = array_values(array_filter($window, fn (string $day) => ! CarbonImmutable::parse($day)->isWeekend()));
+
+        return ($schooldays ?: $window)[$this->int(0, count($schooldays ?: $window) - 1)];
+    }
+
+    /**
+     * The first day each student really used the app, by the records this seeder never writes: a
+     * conversation with a companion, a written answer, or an attempt an AI marked.
+     *
+     * @param  list<array{id: int, username: string, mark: float, until: string, units: list<int>, patterns: list<int>}>  $students
+     * @return array<int, string>
+     */
+    private function firstRealDay(array $students): array
+    {
+        $ids = array_column($students, 'id');
+        $timezone = config('app.display_timezone');
+        $first = [];
+
+        $note = function ($rows) use (&$first, $timezone) {
+            foreach ($rows as $row) {
+                $day = CarbonImmutable::parse($row->at, 'UTC')->setTimezone($timezone)->toDateString();
+                $first[$row->user_id] = min($first[$row->user_id] ?? $day, $day);
+            }
+        };
+
+        $note(DB::table('conversations')->whereIn('user_id', $ids)->whereNotNull('companion')
+            ->groupBy('user_id')->selectRaw('user_id, min(created_at) as at')->get());
+        $note(DB::table('exercise_attempts')->whereIn('user_id', $ids)
+            ->where(fn ($query) => $query->whereNotNull('written_answer')->orWhereNotNull('feedback_vi'))
+            ->groupBy('user_id')->selectRaw('user_id, min(created_at) as at')->get());
+
+        return $first;
     }
 
     /**
