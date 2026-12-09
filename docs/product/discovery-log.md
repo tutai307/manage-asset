@@ -607,3 +607,27 @@ their data running from July to today.
 
 **Backlog impact:** AM-061 created under AM-E06; AM-049 superseded in part (its start date and its
 "no removal command" assumption).
+
+## 2026-12-09 — Session 31: the homework the trial classes did
+
+**Request:** show what the four trial classes practised — the test papers the school already loaded
+in, set by the English teachers from July to today, about one a week, with the students handing them
+in at the time.
+
+**Decisions (customer):**
+- The papers are the ones already in the system. The seeder never chooses a paper for a class: it
+  uses the papers that class was already given, in the order the school gave them.
+- Those papers are re-dated across the trial, one about every week, and set by the class's own
+  English teacher rather than by whoever loaded them in.
+- A week with no paper left is filled with the unit's vocabulary check or its own reading or
+  listening practice, so each class has roughly one piece of homework a week.
+
+**Found in production:** the 30 uploaded papers were all still drafts, dated 7–8 December, already
+given to the four classes (6D 8, 7C 7, 8A 6, 9G 7) with no hand-in. A paper is published as it is
+set, because a class cannot do a draft.
+
+**Noted, not fixed:** 20 of the 30 uploads are filed under grade 6 although their own titles name
+Tiếng Anh 7, 8 or 9 — the upload form's grade, not the paper's. It does not affect the trial, since
+each class sits the papers it was given; raised as a defect for the exercise library.
+
+**Backlog impact:** AM-062 created under AM-E06.
