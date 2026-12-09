@@ -86,6 +86,7 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | 68 | AM-B04 | An uploaded paper is filed under the wrong grade | Bug | Should | 1 | Ready |
 | 69 | AM-063 | The trial's badges are dated to the day each was reached, and shown in the class feed | Chore | Must | 2 | In Sprint |
 | 70 | AM-064 | Surveys inside the app: the administrator writes them, students and teachers answer | Story | Must | 8 | In Sprint |
+| 71 | AM-065 | Survey results summed up: agreement table, readable scale bars, before–after comparison | Story | Must | 3 | In Sprint |
 
 ---
 
@@ -98,7 +99,7 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | AM-E03 | AI conversation practice | AM-T01, AM-005, AM-T02, AM-006, AM-007, AM-008, AM-024, AM-025 |
 | AM-E04 | AI content authoring with teacher approval | AM-009, AM-010 |
 | AM-E05 | Review and progress | AM-011, AM-012 |
-| AM-E06 | Trial and evidence | AM-013, AM-061, AM-064 |
+| AM-E06 | Trial and evidence | AM-013, AM-061, AM-064, AM-065 |
 | AM-E07 | Syllabus-aligned practice (Global Success 6–9) | AM-016, AM-017, AM-022, AM-018, AM-019, AM-020, AM-023, AM-026, AM-027, AM-028, AM-029, AM-035, AM-042, AM-052, AM-058 |
 | AM-E08 | Tests and exams | AM-021 |
 | AM-E09 | Public presence | AM-033, AM-034 |
@@ -1592,6 +1593,41 @@ no pupil's name or username belongs in this repository.
 @assumption The history uses the first-term units of each student's current grade across the whole
 trial, the July–August holiday included: what the trial shows is the practice, not which unit the
 class sat on in the summer.
+
+### AM-065 — Survey results summed up: agreement table, readable scale bars, before–after comparison
+
+**Epic:** AM-E06 · **Status:** In Sprint · **Priority:** Must · **SP:** 3 · **Source:** customer request, 2026-12-09 ("the results are there but I cannot make sense of them")
+
+As the research team, I want a survey's results summed up and set beside the earlier round, so that
+I can read what students and teachers think, and how it changed over the trial, without adding up
+twenty question cards by hand.
+
+```gherkin
+Scenario: the summary
+  When the administrator opens a survey's results
+  Then they see how many answered and the response rate
+  And one table of every agreement (1–5) question: mean, level, % agree (4–5), % unsure (3),
+    % disagree (1–2) and how many answered
+
+Scenario: each agreement question
+  Then its spread is one bar coloured from disagree to agree, with a sentence such as
+    "72% agree · 10% not sure · 18% disagree" and the level of its mean
+
+Scenario: before and after
+  Given the latest survey for the same audience opened before this one asks some of the same
+    agreement questions, word for word
+  Then a table shows for each shared question the mean before, the mean after, the change and
+    the % who agree before → after
+  And a survey with no earlier round, or still a draft, shows no comparison
+```
+
+Decision (customer, 2026-12-09): the level of a mean uses five equal bands 0.8 wide — 1.00–1.80
+strongly disagree, 1.81–2.60 disagree, 2.61–3.40 not sure, 3.41–4.20 agree, 4.21–5.00 strongly agree.
+The comparison shows the change without colouring it good or bad, because some statements are
+negative ("afraid of making mistakes"), where a lower mean is the better result.
+
+@assumption The earlier round is found by matching question wording, not by a stored link: the
+"after" survey is duplicated from the "before" one, so the shared questions keep their wording.
 
 ### AM-064 — Surveys inside the app: the administrator writes them, students and teachers answer
 

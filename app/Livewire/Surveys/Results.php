@@ -3,6 +3,7 @@
 namespace App\Livewire\Surveys;
 
 use App\Actions\Surveys\BuildSurveyResults;
+use App\Actions\Surveys\CompareSurveyRounds;
 use App\Enums\SurveyQuestionType;
 use App\Models\Survey;
 use App\Models\SurveyAnswer;
@@ -12,7 +13,8 @@ use Livewire\Component;
 use Livewire\WithPagination;
 
 /**
- * School leaders read a survey's results; every answer can be downloaded as a CSV (AM-064).
+ * School leaders read a survey's results; every answer can be downloaded as a CSV (AM-064). The
+ * scale questions are summed up in one table and set beside the earlier round, if any (AM-065).
  */
 class Results extends Component
 {
@@ -40,7 +42,7 @@ class Results extends Component
         $this->resetPage();
     }
 
-    public function render(BuildSurveyResults $build)
+    public function render(BuildSurveyResults $build, CompareSurveyRounds $compare)
     {
         Gate::authorize('viewResults', $this->survey);
 
@@ -59,6 +61,8 @@ class Results extends Component
 
         return view('livewire.surveys.results', [
             'results' => $results,
+            'scales' => collect($results['questions'])->filter(fn ($r) => $r['question']->type === SurveyQuestionType::Scale && $r['mean'] !== null)->values(),
+            'comparison' => $compare->handle($this->survey, $results),
             'previews' => $previews,
             'full' => $full,
         ])->title(__('surveys.results_title', ['title' => $this->survey->title]));
