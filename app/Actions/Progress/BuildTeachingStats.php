@@ -341,7 +341,8 @@ class BuildTeachingStats
     }
 
     /**
-     * Exercises handed in per skill and AI conversations started, week by week.
+     * Practice handed in per skill, week by week. Speaking is the role-play, so its count is the
+     * AI conversations the student took part in, not exercise attempts (there are none).
      *
      * @return list<array{week: string, counts: array<string, int>}>
      */
@@ -365,7 +366,7 @@ class BuildTeachingStats
             $week = $firstWeek->addWeeks($i)->toDateString();
             $rows = $attempts->get($week, collect());
             $counts = collect(SkillType::cases())->mapWithKeys(fn (SkillType $skill) => [$skill->value => $rows->where('skill', $skill->value)->count()])->all();
-            $counts['roleplay'] = (int) $conversations->get($week, 0);
+            $counts[SkillType::Speaking->value] = (int) $conversations->get($week, 0);
 
             return ['week' => $week, 'counts' => $counts];
         })->all();
