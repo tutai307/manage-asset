@@ -51,6 +51,7 @@ return [
     'previous_attempts' => 'Earlier attempts',
     'preview_only' => 'You are previewing. Only students can hand in answers.',
 
+    'view_exercise' => 'View exercise',
     'edit' => 'Edit practice',
     'edit_hint' => 'Adjust the content to match your book and your class. Students see exactly what you save here.',
     'save' => 'Save',
