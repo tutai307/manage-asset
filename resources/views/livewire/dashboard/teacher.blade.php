@@ -6,11 +6,10 @@
         // Fixed series order, checked for colour-blind separation; every series also has a legend and a table.
         $series = [
             'language' => ['label' => App\Enums\SkillType::Language->label(), 'color' => 'var(--color-skill-language)'],
-            'roleplay' => ['label' => __('dashboard.series_roleplay'), 'color' => 'var(--color-brand-600)'],
+            'speaking' => ['label' => App\Enums\SkillType::Speaking->label(), 'color' => 'var(--color-skill-speaking)'],
             'reading' => ['label' => App\Enums\SkillType::Reading->label(), 'color' => 'var(--color-skill-reading)'],
             'listening' => ['label' => App\Enums\SkillType::Listening->label(), 'color' => 'var(--color-skill-listening)'],
             'writing' => ['label' => App\Enums\SkillType::Writing->label(), 'color' => 'var(--color-skill-writing)'],
-            'speaking' => ['label' => App\Enums\SkillType::Speaking->label(), 'color' => 'var(--color-skill-speaking)'],
         ];
     @endphp
 

@@ -5,6 +5,8 @@ namespace Tests\Feature\Progress;
 use App\Actions\Progress\BuildTeachingStats;
 use App\Livewire\Dashboard;
 use App\Models\Classroom;
+use App\Models\Conversation;
+use App\Models\ConversationMessage;
 use App\Models\ExerciseAttempt;
 use App\Models\SkillExercise;
 use App\Models\User;
@@ -72,6 +74,18 @@ class TeachingStatsTest extends TestCase
         $this->assertCount(BuildTeachingStats::SPARK_DAYS, $stats['kpis']['activeSpark']);
         $this->assertSame(3, array_sum($stats['kpis']['submissionsSpark']));
         $this->assertSame(2, end($stats['kpis']['submissionsSpark']) + prev($stats['kpis']['submissionsSpark']));
+    }
+
+    public function test_the_weekly_chart_counts_speaking_as_ai_conversations(): void
+    {
+        // Speaking is the role-play: a conversation the student spoke in counts, an empty one does not.
+        ConversationMessage::factory()->create(['conversation_id' => Conversation::factory()->create(['user_id' => $this->an->id])->id]);
+        Conversation::factory()->create(['user_id' => $this->binh->id]);
+
+        $stats = app(BuildTeachingStats::class)->handle($this->teacher);
+
+        $this->assertSame(1, collect($stats['weekly'])->sum(fn ($week) => $week['counts']['speaking']));
+        $this->assertArrayNotHasKey('roleplay', $stats['weekly'][0]['counts']);
     }
 
     public function test_the_charts_add_up(): void
