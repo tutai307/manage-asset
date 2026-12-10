@@ -12,7 +12,9 @@
                 </span>
             </p>
             <h1 class="page-title mt-1">{{ $assignment->exercise->title() }}</h1>
-            <a href="{{ route('exercises.show', $assignment->exercise) }}" class="btn-quiet mt-1 -ml-2.5">{{ __('skills.edit') }} / {{ __('assignments.assign') }}</a>
+            <a href="{{ route('exercises.show', $assignment->exercise) }}" class="btn-quiet mt-1 -ml-2.5">
+                @can('update', $assignment->exercise) {{ __('skills.edit') }} / {{ __('assignments.assign') }} @else {{ __('skills.view_exercise') }} @endcan
+            </a>
         </div>
         <dl class="flex gap-6 text-right">
             <div>

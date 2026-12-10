@@ -51,6 +51,7 @@ return [
     'previous_attempts' => 'Những lần làm trước',
     'preview_only' => 'Thầy cô đang xem thử. Chỉ học sinh mới nộp bài được.',
 
+    'view_exercise' => 'Xem bài',
     'edit' => 'Sửa bài luyện',
     'edit_hint' => 'Sửa nội dung cho khớp với sách và trình độ lớp. Học sinh sẽ thấy đúng những gì thầy cô lưu ở đây.',
     'save' => 'Lưu bài',

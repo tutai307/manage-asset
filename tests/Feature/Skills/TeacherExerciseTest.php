@@ -129,6 +129,42 @@ class TeacherExerciseTest extends TestCase
         $this->actingAs($other)->get(route('exercises.edit', SkillExercise::factory()->create()))->assertOk();
     }
 
+    public function test_other_teachers_of_the_class_open_an_exercise_assigned_to_it_and_its_english_teachers_edit_it(): void
+    {
+        $owner = User::factory()->englishTeacher()->create();
+        $coTeacher = User::factory()->englishTeacher()->create();
+        $homeroom = User::factory()->teacher()->create();
+        $exercise = $this->ownedExercise($owner, ['status' => TopicStatus::Published]);
+        $classroom = Classroom::factory()->taughtBy($owner)->taughtBy($coTeacher)->homeroom($homeroom)->create();
+        $assignment = Assignment::factory()->create(['skill_exercise_id' => $exercise->id, 'classroom_id' => $classroom->id, 'assigned_by' => $owner->id]);
+
+        // A homeroom teacher who does not teach English opens it but does not edit it.
+        $this->actingAs($homeroom)->get(route('assignments.show', $assignment))
+            ->assertOk()
+            ->assertSee(route('exercises.show', $exercise), false)
+            ->assertSee(__('skills.view_exercise'));
+        $this->actingAs($homeroom)->get(route('exercises.show', $exercise))
+            ->assertOk()
+            ->assertSee('Kiểm tra 15 phút của cô Hoa')
+            ->assertDontSee(route('exercises.edit', $exercise), false);
+        $this->actingAs($homeroom)->get(route('exercises.edit', $exercise))->assertForbidden();
+
+        // Another English teacher of the class edits it.
+        $this->actingAs($coTeacher)->get(route('assignments.show', $assignment))->assertSee(__('assignments.assign'));
+        $this->actingAs($coTeacher)->get(route('exercises.show', $exercise))->assertSee(route('exercises.edit', $exercise), false);
+        $this->actingAs($coTeacher)->get(route('exercises.edit', $exercise))->assertOk();
+        Livewire::actingAs($coTeacher)->test(EditExercise::class, ['exercise' => $exercise])
+            ->set('titleVi', 'Kiểm tra 15 phút (đã sửa)')
+            ->call('save')
+            ->assertHasNoErrors();
+        $this->assertSame('Kiểm tra 15 phút (đã sửa)', $exercise->fresh()->title_vi);
+
+        // An English teacher of another class does neither.
+        $elsewhere = User::factory()->englishTeacher()->create();
+        $this->actingAs($elsewhere)->get(route('exercises.edit', $exercise))->assertForbidden();
+        $this->actingAs(User::factory()->englishTeacher()->create())->get(route('exercises.show', $exercise))->assertNotFound();
+    }
+
     public function test_an_assigned_student_opens_and_hands_in_an_exercise_without_a_unit(): void
     {
         $teacher = User::factory()->englishTeacher()->create();
