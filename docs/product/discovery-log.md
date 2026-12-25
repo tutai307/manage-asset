@@ -645,3 +645,19 @@ post it to the class feed then (option A, over flipping them into the feed as of
 them as they are).
 
 **Backlog impact:** AM-063 created under AM-E06.
+
+## 2026-12-25 — Session 32: daily practice for a second competition
+
+**Request:** a new, practical feature for another creative-product competition (name, rules and
+deadline not given yet). After comparing several ideas the customer asked for pronunciation
+practice, then for something like Duolingo, within the Global Success programme and with grammar
+exercises, as its own module named "Luyện tập hằng ngày".
+
+**Decisions (customer):**
+- No new running cost: only the Railway host and the existing AI plan. So pronunciation is practised,
+  not scored: no scoring service, no speech model on the server.
+
+**@assumption, to confirm:** the rules marked so in AM-066. The interface and characters are our own;
+only the idea of short daily rounds is borrowed.
+
+**Backlog impact:** AM-066 created under AM-E07.

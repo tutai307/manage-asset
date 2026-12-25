@@ -15,6 +15,7 @@ use App\Livewire\Auth\StaffLogin;
 use App\Livewire\Classrooms;
 use App\Livewire\Companion\ChooseCompanionPage;
 use App\Livewire\Curriculum;
+use App\Livewire\Daily;
 use App\Livewire\Dashboard;
 use App\Livewire\Flashcards;
 use App\Livewire\Roleplay\ConversationPage;
@@ -65,6 +66,9 @@ Route::middleware(['auth', EnsureCompanionChosen::class])->group(function () {
 
     Route::livewire('/flashcards', Flashcards\Index::class)->name('flashcards.index');
     Route::livewire('/flashcards/{unit}', Flashcards\Study::class)->name('flashcards.show');
+
+    Route::livewire('/daily', Daily\Index::class)->name('daily.index');
+    Route::livewire('/daily/{session}', Daily\Practise::class)->whereNumber('session')->name('daily.show');
 
     Route::livewire('/exercises/create', Skills\CreateExercise::class)->name('exercises.create');
     Route::livewire('/exercises/{exercise}', Skills\ExercisePage::class)->name('exercises.show');

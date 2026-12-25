@@ -63,6 +63,7 @@
             <nav @class(['flex-1 overflow-y-auto', 'space-y-1.5 px-4 py-3' => $learn, 'space-y-5 px-2.5 py-4' => ! $learn])>
                 @if ($learn)
                     <x-nav-link :href="route('home')" icon="home" :active="request()->routeIs('home')">{{ __('nav.home') }}</x-nav-link>
+                    <x-nav-link :href="route('daily.index')" icon="replay" :active="request()->routeIs('daily.*')">{{ __('nav.daily') }}</x-nav-link>
                     <x-nav-link :href="route('curriculum.index')" icon="academic" :active="request()->routeIs('curriculum.*')">{{ __('nav.curriculum') }}</x-nav-link>
                     <x-nav-link :href="route('flashcards.index')" icon="sparkles" :active="request()->routeIs('flashcards.*')">{{ __('nav.flashcards') }}</x-nav-link>
                     <x-nav-link :href="route('topics.index')" icon="book" :active="request()->routeIs('topics.*')">{{ __('nav.topics') }}</x-nav-link>
@@ -92,6 +93,7 @@
                         <p class="px-2.5 pb-1 text-[11px] font-semibold tracking-wider text-white/45 uppercase">{{ __('nav.section_content') }}</p>
                         <x-nav-link :href="route('curriculum.index')" icon="academic" :active="request()->routeIs('curriculum.*')">{{ __('nav.curriculum') }}</x-nav-link>
                         <x-nav-link :href="route('flashcards.index')" icon="sparkles" :active="request()->routeIs('flashcards.*')">{{ __('nav.flashcards') }}</x-nav-link>
+                        <x-nav-link :href="route('daily.index')" icon="replay" :active="request()->routeIs('daily.*')">{{ __('nav.daily') }}</x-nav-link>
                         <x-nav-link :href="route('topics.index')" icon="book" :active="request()->routeIs('topics.*')">{{ __('nav.topics') }}</x-nav-link>
                         <x-nav-link :href="route('conversations.index')" icon="chat" :active="request()->routeIs('conversations.*')">{{ __('nav.conversations_staff') }}</x-nav-link>
                     </div>

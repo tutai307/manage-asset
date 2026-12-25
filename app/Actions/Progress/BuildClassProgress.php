@@ -7,6 +7,7 @@ use App\Models\Assignment;
 use App\Models\Classroom;
 use App\Models\ConversationMessage;
 use App\Models\CurriculumUnit;
+use App\Models\DailyAnswer;
 use App\Models\ExerciseAttempt;
 use App\Models\FlashcardProgress;
 use App\Models\LearningDay;
@@ -66,6 +67,8 @@ class BuildClassProgress
             ->groupBy('user_id');
         $lastAttempt = ExerciseAttempt::query()->whereIn('user_id', $studentIds)->groupBy('user_id')->selectRaw('user_id, max(created_at) as at')->pluck('at', 'user_id');
 
+        $lastDaily = DailyAnswer::query()->whereIn('user_id', $studentIds)->groupBy('user_id')->selectRaw('user_id, max(created_at) as at')->pluck('at', 'user_id');
+
         $rows = [];
 
         foreach ($studentIds as $id) {
@@ -88,6 +91,7 @@ class BuildClassProgress
                 $times->max(),
                 $cards->max('updated_at'),
                 isset($lastAttempt[$id]) ? Carbon::parse($lastAttempt[$id]) : null,
+                isset($lastDaily[$id]) ? Carbon::parse($lastDaily[$id]) : null,
             ])->filter()->max();
 
             $rows[$id] = [
