@@ -88,6 +88,7 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | 70 | AM-064 | Surveys inside the app: the administrator writes them, students and teachers answer | Story | Must | 8 | In Sprint |
 | 71 | AM-065 | Survey results summed up: agreement table, readable scale bars, before–after comparison | Story | Must | 3 | In Sprint |
 | 72 | AM-066 | Daily practice: short mixed rounds along the syllabus path | Story | Must | 8 | In Sprint |
+| 73 | AM-067 | English teachers review daily practice content before students meet it | Story | Must | 5 | In Sprint |
 
 ---
 
@@ -101,7 +102,7 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | AM-E04 | AI content authoring with teacher approval | AM-009, AM-010 |
 | AM-E05 | Review and progress | AM-011, AM-012 |
 | AM-E06 | Trial and evidence | AM-013, AM-061, AM-064, AM-065 |
-| AM-E07 | Syllabus-aligned practice (Global Success 6–9) | AM-016, AM-017, AM-022, AM-018, AM-019, AM-020, AM-023, AM-026, AM-027, AM-028, AM-029, AM-035, AM-042, AM-052, AM-058, AM-066 |
+| AM-E07 | Syllabus-aligned practice (Global Success 6–9) | AM-016, AM-017, AM-022, AM-018, AM-019, AM-020, AM-023, AM-026, AM-027, AM-028, AM-029, AM-035, AM-042, AM-052, AM-058, AM-066, AM-067 |
 | AM-E08 | Tests and exams | AM-021 |
 | AM-E09 | Public presence | AM-033, AM-034 |
 | AM-E10 | Interface redesign | AM-036, AM-037, AM-060 |
@@ -1782,6 +1783,44 @@ The labels are a flex row sharing the columns' widths. Without `min-w-0` a label
 its share grows its own cell, so every label after it is pushed right: with eight units the last
 labels ended up a whole column away from their bars.
 
+### AM-067 — English teachers review daily practice content before students meet it
+
+**Epic:** AM-E07 · **Status:** In Sprint · **Priority:** Must · **SP:** 5 · **Source:** discovery Session 33
+
+As an English teacher, I want to approve, correct or reject each piece of daily practice content, so
+that my students never learn from a wrong question.
+
+```gherkin
+Scenario: nothing unreviewed reaches a student
+  Given a grammar question, an example sentence or a sound nobody has approved
+  When a student practises
+  Then it is not asked, and approved vocabulary fills the round
+
+Scenario: deciding
+  When I open "Duyệt nội dung luyện tập" and choose a grade and unit
+  Then I can approve, correct and approve, or reject each piece, and see who decided on it
+  And my correction is what students get, while the flashcard deck stays as it was
+
+Scenario: doubtful questions
+  Then a question found doubtful is marked, listed last and never approved in bulk
+
+Scenario: later changes
+  When the deck is drafted again with another wording
+  Then the new wording waits for review
+  And an open round with a question since rejected or corrected is not resumed
+
+Scenario: who may review
+  Then only English teachers and school leaders can open the page
+```
+
+The doubtful questions are in `resources/data/daily/doubtful-grammar.php`, matched by exact prompt.
+
+**Known limit:** the flashcard screen uses the same decks and still shows the faulty questions.
+
+@assumption One teacher's approval is enough and counts for every class. A sound's word pairs are
+approved as a group. Words and meanings need no second approval: teachers approve them with the
+unit's focus.
+
 ### AM-066 — Daily practice: short mixed rounds along the syllabus path
 
 **Epic:** AM-E07 · **Status:** In Sprint · **Priority:** Must · **SP:** 8 · **Source:** discovery Session 32
@@ -1822,10 +1861,7 @@ Scenario: the teacher
 No AI is called and nothing is sent outside. Questions come from the unit's approved words and
 published deck; word pairs for sounds are in `resources/data/daily/sounds.php`.
 
-**Known limit:** 135 of the 544 shipped grammar questions are left out
-(`resources/data/daily/skipped-grammar.php`): the marked answer is wrong or more than one option
-fits. The flashcard screen still uses them.
+Grammar questions, example sentences and sounds are asked only once a teacher approves them (AM-067).
 
 @assumption Five finished rounds fill a unit's step on the path; no unit is locked; a wrong answer
-never fails a round. A teacher still has to check the word pairs, the sound tips and the list of
-left-out questions.
+never fails a round.

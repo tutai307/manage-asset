@@ -2,7 +2,10 @@
 
 namespace Tests\Feature\Daily;
 
+use App\Actions\Daily\ListDailyContent;
+use App\Actions\Daily\ReviewDailyContent;
 use App\Actions\Daily\StartDailySession;
+use App\Enums\DailyReviewStatus;
 use App\Enums\TopicStatus;
 use App\Livewire\Daily\Index;
 use App\Livewire\Daily\Practise;
@@ -64,6 +67,14 @@ class DailyPracticeTest extends TestCase
         ]);
     }
 
+    private function approveAll(CurriculumUnit $unit): void
+    {
+        $list = app(ListDailyContent::class);
+        foreach ($list->handle($unit->fresh())->concat($list->sounds()) as $item) {
+            app(ReviewDailyContent::class)->handle(User::factory()->englishTeacher()->create(), $unit, $item, DailyReviewStatus::Approved);
+        }
+    }
+
     private function sessionFor(User $user): DailySession
     {
         return DailySession::factory()->for($user)->for($this->unit, 'unit')->create();
@@ -72,6 +83,7 @@ class DailyPracticeTest extends TestCase
     public function test_starting_a_unit_opens_a_round_of_ten_marked_questions_and_one_read_aloud(): void
     {
         Http::fake();
+        $this->approveAll($this->unit);
 
         Livewire::actingAs($this->student)->test(Index::class)->call('start', $this->unit->id)
             ->assertRedirect(route('daily.show', DailySession::sole()));
@@ -114,17 +126,18 @@ class DailyPracticeTest extends TestCase
         $this->get(route('daily.index'))->assertRedirect(route('login'));
     }
 
-    public function test_only_a_published_deck_is_used_and_faulty_questions_are_left_out(): void
+    public function test_only_a_published_deck_is_used_even_once_reviewed(): void
     {
-        $deck = $this->deck($this->unit, TopicStatus::Draft);
+        $deck = $this->deck($this->unit, TopicStatus::Published);
+        $this->approveAll($this->unit);
         $start = app(StartDailySession::class);
 
-        $draft = collect($start->handle($this->student, $this->unit)->questions);
-        $deck->update(['status' => TopicStatus::Published]);
-        $published = collect($start->handle(User::factory()->student()->create(), $this->unit)->questions);
+        $published = collect($start->handle($this->student, $this->unit->fresh())->questions);
+        $deck->update(['status' => TopicStatus::Draft]);
+        $draft = collect($start->handle(User::factory()->student()->create(), $this->unit->fresh())->questions);
 
+        $this->assertEqualsCanonicalizing(['She ___ a new pen.', 'She ___ not worry about exam pressure.'], $published->where('kind', 'grammar')->pluck('prompt')->all());
         $this->assertFalse($draft->contains('kind', 'grammar'));
-        $this->assertSame(['She ___ a new pen.'], $published->where('kind', 'grammar')->pluck('prompt')->all());
     }
 
     public function test_words_that_could_replace_each_other_are_never_offered_together(): void
@@ -213,6 +226,7 @@ class DailyPracticeTest extends TestCase
 
     public function test_questions_missed_last_time_come_back_first(): void
     {
+        $this->approveAll($this->unit);
         $keys = ['pair:th_s:think', "meaning:{$this->unit->id}:ruler"];
         $session = DailySession::factory()->completed()->for($this->student)->for($this->unit, 'unit')->create();
         foreach ($keys as $key) {

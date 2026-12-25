@@ -27,11 +27,16 @@ class Practise extends Component
     #[Locked]
     public ?array $feedback = null;
 
-    public function mount(DailySession $session): void
+    public function mount(DailySession $session, StartDailySession $startDailySession): void
     {
         Gate::authorize('view', $session);
 
         $this->sessionId = $session->id;
+
+        if (! $session->isCompleted() && ! $startDailySession->isStillApproved($session, $session->unit)) {
+            session()->flash('status', __('daily.withdrawn'));
+            $this->redirectRoute('daily.index');
+        }
     }
 
     /**

@@ -7,6 +7,13 @@
         <x-grade-picker :grades="App\Models\CurriculumUnit::GRADES" :grade="$shownGrade" :can-choose="$canChooseGrade" />
     </header>
 
+    @if ($canReview)
+        <section class="card flex flex-wrap items-center justify-between gap-4 p-4">
+            <p class="max-w-prose text-sm text-ink-muted">{{ __('daily.review.invite') }}</p>
+            <a href="{{ route('daily.review', ['grade' => $shownGrade]) }}" class="btn-secondary">{{ __('daily.review.title') }}</a>
+        </section>
+    @endif
+
     @if ($current)
         <section class="card flex flex-wrap items-center gap-5 p-5 sm:p-6" data-skill="brand" aria-labelledby="daily-today">
             <span class="grid size-16 shrink-0 place-items-center rounded-2xl bg-(--skill-soft) text-4xl" aria-hidden="true">{{ $current->emoji }}</span>

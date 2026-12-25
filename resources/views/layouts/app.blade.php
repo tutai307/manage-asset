@@ -60,7 +60,7 @@
                 </button>
             </div>
 
-            <nav @class(['flex-1 overflow-y-auto', 'space-y-1.5 px-4 py-3' => $learn, 'space-y-5 px-2.5 py-4' => ! $learn])>
+            <nav @class(['min-h-0 flex-1 overflow-y-auto [scrollbar-width:thin]', 'space-y-1.5 px-4 py-3 [scrollbar-color:var(--color-line-strong)_transparent]' => $learn, 'space-y-3.5 px-2.5 py-3 [scrollbar-color:rgb(255_255_255/0.25)_transparent]' => ! $learn])>
                 @if ($learn)
                     <x-nav-link :href="route('home')" icon="home" :active="request()->routeIs('home')">{{ __('nav.home') }}</x-nav-link>
                     <x-nav-link :href="route('daily.index')" icon="replay" :active="request()->routeIs('daily.*')">{{ __('nav.daily') }}</x-nav-link>

@@ -2,6 +2,7 @@
 
 namespace App\Actions\Daily;
 
+use App\Enums\DailyReviewStatus;
 use App\Exceptions\DailyPracticeUnavailableException;
 use App\Models\CurriculumUnit;
 use App\Models\DailySession;
@@ -12,7 +13,10 @@ use App\Models\User;
  */
 class StartDailySession
 {
-    public function __construct(private readonly BuildDailyQuestions $buildQuestions) {}
+    public function __construct(
+        private readonly BuildDailyQuestions $buildQuestions,
+        private readonly ListDailyContent $listContent,
+    ) {}
 
     /**
      * @throws DailyPracticeUnavailableException
@@ -27,7 +31,7 @@ class StartDailySession
             ->latest('id')
             ->first();
 
-        if ($unfinished) {
+        if ($unfinished && $this->isStillApproved($unfinished, $unit)) {
             return $unfinished;
         }
 
@@ -43,5 +47,18 @@ class StartDailySession
             'questions' => $questions,
             'queue' => array_keys($questions),
         ]);
+    }
+
+    /**
+     * A round is not resumed once a question in it has been rejected, corrected or never reviewed.
+     */
+    public function isStillApproved(DailySession $session, CurriculumUnit $unit): bool
+    {
+        $approved = $this->listContent->handle($unit)->union($this->listContent->sounds())
+            ->where('status', DailyReviewStatus::Approved)
+            ->keyBy('source');
+
+        return collect($session->questions)->every(fn (array $question) => array_key_exists('source', $question)
+            && ($question['source'] === null || $approved->has($question['source'])));
     }
 }

@@ -7,6 +7,7 @@ use App\Actions\Daily\StartDailySession;
 use App\Actions\Progress\CalculateLearningStreak;
 use App\Exceptions\DailyPracticeUnavailableException;
 use App\Models\CurriculumUnit;
+use App\Models\DailyReview;
 use App\Models\DailySession;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Url;
@@ -54,6 +55,7 @@ class Index extends Component
             'shownGrade' => $grade,
             'roundsPerUnit' => BuildDailyPath::ROUNDS_PER_UNIT,
             'streak' => $calculateStreak->handle($user),
+            'canReview' => $user->can('review', DailyReview::class),
             'canChooseGrade' => $user->role->canTeach(),
         ])->title(__('daily.title'));
     }

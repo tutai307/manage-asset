@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * `queue` lists the questions still to answer, by their place in `questions`; a question answered
  * wrong goes to the back of it, so the round ends when everything has been answered right once.
  *
- * @property list<array{key: string, kind: string, format: string, focus: string, ask: string, prompt: string, hint: ?string, audio: ?string, options: list<string>, answer: string, explanation_vi: ?string}> $questions
+ * @property list<array{key: string, kind: string, format: string, focus: string, ask: string, prompt: string, hint: ?string, audio: ?string, options: list<string>, answer: string, explanation_vi: ?string, source?: ?string}> $questions
  * @property list<int> $queue
  */
 class DailySession extends Model
