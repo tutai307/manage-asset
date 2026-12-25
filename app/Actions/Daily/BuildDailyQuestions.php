@@ -2,8 +2,10 @@
 
 namespace App\Actions\Daily;
 
+use App\Enums\DailyContentKind;
 use App\Enums\DailyItemFormat;
 use App\Enums\DailyItemKind;
+use App\Enums\DailyReviewStatus;
 use App\Enums\SoundGroup;
 use App\Models\CurriculumUnit;
 use App\Models\DailyAnswer;
@@ -15,7 +17,8 @@ use Illuminate\Support\Str;
 
 /**
  * Pick the questions of one daily practice round: grammar, vocabulary and pronunciation from the
- * unit's approved words and published deck, then one read-aloud that is not marked.
+ * unit's approved words and the content a teacher has approved, then one read-aloud that is not
+ * marked. Until enough is approved, vocabulary questions fill the round.
  *
  * Questions the student last got wrong come back first, then ones never seen, then the ones
  * answered longest ago. No AI is called.
@@ -46,6 +49,8 @@ class BuildDailyQuestions
     /** @var Collection<string, DailyAnswer> latest answer by question key */
     private Collection $history;
 
+    public function __construct(private readonly ListDailyContent $listContent) {}
+
     /**
      * @return list<array<string, mixed>> empty when the unit has no approved vocabulary
      */
@@ -64,13 +69,14 @@ class BuildDailyQuestions
             ->keyBy('question_key');
 
         $words = $unit->vocabulary()->get()->unique(fn ($word) => Str::lower($word->word))->values();
-        // Students' content only, for everyone: a teacher trying it out sees what students see.
-        $deck = $unit->flashcardDeck()->first();
-        $deck = $deck?->status->isVisibleToStudents() ? $deck : null;
-        $cards = $deck?->cards ?? [];
+        // Approved content only, for everyone: a teacher trying it out sees what students see.
+        $approved = $this->listContent->handle($unit)->where('status', DailyReviewStatus::Approved);
+        $cards = $approved->where('kind', DailyContentKind::Example)
+            ->mapWithKeys(fn (array $item) => [$item['content']['word'] => [...$item['content'], 'source' => $item['source']]])
+            ->all();
 
         $order = $this->orderItems($unit, $cards);
-        $grammar = $this->pick($this->grammarItems($unit, $deck?->grammar ?? []), self::GRAMMAR_CHOICES);
+        $grammar = $this->pick($this->grammarItems($unit, $approved->where('kind', DailyContentKind::Grammar)), self::GRAMMAR_CHOICES);
         $grammar = [...$grammar, ...$this->pick($order, self::GRAMMAR - count($grammar))];
 
         $sounds = $this->pronunciationItems($user, $unit, $cards);
@@ -90,29 +96,25 @@ class BuildDailyQuestions
     }
 
     /**
-     * @param  list<array<string, mixed>>  $points
+     * @param  Collection<string, array<string, mixed>>  $approved
      * @return Collection<int, array<string, mixed>>
      */
-    private function grammarItems(CurriculumUnit $unit, array $points): Collection
+    private function grammarItems(CurriculumUnit $unit, Collection $approved): Collection
     {
-        static $skipped = null;
-        $skipped ??= array_flip(require resource_path('data/daily/skipped-grammar.php'));
-
-        return collect($points)->flatMap(fn (array $point) => collect($point['quiz'] ?? [])
-            ->filter(fn (array $quiz) => ! isset($skipped[$quiz['prompt']])
-                && isset($quiz['options'][$quiz['answer']])
-                && count(array_unique($quiz['options'])) === count($quiz['options']))
-            ->map(fn (array $quiz) => $this->item(
-                "grammar:{$unit->id}:".md5($quiz['prompt']),
+        return $approved
+            ->map(fn (array $item) => $this->item(
+                "grammar:{$unit->id}:{$item['subject']}",
                 DailyItemKind::Grammar,
                 DailyItemFormat::Choice,
-                focus: Str::limit($point['title'], 150, '…'),
+                focus: Str::limit($item['content']['point'], 150, '…'),
                 ask: 'grammar',
-                prompt: str_replace('**', '', $quiz['prompt']),
-                options: Collection::make($quiz['options'])->shuffle()->all(),
-                answer: $quiz['options'][$quiz['answer']],
-                explanation: $quiz['explanation_vi'] ?? null,
-            )));
+                prompt: $item['content']['prompt'],
+                options: collect($item['content']['options'])->shuffle()->all(),
+                answer: $item['content']['answer'],
+                explanation: $item['content']['explanation_vi'] ?: null,
+                source: $item['source'],
+            ))
+            ->values();
     }
 
     /**
@@ -138,6 +140,7 @@ class BuildDailyQuestions
                     prompt: $card['example_vi'],
                     options: $this->scramble($tiles),
                     answer: $sentence,
+                    source: $card['source'],
                 );
             })
             ->filter(fn (array $item) => count($item['options']) >= 4 && count($item['options']) <= 8)
@@ -175,7 +178,7 @@ class BuildDailyQuestions
 
             if ($gap !== null && filled($card['example_vi'] ?? null)) {
                 $items['gap']->push($this->item("gap:{$key}", DailyItemKind::Vocabulary, DailyItemFormat::Choice,
-                    focus: $word->word, ask: 'gap', prompt: $gap, hint: $card['example_vi'], options: $english(), answer: $word->word));
+                    focus: $word->word, ask: 'gap', prompt: $gap, hint: $card['example_vi'], options: $english(), answer: $word->word, source: $card['source']));
             }
 
             $items['meaning']->push($this->item("meaning:{$key}", DailyItemKind::Vocabulary, DailyItemFormat::Choice,
@@ -199,18 +202,18 @@ class BuildDailyQuestions
     private function pronunciationItems(User $user, CurriculumUnit $unit, array $cards): array
     {
         $rounds = DailySession::query()->completed()->where('user_id', $user->id)->count();
-        $groups = SoundGroup::cases();
-        $today = $groups[($unit->number + $rounds) % count($groups)];
+        $groups = $this->listContent->sounds()->where('status', DailyReviewStatus::Approved)->values();
+        $today = $groups->isEmpty() ? null : $groups[($unit->number + $rounds) % $groups->count()]['content']['group'];
 
         $endings = collect($cards)
-            ->map(fn (array $card, string $word) => $this->endingItem($unit, $word, $card['ipa'] ?? ''))
+            ->map(fn (array $card, string $word) => $this->endingItem($unit, $word, $card['ipa'], $card['source']))
             ->filter()
             ->values();
 
         // A sound the student missed comes back whatever today's sound is.
-        $sounds = collect($groups)
-            ->flatMap(fn (SoundGroup $group) => $this->soundItems($group))
-            ->filter(fn (array $item) => $item['focus'] === $today->value || $this->wasMissed($item));
+        $sounds = $groups
+            ->flatMap(fn (array $group) => $this->soundItems(SoundGroup::from($group['content']['group']), $group['source']))
+            ->filter(fn (array $item) => $item['focus'] === $today || $this->wasMissed($item));
 
         return [...$this->pick($endings, 1), ...$this->pick($sounds, 2)];
     }
@@ -218,12 +221,12 @@ class BuildDailyQuestions
     /**
      * @return Collection<int, array<string, mixed>>
      */
-    private function soundItems(SoundGroup $group): Collection
+    private function soundItems(SoundGroup $group, string $source): Collection
     {
         $content = $group->content();
         $item = fn (string $key, string $ask, string $prompt, string $audio, array $options, string $answer) => $this->item(
             $key, DailyItemKind::Pronunciation, DailyItemFormat::Listen,
-            focus: $group->value, ask: $ask, prompt: $prompt, audio: $audio, options: $options, answer: $answer, explanation: $content['tip_vi'],
+            focus: $group->value, ask: $ask, prompt: $prompt, audio: $audio, options: $options, answer: $answer, explanation: $content['tip_vi'], source: $source,
         );
 
         $pairs = collect($content['pairs'] ?? [])->flatMap(fn (array $pair) => array_map(
@@ -238,7 +241,7 @@ class BuildDailyQuestions
         return $pairs->concat($words->values());
     }
 
-    private function endingItem(CurriculumUnit $unit, string $word, string $ipa): ?array
+    private function endingItem(CurriculumUnit $unit, string $word, string $ipa, string $source): ?array
     {
         $sounds = trim($ipa, '/ ');
 
@@ -256,7 +259,8 @@ class BuildDailyQuestions
         return $this->item("ending:{$unit->id}:{$word}", DailyItemKind::Pronunciation, DailyItemFormat::Listen,
             focus: SoundGroup::FinalConsonant->value, ask: 'ending', prompt: $word, audio: $word,
             options: collect([$last, ...$others])->map(fn (string $sound) => "/{$sound}/")->shuffle()->all(),
-            answer: "/{$last}/", explanation: "{$word} /{$sounds}/. ".SoundGroup::FinalConsonant->content()['tip_vi']);
+            answer: "/{$last}/", explanation: "{$word} /{$sounds}/. ".SoundGroup::FinalConsonant->content()['tip_vi'],
+            source: $source);
     }
 
     /**
@@ -272,7 +276,8 @@ class BuildDailyQuestions
         return $this->item('record', DailyItemKind::Pronunciation, DailyItemFormat::Record, focus: 'read_aloud', ask: 'record',
             prompt: $sentence !== '' ? $sentence : $word->word,
             hint: $sentence !== '' ? ($card['example_vi'] ?? null) : $word->meaning_vi,
-            audio: $sentence !== '' ? $sentence : $word->word);
+            audio: $sentence !== '' ? $sentence : $word->word,
+            source: $card['source'] ?? null);
     }
 
     /**
@@ -353,7 +358,7 @@ class BuildDailyQuestions
      * @param  list<string>  $options
      * @return array<string, mixed>
      */
-    private function item(string $key, DailyItemKind $kind, DailyItemFormat $format, string $focus, string $ask, string $prompt, ?string $hint = null, ?string $audio = null, array $options = [], string $answer = '', ?string $explanation = null): array
+    private function item(string $key, DailyItemKind $kind, DailyItemFormat $format, string $focus, string $ask, string $prompt, ?string $hint = null, ?string $audio = null, array $options = [], string $answer = '', ?string $explanation = null, ?string $source = null): array
     {
         return [
             'key' => Str::limit($key, 120, ''),
@@ -367,6 +372,8 @@ class BuildDailyQuestions
             'options' => array_values($options),
             'answer' => $answer,
             'explanation_vi' => $explanation,
+            // The reviewed content it was made from; none when it only uses the unit's approved words.
+            'source' => $source,
         ];
     }
 }

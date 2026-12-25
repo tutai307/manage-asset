@@ -17,7 +17,7 @@ class DailySessionFactory extends Factory
      */
     public function definition(): array
     {
-        $base = ['hint' => null, 'audio' => null, 'explanation_vi' => null];
+        $base = ['hint' => null, 'audio' => null, 'explanation_vi' => null, 'source' => null];
         $questions = [
             ['key' => 'grammar:1', 'kind' => 'grammar', 'format' => 'choice', 'focus' => 'Present simple', 'ask' => 'grammar', 'prompt' => 'She ___ to school.', 'options' => ['go', 'goes'], 'answer' => 'goes', 'explanation_vi' => 'Chủ ngữ she cần động từ thêm -es.'] + $base,
             ['key' => 'pair:short_long_i:sheep', 'kind' => 'pronunciation', 'format' => 'listen', 'focus' => 'short_long_i', 'ask' => 'pair', 'prompt' => '', 'audio' => 'sheep', 'options' => ['ship', 'sheep'], 'answer' => 'sheep'] + $base,

@@ -68,6 +68,7 @@ Route::middleware(['auth', EnsureCompanionChosen::class])->group(function () {
     Route::livewire('/flashcards/{unit}', Flashcards\Study::class)->name('flashcards.show');
 
     Route::livewire('/daily', Daily\Index::class)->name('daily.index');
+    Route::livewire('/daily/review', Daily\Review::class)->name('daily.review');
     Route::livewire('/daily/{session}', Daily\Practise::class)->whereNumber('session')->name('daily.show');
 
     Route::livewire('/exercises/create', Skills\CreateExercise::class)->name('exercises.create');

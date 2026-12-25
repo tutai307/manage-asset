@@ -661,3 +661,18 @@ exercises, as its own module named "Luyện tập hằng ngày".
 only the idea of short daily rounds is borrowed.
 
 **Backlog impact:** AM-066 created under AM-E07.
+
+## 2026-12-25 — Session 33: teachers review daily practice content
+
+**Report:** a live grade 9 question marked "My community preserves traditional crafts" wrong and
+taught "preserve".
+
+**Decision (customer):** daily practice content must be reviewed by teachers.
+
+**Found in production:** the live decks were drafted again on 7 and 9 December and differ from the
+shipped file, so the list of left-out questions, made from that file, matched 6 of the 560 live ones.
+A read-through of the live questions found 172 more doubtful ones.
+
+**@assumption, to confirm:** the rules marked so in AM-067.
+
+**Backlog impact:** AM-067 created under AM-E07.

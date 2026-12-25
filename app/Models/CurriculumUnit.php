@@ -50,6 +50,12 @@ class CurriculumUnit extends Model
         return $this->hasOne(FlashcardDeck::class);
     }
 
+    /** Teachers' decisions on the unit's daily practice content. */
+    public function dailyReviews(): HasMany
+    {
+        return $this->hasMany(DailyReview::class);
+    }
+
     public function exercises(): HasMany
     {
         return $this->hasMany(SkillExercise::class)->orderBy('sort_order')->orderBy('id');
