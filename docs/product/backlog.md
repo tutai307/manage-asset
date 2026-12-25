@@ -87,6 +87,7 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | 69 | AM-063 | The trial's badges are dated to the day each was reached, and shown in the class feed | Chore | Must | 2 | In Sprint |
 | 70 | AM-064 | Surveys inside the app: the administrator writes them, students and teachers answer | Story | Must | 8 | In Sprint |
 | 71 | AM-065 | Survey results summed up: agreement table, readable scale bars, before–after comparison | Story | Must | 3 | In Sprint |
+| 72 | AM-066 | Daily practice: short mixed rounds along the syllabus path | Story | Must | 8 | In Sprint |
 
 ---
 
@@ -100,7 +101,7 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | AM-E04 | AI content authoring with teacher approval | AM-009, AM-010 |
 | AM-E05 | Review and progress | AM-011, AM-012 |
 | AM-E06 | Trial and evidence | AM-013, AM-061, AM-064, AM-065 |
-| AM-E07 | Syllabus-aligned practice (Global Success 6–9) | AM-016, AM-017, AM-022, AM-018, AM-019, AM-020, AM-023, AM-026, AM-027, AM-028, AM-029, AM-035, AM-042, AM-052, AM-058 |
+| AM-E07 | Syllabus-aligned practice (Global Success 6–9) | AM-016, AM-017, AM-022, AM-018, AM-019, AM-020, AM-023, AM-026, AM-027, AM-028, AM-029, AM-035, AM-042, AM-052, AM-058, AM-066 |
 | AM-E08 | Tests and exams | AM-021 |
 | AM-E09 | Public presence | AM-033, AM-034 |
 | AM-E10 | Interface redesign | AM-036, AM-037, AM-060 |
@@ -1780,3 +1781,51 @@ Scenario: the unit chart
 The labels are a flex row sharing the columns' widths. Without `min-w-0` a label that is wider than
 its share grows its own cell, so every label after it is pushed right: with eight units the last
 labels ended up a whole column away from their bars.
+
+### AM-066 — Daily practice: short mixed rounds along the syllabus path
+
+**Epic:** AM-E07 · **Status:** In Sprint · **Priority:** Must · **SP:** 8 · **Source:** discovery Session 32
+
+As a student, I want a three-minute round every day that mixes grammar, vocabulary and pronunciation
+from the unit my class is studying, so that I keep practising and fix what I got wrong.
+
+```gherkin
+Scenario: a round
+  Given Unit 1 has approved vocabulary and a published deck
+  When I press "Bắt đầu luyện"
+  Then I get ten marked questions (4 grammar, 3 vocabulary, 3 pronunciation) and one read-aloud
+  And each answer is marked at once, with the right answer and its explanation
+
+Scenario: a wrong answer
+  Then the question comes back at the end of the round until I get it right
+  And only my first answer counts in the result
+  And the question comes first in my next rounds of that unit
+
+Scenario: reading aloud
+  When I record myself
+  Then I can compare my voice with the model, nothing is marked, and the recording never leaves the
+    browser
+
+Scenario: no sound or no microphone
+  Then I can skip a listening question or the read-aloud, and a skip is not marked
+
+Scenario: what is refused
+  Then I cannot practise another grade, or open another student's round
+  And a unit without approved vocabulary cannot be practised
+
+Scenario: the teacher
+  Given a class has practised
+  When its English or homeroom teacher, or a school leader, opens the class progress
+  Then they see the grammar points, words and sounds missed most in 14 days, without student names
+```
+
+No AI is called and nothing is sent outside. Questions come from the unit's approved words and
+published deck; word pairs for sounds are in `resources/data/daily/sounds.php`.
+
+**Known limit:** 135 of the 544 shipped grammar questions are left out
+(`resources/data/daily/skipped-grammar.php`): the marked answer is wrong or more than one option
+fits. The flashcard screen still uses them.
+
+@assumption Five finished rounds fill a unit's step on the path; no unit is locked; a wrong answer
+never fails a round. A teacher still has to check the word pairs, the sound tips and the list of
+left-out questions.

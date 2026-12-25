@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Classrooms;
 
+use App\Actions\Daily\BuildClassDailyMistakes;
 use App\Actions\Progress\BuildClassProgress;
 use App\Models\Classroom;
 use Illuminate\Support\Facades\Gate;
@@ -26,7 +27,7 @@ class Progress extends Component
         $this->classroomId = $classroom->id;
     }
 
-    public function render(BuildClassProgress $buildClassProgress)
+    public function render(BuildClassProgress $buildClassProgress, BuildClassDailyMistakes $buildClassDailyMistakes)
     {
         $classroom = Classroom::query()->withArchived()->findOrFail($this->classroomId);
         $students = $classroom->students()->orderBy('name')->paginate(50, ['users.id', 'users.name', 'users.username']);
@@ -34,6 +35,7 @@ class Progress extends Component
         return view('livewire.classrooms.progress', [
             'classroom' => $classroom,
             'students' => $students,
+            'dailyMistakes' => $buildClassDailyMistakes->handle($classroom),
             'progress' => $buildClassProgress->handle($classroom, $students->pluck('id')->all()),
         ])->title(__('classrooms.progress_title', ['name' => $classroom->name]));
     }

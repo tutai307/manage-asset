@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Actions\Progress\RecordLearningDay;
 use App\Enums\MessageRole;
 use App\Models\ConversationMessage;
+use App\Models\DailyAnswer;
 use App\Models\ExerciseAttempt;
 use App\Models\FlashcardProgress;
 use App\Models\PatternReveal;
@@ -38,6 +39,7 @@ class AppServiceProvider extends ServiceProvider
         ExerciseAttempt::created(fn (ExerciseAttempt $attempt) => app(RecordLearningDay::class)->handle($attempt->user_id, $attempt->created_at));
         PatternReveal::created(fn (PatternReveal $reveal) => app(RecordLearningDay::class)->handle($reveal->user_id, $reveal->created_at));
         FlashcardProgress::saved(fn (FlashcardProgress $progress) => app(RecordLearningDay::class)->handle($progress->user_id, $progress->updated_at));
+        DailyAnswer::created(fn (DailyAnswer $answer) => app(RecordLearningDay::class)->handle($answer->user_id, $answer->created_at));
         ConversationMessage::created(function (ConversationMessage $message) {
             if ($message->role === MessageRole::Student) {
                 app(RecordLearningDay::class)->handle($message->conversation()->value('user_id'), $message->created_at);

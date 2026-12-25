@@ -46,5 +46,35 @@
         </div>
 
         <div class="mt-4">{{ $students->links() }}</div>
+
+        {{-- AM-066: what to go over in class; never names a student. --}}
+        <section class="panel" aria-labelledby="daily-mistakes">
+            <h2 id="daily-mistakes" class="panel-title">{{ __('daily.class_title') }}</h2>
+            <p class="panel-hint">{{ __('daily.class_hint', ['days' => App\Actions\Daily\BuildClassDailyMistakes::DAYS]) }}</p>
+            @if ($dailyMistakes->isEmpty())
+                <p class="mt-4 text-sm text-ink-muted">{{ __('daily.class_empty') }}</p>
+            @else
+                <div class="mt-4 overflow-x-auto">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th scope="col" class="px-3 py-2 font-medium">{{ __('daily.class_focus') }}</th>
+                                <th scope="col" class="px-3 py-2 font-medium">{{ __('daily.class_kind') }}</th>
+                                <th scope="col" class="px-3 py-2 font-medium">{{ __('daily.class_wrong') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($dailyMistakes as $row)
+                                <tr>
+                                    <td class="px-3 py-2">{{ $row['label'] }}</td>
+                                    <td class="px-3 py-2 text-ink-muted">{{ $row['kind']->label() }}</td>
+                                    <td class="px-3 py-2 tabular-nums">{{ $row['wrong'] }}/{{ $row['answers'] }} ({{ round($row['wrong'] / $row['answers'] * 100) }}%)</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </section>
     @endif
 </div>

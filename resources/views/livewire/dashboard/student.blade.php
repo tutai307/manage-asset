@@ -50,6 +50,18 @@
             class="pointer-events-none absolute -right-6 -bottom-8 size-44 opacity-90 sm:right-4 sm:bottom-[-1.5rem] sm:size-60 sm:opacity-100" />
     </section>
 
+    {{-- AM-066: the short daily round. --}}
+    <a href="{{ route('daily.index') }}" data-skill="brand" class="card flex items-center gap-4 p-4 transition hover:border-(--skill) active:translate-y-(--lift) active:shadow-none">
+        <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-(--skill) text-white shadow-[0_var(--lift)_0_var(--skill-deep)]">
+            <x-icon name="replay" class="size-6" />
+        </span>
+        <span class="min-w-0 flex-1">
+            <span class="block text-lg font-black">{{ __('daily.title') }}</span>
+            <span class="block text-sm font-semibold text-ink-muted">{{ $dailyDone > 0 ? __('daily.today_done', ['count' => $dailyDone]) : __('daily.subtitle') }}</span>
+        </span>
+        <x-icon name="arrow-right" class="size-5 text-(--skill-deep)" />
+    </a>
+
     {{-- Work the teacher assigned, nearest due date first. --}}
     @if ($pendingAssignments->isNotEmpty())
         <section aria-labelledby="assigned-title">

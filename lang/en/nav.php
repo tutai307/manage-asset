@@ -6,6 +6,7 @@ return [
     'dashboard' => 'Dashboard',
     'curriculum' => 'Syllabus',
     'flashcards' => 'Flashcards',
+    'daily' => 'Daily practice',
     'topics' => 'Communication topics',
     'conversations' => 'My conversations',
     'conversations_staff' => 'My conversations',

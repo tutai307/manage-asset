@@ -2,6 +2,7 @@ import './bootstrap';
 import './flashcards';
 import './feedback';
 import './companion';
+import './daily';
 
 /**
  * Read English aloud in the student's companion voice (AM-038, AM-039).

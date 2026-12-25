@@ -3,6 +3,7 @@
 namespace App\Services\Speech;
 
 use App\Enums\SkillType;
+use App\Enums\SoundGroup;
 use App\Models\FlashcardDeck;
 use App\Models\RoleplayScenario;
 use App\Models\SentencePattern;
@@ -23,6 +24,11 @@ class SpeakableTexts
     {
         foreach (UnitVocabulary::query()->select('id', 'word')->lazyById(500) as $word) {
             yield $word->word;
+        }
+
+        // The word pairs and endings of the daily practice.
+        foreach (SoundGroup::cases() as $sound) {
+            yield from $sound->spokenWords();
         }
 
         foreach (FlashcardDeck::query()->select('id', 'cards', 'grammar')->lazyById(20) as $deck) {

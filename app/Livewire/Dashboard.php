@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Actions\Achievements\BuildBadgeStats;
+use App\Actions\Daily\BuildDailyPath;
 use App\Actions\Progress\BuildStreakRace;
 use App\Actions\Progress\BuildStudentProgram;
 use App\Actions\Progress\BuildTeachingStats;
@@ -50,6 +51,8 @@ class Dashboard extends Component
             'badgeCount' => $student->achievements()->where('achievement', '!=', Achievement::TeacherAward->value)->count(),
             // AM-042: the Global Success programme comes first; topics are extra practice.
             'program' => $program,
+            // AM-066: the short daily round.
+            'dailyDone' => app(BuildDailyPath::class)->finishedToday($student),
             'stats' => [
                 'units' => $program['doneCount'],
                 'words' => $program['units']->sum('known'),
