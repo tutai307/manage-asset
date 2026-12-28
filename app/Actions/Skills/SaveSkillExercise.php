@@ -2,12 +2,15 @@
 
 namespace App\Actions\Skills;
 
+use App\Actions\Mistakes\ForgetUnfairMistakes;
 use App\Enums\QuestionType;
 use App\Models\SkillExercise;
 use Illuminate\Support\Facades\DB;
 
 class SaveSkillExercise
 {
+    public function __construct(private readonly ForgetUnfairMistakes $forgetUnfairMistakes) {}
+
     /**
      * Apply a teacher's edits to an exercise and its questions.
      *
@@ -45,6 +48,7 @@ class SaveSkillExercise
             }
 
             $exercise->questions()->whereNotIn('id', $keptIds ?: [0])->delete();
+            $this->forgetUnfairMistakes->handle($exercise);
 
             return $exercise->fresh('questions');
         });

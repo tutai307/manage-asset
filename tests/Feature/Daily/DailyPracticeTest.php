@@ -37,6 +37,7 @@ class DailyPracticeTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config(['features.daily_practice' => true]);
 
         $this->student = User::factory()->student()->create(['name' => 'Nguyễn Thị Ánh']);
         $this->classroom = Classroom::factory()->create(['grade' => 6]);

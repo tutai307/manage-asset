@@ -2,17 +2,22 @@
 
 namespace App\Actions\Skills;
 
+use App\Actions\Mistakes\RecordMistakes;
 use App\Enums\SkillType;
 use App\Exceptions\AiUnavailableException;
 use App\Models\ExerciseAttempt;
 use App\Models\SkillExercise;
 use App\Models\User;
 use App\Services\Ai\OpenRouterClient;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class SubmitExerciseAttempt
 {
-    public function __construct(private readonly OpenRouterClient $ai) {}
+    public function __construct(
+        private readonly OpenRouterClient $ai,
+        private readonly RecordMistakes $recordMistakes,
+    ) {}
 
     /**
      * Mark a set of answers. Questions are marked locally; a piece of writing is marked by the AI.
@@ -40,13 +45,20 @@ class SubmitExerciseAttempt
             $marked[$question->id] = ['given' => $given, 'correct' => $correct];
         }
 
-        return ExerciseAttempt::create([
-            'user_id' => $student->id,
-            'skill_exercise_id' => $exercise->id,
-            'score' => $score,
-            'max_score' => $exercise->questions->count(),
-            'answers' => $marked,
-        ]);
+        return DB::transaction(function () use ($student, $exercise, $score, $marked) {
+            $attempt = ExerciseAttempt::create([
+                'user_id' => $student->id,
+                'skill_exercise_id' => $exercise->id,
+                'score' => $score,
+                'max_score' => $exercise->questions->count(),
+                'answers' => $marked,
+            ]);
+
+            // AM-068: what was wrong comes back in the student's notebook.
+            $this->recordMistakes->handle($attempt, $exercise);
+
+            return $attempt;
+        });
     }
 
     /**

@@ -6,6 +6,7 @@
         <header class="mt-4 page-header">
             <h1 class="page-title">{{ __('classrooms.progress_title', ['name' => $classroom->name]) }}</h1>
             <p class="mt-1 text-sm text-ink-muted">{{ __('classrooms.progress_hint', ['units' => $progress['unitCount'], 'assignments' => $progress['assignmentCount']]) }}</p>
+            <p class="mt-3"><a href="{{ route('classrooms.mistakes', $classroom) }}" class="btn-secondary">{{ __('mistakes.class_open') }}</a></p>
         </header>
     </div>
 
@@ -48,6 +49,7 @@
         <div class="mt-4">{{ $students->links() }}</div>
 
         {{-- AM-066: what to go over in class; never names a student. --}}
+        @if ($dailyMistakes !== null)
         <section class="panel" aria-labelledby="daily-mistakes">
             <h2 id="daily-mistakes" class="panel-title">{{ __('daily.class_title') }}</h2>
             <p class="panel-hint">{{ __('daily.class_hint', ['days' => App\Actions\Daily\BuildClassDailyMistakes::DAYS]) }}</p>
@@ -76,5 +78,6 @@
                 </div>
             @endif
         </section>
+        @endif
     @endif
 </div>

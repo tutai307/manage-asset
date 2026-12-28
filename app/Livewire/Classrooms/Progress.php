@@ -35,7 +35,7 @@ class Progress extends Component
         return view('livewire.classrooms.progress', [
             'classroom' => $classroom,
             'students' => $students,
-            'dailyMistakes' => $buildClassDailyMistakes->handle($classroom),
+            'dailyMistakes' => config('features.daily_practice') ? $buildClassDailyMistakes->handle($classroom) : null,
             'progress' => $buildClassProgress->handle($classroom, $students->pluck('id')->all()),
         ])->title(__('classrooms.progress_title', ['name' => $classroom->name]));
     }

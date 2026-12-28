@@ -89,6 +89,7 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | 71 | AM-065 | Survey results summed up: agreement table, readable scale bars, before–after comparison | Story | Must | 3 | In Sprint |
 | 72 | AM-066 | Daily practice: short mixed rounds along the syllabus path | Story | Must | 8 | In Sprint |
 | 73 | AM-067 | English teachers review daily practice content before students meet it | Story | Must | 5 | In Sprint |
+| 74 | AM-068 | Mistake notebook: wrong answers come back until they are right; the class's mistakes for the teacher | Story | Must | 8 | In Sprint |
 
 ---
 
@@ -102,7 +103,7 @@ Product: AI-assisted bilingual communicative English trainer for THCS students �
 | AM-E04 | AI content authoring with teacher approval | AM-009, AM-010 |
 | AM-E05 | Review and progress | AM-011, AM-012 |
 | AM-E06 | Trial and evidence | AM-013, AM-061, AM-064, AM-065 |
-| AM-E07 | Syllabus-aligned practice (Global Success 6–9) | AM-016, AM-017, AM-022, AM-018, AM-019, AM-020, AM-023, AM-026, AM-027, AM-028, AM-029, AM-035, AM-042, AM-052, AM-058, AM-066, AM-067 |
+| AM-E07 | Syllabus-aligned practice (Global Success 6–9) | AM-016, AM-017, AM-022, AM-018, AM-019, AM-020, AM-023, AM-026, AM-027, AM-028, AM-029, AM-035, AM-042, AM-052, AM-058, AM-066, AM-067, AM-068 |
 | AM-E08 | Tests and exams | AM-021 |
 | AM-E09 | Public presence | AM-033, AM-034 |
 | AM-E10 | Interface redesign | AM-036, AM-037, AM-060 |
@@ -1782,6 +1783,56 @@ Scenario: the unit chart
 The labels are a flex row sharing the columns' widths. Without `min-w-0` a label that is wider than
 its share grows its own cell, so every label after it is pushed right: with eight units the last
 labels ended up a whole column away from their bars.
+
+### AM-068 — Mistake notebook
+
+**Epic:** AM-E07 · **Status:** In Sprint · **Priority:** Must · **SP:** 8 · **Source:** discovery Session 34
+
+As a student, I want the questions I got wrong in work my teacher set to come back until I get them
+right, so that I fix my own mistakes. As a teacher, I want to see what the class got wrong most, so
+that I go over the right things without preparing anything new.
+
+```gherkin
+Scenario: a mistake goes in
+  Given an exercise my teacher set for my class
+  When I hand it in with a wrong answer
+  Then that question is in "Sổ lỗi sai" and is due the next day
+  And nothing goes in from AI-generated exercises, unassigned work or writing tasks
+
+Scenario: fixing it
+  Given a question that is due
+  When I answer it right
+  Then it comes back after 3 days, then after 7, and leaves the notebook at the third right answer
+  But a wrong answer starts it over, and I see the right answer and the teacher's explanation
+
+Scenario: I still do not understand
+  When I press "Em vẫn chưa hiểu câu này"
+  Then my teacher sees how many students do not understand it, never who
+
+Scenario: what the class got wrong
+  When a teacher of the class opens "Lỗi sai của lớp" and chooses assigned work
+  Then the questions are listed by how many got them wrong at their first hand-in, with the usual
+    wrong answers and no names
+
+Scenario: a corrected answer key
+  When the teacher corrects an answer
+  Then mistakes that were right all along leave the notebook and the class page
+
+Scenario: switched-off features
+  Then daily practice (AM-066, AM-067) has no link and its pages answer 404
+  And grammar flashcards show theory and examples without practice questions
+```
+
+No AI call is made. The switches are in `config/features.php`; nothing was deleted.
+
+**Also fixed:** a test with a reading text never showed the text to students, so its true/false
+questions were guesses.
+
+**Known limit:** the same question returns, so a student may remember the answer; options change
+places and the days in between reduce this.
+
+@assumption Waits of 1, 3 and 7 days; ten questions a day, more only if the student chooses; the class
+page counts work handed in from 28 December 2026, because earlier attempts include demonstration data.
 
 ### AM-067 — English teachers review daily practice content before students meet it
 

@@ -676,3 +676,17 @@ A read-through of the live questions found 172 more doubtful ones.
 **@assumption, to confirm:** the rules marked so in AM-067.
 
 **Backlog impact:** AM-067 created under AM-E07.
+
+## 2026-12-28 — Session 34: a mistake notebook instead of daily practice
+
+**Report:** a teacher found a Duolingo-like feature odd here, asked who writes the questions, noted
+that AI makes mistakes, and said teachers have no time to review content for four grades.
+
+**Decision (customer):** build another feature, "Sổ lỗi sai", on work teachers already set.
+
+**Proposed with it and built:** daily practice is hidden, not deleted, and grammar flashcards lose
+their practice questions.
+
+**@assumption, to confirm:** the rules marked so in AM-068.
+
+**Backlog impact:** AM-068 created under AM-E07; AM-066 and AM-067 switched off.

@@ -44,6 +44,7 @@ class DailyReviewTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config(['features.daily_practice' => true]);
 
         $this->teacher = User::factory()->englishTeacher()->create(['name' => 'Trần Thị Hồng']);
         $this->student = User::factory()->student()->create();

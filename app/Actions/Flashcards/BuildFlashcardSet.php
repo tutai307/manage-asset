@@ -51,12 +51,25 @@ class BuildFlashcardSet
 
         return [
             'vocab' => $vocab,
-            'grammar' => $deck?->grammar ?? [],
+            'grammar' => $this->grammar($deck?->grammar ?? []),
             'progress' => [
                 'known' => $progress?->known ?? [],
                 'quizStars' => $progress?->quiz_stars ?? 0,
                 'bestMatchMs' => $progress?->best_match_ms,
             ],
         ];
+    }
+
+    /**
+     * The grammar cards, without their practice questions while those are switched off.
+     *
+     * @param  list<array<string, mixed>>  $points
+     * @return list<array<string, mixed>>
+     */
+    private function grammar(array $points): array
+    {
+        return config('features.flashcard_grammar_questions')
+            ? $points
+            : array_map(fn (array $point) => [...$point, 'quiz' => []], $points);
     }
 }

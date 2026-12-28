@@ -6,6 +6,7 @@ use App\Actions\Skills\SubmitExerciseAttempt;
 use App\Enums\SkillType;
 use App\Exceptions\AiUnavailableException;
 use App\Models\ExerciseAttempt;
+use App\Models\Mistake;
 use App\Models\SkillExercise;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Locked;
@@ -75,6 +76,8 @@ class ExercisePage extends Component
         return view('livewire.skills.exercise-page', [
             'exercise' => $exercise,
             'attempt' => $attempt,
+            'inNotebook' => $attempt !== null && Mistake::query()->open()->where('user_id', auth()->id())
+                ->whereIn('exercise_question_id', $exercise->questions->pluck('id'))->exists(),
             'canAttempt' => auth()->user()->can('attempt', $exercise),
             'previousAttempts' => ExerciseAttempt::query()
                 ->where('user_id', auth()->id())

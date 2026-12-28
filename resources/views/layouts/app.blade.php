@@ -63,7 +63,10 @@
             <nav @class(['min-h-0 flex-1 overflow-y-auto [scrollbar-width:thin]', 'space-y-1.5 px-4 py-3 [scrollbar-color:var(--color-line-strong)_transparent]' => $learn, 'space-y-3.5 px-2.5 py-3 [scrollbar-color:rgb(255_255_255/0.25)_transparent]' => ! $learn])>
                 @if ($learn)
                     <x-nav-link :href="route('home')" icon="home" :active="request()->routeIs('home')">{{ __('nav.home') }}</x-nav-link>
-                    <x-nav-link :href="route('daily.index')" icon="replay" :active="request()->routeIs('daily.*')">{{ __('nav.daily') }}</x-nav-link>
+                    <x-nav-link :href="route('mistakes.index')" icon="bookmark" :active="request()->routeIs('mistakes.*')">{{ __('nav.mistakes') }}</x-nav-link>
+                    @if (config('features.daily_practice'))
+                        <x-nav-link :href="route('daily.index')" icon="replay" :active="request()->routeIs('daily.*')">{{ __('nav.daily') }}</x-nav-link>
+                    @endif
                     <x-nav-link :href="route('curriculum.index')" icon="academic" :active="request()->routeIs('curriculum.*')">{{ __('nav.curriculum') }}</x-nav-link>
                     <x-nav-link :href="route('flashcards.index')" icon="sparkles" :active="request()->routeIs('flashcards.*')">{{ __('nav.flashcards') }}</x-nav-link>
                     <x-nav-link :href="route('topics.index')" icon="book" :active="request()->routeIs('topics.*')">{{ __('nav.topics') }}</x-nav-link>
@@ -93,7 +96,9 @@
                         <p class="px-2.5 pb-1 text-[11px] font-semibold tracking-wider text-white/45 uppercase">{{ __('nav.section_content') }}</p>
                         <x-nav-link :href="route('curriculum.index')" icon="academic" :active="request()->routeIs('curriculum.*')">{{ __('nav.curriculum') }}</x-nav-link>
                         <x-nav-link :href="route('flashcards.index')" icon="sparkles" :active="request()->routeIs('flashcards.*')">{{ __('nav.flashcards') }}</x-nav-link>
-                        <x-nav-link :href="route('daily.index')" icon="replay" :active="request()->routeIs('daily.*')">{{ __('nav.daily') }}</x-nav-link>
+                        @if (config('features.daily_practice'))
+                            <x-nav-link :href="route('daily.index')" icon="replay" :active="request()->routeIs('daily.*')">{{ __('nav.daily') }}</x-nav-link>
+                        @endif
                         <x-nav-link :href="route('topics.index')" icon="book" :active="request()->routeIs('topics.*')">{{ __('nav.topics') }}</x-nav-link>
                         <x-nav-link :href="route('conversations.index')" icon="chat" :active="request()->routeIs('conversations.*')">{{ __('nav.conversations_staff') }}</x-nav-link>
                     </div>
