@@ -11,7 +11,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 
 /**
- * AM-068: the student's own mistakes from work their teacher set, tried again after 1, 3 and 7 days.
+ * AM-068: the student's own mistakes from work their teacher set, tried again at once, then after 3 and 7 days.
  */
 class Notebook extends Component
 {
@@ -79,13 +79,17 @@ class Notebook extends Component
     {
         $mine = fn (): Builder => Mistake::query()->where('user_id', auth()->id());
         $due = $mine()->due()->count();
-        $doneToday = $mine()->where('reviewed_at', '>=', now(config('app.display_timezone'))->startOfDay()->utc())->count();
+        // A question just answered wrong is still due, so it is not done.
+        $doneToday = $mine()->where('reviewed_at', '>=', now(config('app.display_timezone'))->startOfDay()->utc())
+            ->where(fn (Builder $q) => $q->whereNotNull('mastered_at')->orWhere('due_on', '>=', Mistake::today(1)))
+            ->count();
         $enough = ! $this->more && $doneToday >= self::A_DAY;
 
         $current = $this->feedback !== null
             ? $mine()->with('question.exercise')->find($this->feedback['id'])
-            : ($enough ? null : $mine()->due()->with('question.exercise')->orderBy('due_on')->orderBy('id')->first());
+            : ($enough ? null : $mine()->due()->with('question.exercise')->orderBy('reviewed_at')->orderBy('id')->first());
 
+        // Untried questions come first (null sorts first), one just answered wrong goes to the back.
         return view('livewire.mistakes.notebook', [
             'current' => $current,
             'due' => $due,

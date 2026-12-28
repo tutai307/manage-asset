@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Skills;
 
+use App\Actions\Skills\FindPassageQuote;
 use App\Actions\Skills\SaveSkillExercise;
 use App\Enums\QuestionType;
 use App\Enums\SkillType;
@@ -34,7 +35,7 @@ class EditExercise extends Component
 
     public ?int $minWords = null;
 
-    /** @var list<array{id: ?int, type: string, prompt: string, options: string, answer: string, accepted_answers: string, explanation_vi: string, needs_check: bool}> */
+    /** @var list<array{id: ?int, type: string, prompt: string, options: string, answer: string, accepted_answers: string, explanation_vi: string, passage_quote: string, needs_check: bool}> */
     public array $questions = [];
 
     public function mount(SkillExercise $exercise): void
@@ -60,6 +61,7 @@ class EditExercise extends Component
             'accepted_answers' => implode('
 ', $question->accepted_answers ?? []),
             'explanation_vi' => (string) $question->explanation_vi,
+            'passage_quote' => (string) $question->passage_quote,
             'needs_check' => $question->needs_check,
         ])->all();
     }
@@ -74,6 +76,7 @@ class EditExercise extends Component
             'answer' => '',
             'accepted_answers' => '',
             'explanation_vi' => '',
+            'passage_quote' => '',
             'needs_check' => false,
         ];
     }
@@ -84,7 +87,7 @@ class EditExercise extends Component
         $this->questions = array_values($this->questions);
     }
 
-    public function save(SaveSkillExercise $saveSkillExercise): void
+    public function save(SaveSkillExercise $saveSkillExercise, FindPassageQuote $findPassageQuote): void
     {
         $exercise = $this->exercise();
         Gate::authorize('update', $exercise);
@@ -109,6 +112,14 @@ class EditExercise extends Component
                 return;
             }
 
+            $quote = trim((string) ($question['passage_quote'] ?? ''));
+
+            if ($quote !== '' && $findPassageQuote->handle($validated['passage'], $quote) === null) {
+                $this->addError("questions.{$index}.passage_quote", __('skills.quote_not_in_passage'));
+
+                return;
+            }
+
             $questions[] = [
                 'id' => $question['id'] ?? null,
                 'type' => $question['type'],
@@ -117,6 +128,7 @@ class EditExercise extends Component
                 'answer' => trim($question['answer']),
                 'accepted_answers' => $type->acceptsAlternatives() ? ($this->lines($question['accepted_answers'] ?? '') ?: null) : null,
                 'explanation_vi' => filled($question['explanation_vi'] ?? null) ? trim($question['explanation_vi']) : null,
+                'passage_quote' => $quote ?: null,
             ];
         }
 
@@ -166,6 +178,7 @@ class EditExercise extends Component
             'questions.*.answer' => ['required', 'string', 'max:200'],
             'questions.*.accepted_answers' => ['nullable', 'string', 'max:1000'],
             'questions.*.explanation_vi' => ['nullable', 'string', 'max:300'],
+            'questions.*.passage_quote' => ['nullable', 'string', 'max:2000'],
         ];
     }
 

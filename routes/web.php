@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\AppLocale;
+use App\Http\Controllers\ExercisePageImageController;
 use App\Http\Controllers\ExerciseSourceController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\LogoutController;
@@ -83,6 +84,9 @@ Route::middleware(['auth', EnsureCompanionChosen::class])->group(function () {
     Route::get('/exercises/{exercise}/source/{index}', ExerciseSourceController::class)
         ->whereNumber('index')
         ->name('exercises.source');
+    Route::get('/exercises/{exercise}/pages/{pageImage}', ExercisePageImageController::class)
+        ->scopeBindings()
+        ->name('exercises.page');
 
     Route::livewire('/assignments', Assignments\Index::class)->name('assignments.index');
     Route::livewire('/assignments/{assignment}', Assignments\Show::class)->name('assignments.show');

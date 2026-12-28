@@ -69,17 +69,16 @@ class MistakeNotebookTest extends TestCase
         return Livewire::actingAs($this->student)->test(Notebook::class)->set('answer', $answer)->call('submit', Mistake::sole()->id);
     }
 
-    public function test_a_wrong_answer_goes_in_and_is_due_the_next_day(): void
+    public function test_a_wrong_answer_goes_in_and_can_be_fixed_at_once(): void
     {
         $this->handIn('On Monday');
 
         $mistake = Mistake::sole();
         $this->assertSame('On Monday', $mistake->last_given);
-        $this->assertSame('2027-01-05', $mistake->due_on->toDateString());
+        $this->assertSame('2027-01-04', $mistake->due_on->toDateString());
         Livewire::actingAs($this->student)->test(Notebook::class)
-            ->assertSee(__('mistakes.nothing_due'))
-            ->assertSee(__('mistakes.due_on', ['date' => '05/01']))
-            ->assertDontSee('On Sunday');
+            ->assertViewHas('current', fn ($current) => $current->is($mistake))
+            ->assertSee(__('mistakes.due_now'));
     }
 
     public function test_only_teachers_work_set_for_the_class_goes_in(): void
@@ -94,20 +93,20 @@ class MistakeNotebookTest extends TestCase
         $this->assertDatabaseCount('exercise_attempts', 3);
     }
 
-    public function test_right_after_one_three_and_seven_days_leaves_the_notebook(): void
+    public function test_right_at_once_then_after_three_and_seven_days_leaves_the_notebook(): void
     {
         $this->handIn('On Monday');
 
-        foreach (['2027-01-05' => '2027-01-08', '2027-01-08' => '2027-01-15'] as $day => $next) {
+        foreach (['2027-01-04' => '2027-01-07', '2027-01-07' => '2027-01-14'] as $day => $next) {
             $this->travelTo("{$day} 08:00:00");
             $this->answer('On Sunday')->assertSee(__('mistakes.correct'));
             $this->assertSame($next, Mistake::sole()->due_on->toDateString());
         }
 
-        $this->travelTo('2027-01-15 08:00:00');
+        $this->travelTo('2027-01-14 08:00:00');
         $this->answer('On Sunday')->assertSee(__('mistakes.mastered'))
             ->call('next')->assertViewHas('open', 0)->assertViewHas('mastered', 1);
-        $this->assertDatabaseHas('learning_days', ['user_id' => $this->student->id, 'day' => '2027-01-15']);
+        $this->assertDatabaseHas('learning_days', ['user_id' => $this->student->id, 'day' => '2027-01-14']);
     }
 
     public function test_wrong_again_starts_over_and_shows_the_explanation(): void
@@ -115,10 +114,12 @@ class MistakeNotebookTest extends TestCase
         $this->handIn('On Monday');
         Mistake::sole()->update(['step' => 2, 'due_on' => Mistake::today()]);
 
-        $this->answer('On Friday')->assertSee(__('mistakes.wrong'))->assertSee('Đoạn văn nói Lan đi chợ vào Chủ nhật.');
+        $this->answer('On Friday')->assertSee(__('mistakes.wrong'))->assertSee('Đoạn văn nói Lan đi chợ vào Chủ nhật.')
+            ->assertSee(__('mistakes.again_soon'))->assertViewHas('doneToday', 0)
+            ->call('next')->assertViewHas('current', fn ($current) => $current->is(Mistake::sole()));
 
         $mistake = Mistake::sole();
-        $this->assertSame([0, 'On Friday', '2027-01-05'], [$mistake->step, $mistake->last_given, $mistake->due_on->toDateString()]);
+        $this->assertSame([0, 'On Friday', '2027-01-04'], [$mistake->step, $mistake->last_given, $mistake->due_on->toDateString()]);
     }
 
     public function test_getting_it_wrong_in_another_hand_in_reopens_a_fixed_mistake(): void
@@ -136,6 +137,7 @@ class MistakeNotebookTest extends TestCase
     {
         $this->travelTo('2027-01-04 16:59:00'); // 23:59 in Vietnam
         $this->handIn('On Monday');
+        Mistake::sole()->update(['due_on' => Mistake::today(1)]);
         $this->assertSame(0, Mistake::query()->due()->count());
 
         $this->travelTo('2027-01-04 17:01:00');
@@ -145,6 +147,7 @@ class MistakeNotebookTest extends TestCase
     public function test_a_question_that_is_not_due_or_left_blank_is_not_marked(): void
     {
         $this->handIn('On Monday');
+        Mistake::sole()->update(['due_on' => Mistake::today(1)]);
         $this->answer('On Sunday')->assertSet('feedback', null);
         $this->assertSame(0, Mistake::sole()->step);
 
@@ -200,6 +203,46 @@ class MistakeNotebookTest extends TestCase
         $this->assertSame(['A', 'B', 'All of the above'], $mistake->shuffledOptions());
     }
 
+    public function test_a_question_answered_wrong_goes_behind_the_others(): void
+    {
+        [$first, $second] = Mistake::factory()->for($this->student)->count(2)->create();
+
+        Livewire::actingAs($this->student)->test(Notebook::class)
+            ->assertViewHas('current', fn ($current) => $current->is($first))
+            ->set('answer', 'On Friday')->call('submit', $first->id)->call('next')
+            ->assertViewHas('current', fn ($current) => $current->is($second));
+    }
+
+    public function test_the_part_of_the_text_a_question_is_about_is_quoted_and_marked_after_answering(): void
+    {
+        $this->exercise->update(['passage' => "Text one is about sport.\nLan is a student. She shops on Sunday."]);
+        $this->question->update(['passage_quote' => 'She shops on Sunday.']);
+        $this->handIn('On Monday');
+
+        $page = Livewire::actingAs($this->student)->test(Notebook::class)
+            ->assertViewHas('current', fn ($current) => $current->question->passageExcerpt() === 'Lan is a student. She shops on Sunday.')
+            ->assertSee(__('skills.quote_from_passage'))
+            ->assertDontSeeHtml('<mark');
+        $page->set('answer', 'On Friday')->call('submit', Mistake::sole()->id)
+            ->assertSeeHtml('She shops on Sunday.</mark>');
+
+        // The teacher rewrote the text: no wrong quote is shown.
+        $this->exercise->update(['passage' => 'Another text.']);
+        $this->assertNull($this->question->fresh()->passageExcerpt());
+    }
+
+    public function test_a_listening_script_is_quoted_only_after_answering(): void
+    {
+        $this->exercise->update(['skill' => SkillType::Listening, 'passage' => 'She shops on Sunday.']);
+        $this->question->update(['passage_quote' => 'She shops on Sunday.']);
+        $this->handIn('On Monday');
+
+        Livewire::actingAs($this->student)->test(Notebook::class)
+            ->assertDontSee(__('skills.quote_from_passage'))
+            ->set('answer', 'On Friday')->call('submit', Mistake::sole()->id)
+            ->assertSee(__('skills.quote_from_passage'));
+    }
+
     public function test_the_text_of_a_test_is_shown_with_its_questions(): void
     {
         $this->exercise->update(['passage' => 'Lan goes to the market on Sunday.']);
@@ -209,7 +252,6 @@ class MistakeNotebookTest extends TestCase
             ->set("answers.{$this->question->id}", 'On Monday')->call('submit')
             ->assertSee(__('mistakes.from_exercise'));
 
-        $this->travel(1)->days();
         $this->actingAs($this->student)->get(route('mistakes.index'))->assertSee('Lan goes to the market on Sunday.');
         $this->actingAs($this->student)->get(route('home'))->assertSee(__('mistakes.due_today', ['count' => 1]));
     }

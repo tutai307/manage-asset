@@ -9,7 +9,10 @@ use Illuminate\Support\Facades\DB;
 
 class SaveSkillExercise
 {
-    public function __construct(private readonly ForgetUnfairMistakes $forgetUnfairMistakes) {}
+    public function __construct(
+        private readonly ForgetUnfairMistakes $forgetUnfairMistakes,
+        private readonly FindPassageQuote $findPassageQuote,
+    ) {}
 
     /**
      * Apply a teacher's edits to an exercise and its questions.
@@ -19,7 +22,7 @@ class SaveSkillExercise
      * any "needs check" mark left by reading an upload is cleared.
      *
      * @param  array<string, mixed>  $attributes
-     * @param  list<array{id: ?int, type: string, prompt: string, options: ?array<int, string>, answer: string, accepted_answers?: ?list<string>, explanation_vi: ?string}>  $questions
+     * @param  list<array{id: ?int, type: string, prompt: string, options: ?array<int, string>, answer: string, accepted_answers?: ?list<string>, explanation_vi: ?string, passage_quote?: ?string}>  $questions
      */
     public function handle(SkillExercise $exercise, array $attributes, array $questions): SkillExercise
     {
@@ -36,6 +39,7 @@ class SaveSkillExercise
                     'answer' => $question['answer'],
                     'accepted_answers' => $question['accepted_answers'] ?? null,
                     'explanation_vi' => $question['explanation_vi'],
+                    'passage_quote' => $this->findPassageQuote->handle($exercise->passage, $question['passage_quote'] ?? null),
                     'needs_check' => false,
                     'sort_order' => $index + 1,
                 ];

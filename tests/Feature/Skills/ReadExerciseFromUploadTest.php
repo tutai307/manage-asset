@@ -282,6 +282,21 @@ class ReadExerciseFromUploadTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_the_quote_is_kept_only_when_it_is_in_the_passage_and_the_pages_are_kept_hidden(): void
+    {
+        $this->fakeReading($this->unkeyedTest(), ['answers' => [
+            ['n' => 1, 'answer' => 'goes', 'passage_quote' => 'She goes to school.', 'sure' => true],
+            ['n' => 2, 'answer' => 'False', 'passage_quote' => 'Lan lives in Hue.', 'sure' => true],
+        ]]);
+
+        $this->upload(User::factory()->englishTeacher()->create(), [UploadedFile::fake()->image('de.jpg', 300, 400)])->call('readUpload');
+
+        $exercise = SkillExercise::with('questions')->sole();
+        $this->assertNull($exercise->questions[0]->passage_quote);
+        $this->assertSame('Lan lives in Hue.', $exercise->questions[1]->passage_quote);
+        $this->assertFalse($exercise->pageImages()->sole()->show_to_students);
+    }
+
     public function test_a_pdf_is_sent_as_a_file(): void
     {
         $this->fakeReading($this->readTest());

@@ -29,7 +29,8 @@
                 $question = $current->question;
                 $exercise = $question->exercise;
                 $marks = $question->type === QuestionType::Pronunciation;
-                $position = $feedback ? $doneToday : $doneToday + 1;
+                $excerpt = $question->passageExcerpt();
+                $position = ($feedback['correct'] ?? false) ? $doneToday : $doneToday + 1;
             @endphp
             {{-- A new key per question and state, so no answer is carried over to the next one. --}}
             <section wire:key="mistake-{{ $current->id }}-{{ $feedback ? 'answered' : 'open' }}" class="card p-5 sm:p-7" aria-labelledby="again">
@@ -41,12 +42,25 @@
 
                 @if ($exercise->skill === SkillType::Listening)
                     <button type="button" x-data x-on:click="speakEnglish(@js($exercise->passage))" class="btn-skill mt-3"><x-icon name="speaker" class="size-5" /> {{ __('skills.play') }}</button>
-                @elseif (filled($exercise->passage))
-                    <details class="mt-3 rounded-(--radius-control) bg-ground p-4" @if ($question->type === QuestionType::TrueFalse || $exercise->skill === SkillType::Reading) open @endif>
+                @endif
+
+                {{-- The part of the text the question is about; what shows the answer is marked once the
+                     student has answered. A listening script stays hidden until then. --}}
+                @if ($excerpt && ($feedback || $exercise->skill !== SkillType::Listening))
+                    <div class="mt-3 rounded-(--radius-control) bg-ground p-4">
+                        <p class="text-sm font-bold">{{ __('skills.quote_from_passage') }}</p>
+                        <p lang="en" class="mt-1 whitespace-pre-line"><x-quoted :text="$excerpt" :quotes="$feedback ? $question->quotes() : []" /></p>
+                    </div>
+                @endif
+                @if (filled($exercise->passage) && $exercise->skill !== SkillType::Listening)
+                    <details class="mt-3 rounded-(--radius-control) bg-ground p-4" @if (! $excerpt && ($question->type === QuestionType::TrueFalse || $exercise->skill === SkillType::Reading)) open @endif>
                         <summary class="cursor-pointer text-sm font-bold">{{ __('mistakes.passage') }}</summary>
                         <p lang="en" class="mt-2 whitespace-pre-line">{{ $exercise->passage }}</p>
                     </details>
                 @endif
+                @can('view', $exercise)
+                    <x-exercise-pages :exercise="$exercise" class="mt-3" wire:key="pages-{{ $exercise->id }}" />
+                @endcan
 
                 <p lang="en" class="mt-4 text-lg font-extrabold">
                     @if ($question->type === QuestionType::Reorder && ! $feedback)
@@ -68,7 +82,7 @@
                         @if ($question->explanation_vi)
                             <p lang="vi" class="mt-2 text-ink-muted">{{ $question->explanation_vi }}</p>
                         @endif
-                        <p class="mt-2 text-sm font-semibold">{{ $current->mastered_at ? __('mistakes.mastered') : __('mistakes.comes_back', ['date' => $current->due_on->format('d/m')]) }}</p>
+                        <p class="mt-2 text-sm font-semibold">{{ $current->mastered_at ? __('mistakes.mastered') : ($feedback['correct'] ? __('mistakes.comes_back', ['date' => $current->due_on->format('d/m')]) : __('mistakes.again_soon')) }}</p>
                     </div>
                     @unless ($current->mastered_at)
                         <div class="mt-4">

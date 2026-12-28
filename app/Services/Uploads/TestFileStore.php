@@ -3,8 +3,10 @@
 namespace App\Services\Uploads;
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use RuntimeException;
 
 /**
  * Keeps the photos and PDFs of a teacher's test on the private disk.
@@ -17,6 +19,8 @@ class TestFileStore
     public const DIRECTORY = 'exercise-sources';
 
     private const MAX_SIDE = 2000;
+
+    private const MAX_PDF_PAGES = 12;
 
     public function store(UploadedFile $file): string
     {
@@ -41,6 +45,43 @@ class TestFileStore
         $mime = str_ends_with($path, '.pdf') ? 'application/pdf' : 'image/jpeg';
 
         return "data:{$mime};base64,".base64_encode(Storage::disk('local')->get($path));
+    }
+
+    /**
+     * Every page of a stored photo or PDF as JPEG bytes. A PDF is drawn by Poppler, which the
+     * server installs (railpack.json).
+     *
+     * @return list<string>
+     *
+     * @throws RuntimeException when the PDF cannot be drawn
+     */
+    public function pages(string $path): array
+    {
+        $disk = Storage::disk('local');
+
+        if (! str_ends_with($path, '.pdf')) {
+            return [$disk->get($path)];
+        }
+
+        $folder = self::DIRECTORY.'/pages-'.Str::uuid();
+        $disk->makeDirectory($folder);
+
+        try {
+            $result = Process::timeout(60)->run([
+                'pdftoppm', '-jpeg', '-jpegopt', 'quality=80', '-scale-to', '1600', '-l', (string) self::MAX_PDF_PAGES,
+                $disk->path($path), $disk->path("{$folder}/page"),
+            ]);
+
+            $pages = collect($disk->files($folder))->sort(SORT_NATURAL)->map(fn (string $file) => $disk->get($file))->values()->all();
+
+            if ($result->failed() || $pages === []) {
+                throw new RuntimeException('The PDF could not be turned into pictures: '.Str::limit($result->errorOutput(), 200));
+            }
+
+            return $pages;
+        } finally {
+            $disk->deleteDirectory($folder);
+        }
     }
 
     /**
