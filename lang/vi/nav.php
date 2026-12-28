@@ -6,6 +6,7 @@ return [
     'dashboard' => 'Tổng quan',
     'curriculum' => 'Chương trình',
     'flashcards' => 'Flashcard',
+    'mistakes' => 'Sổ lỗi sai',
     'daily' => 'Luyện tập hằng ngày',
     'topics' => 'Chủ đề giao tiếp',
     'conversations' => 'Hội thoại của em',

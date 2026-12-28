@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * An exercise given to one class, optionally with a due date.
@@ -25,6 +26,12 @@ class Assignment extends Model
     public function exercise(): BelongsTo
     {
         return $this->belongsTo(SkillExercise::class, 'skill_exercise_id');
+    }
+
+    /** Every hand-in of the exercise, whichever class the student is in. */
+    public function attempts(): HasMany
+    {
+        return $this->hasMany(ExerciseAttempt::class, 'skill_exercise_id', 'skill_exercise_id');
     }
 
     public function classroom(): BelongsTo

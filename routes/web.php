@@ -18,6 +18,7 @@ use App\Livewire\Curriculum;
 use App\Livewire\Daily;
 use App\Livewire\Dashboard;
 use App\Livewire\Flashcards;
+use App\Livewire\Mistakes;
 use App\Livewire\Roleplay\ConversationPage;
 use App\Livewire\Roleplay\History;
 use App\Livewire\Skills;
@@ -58,6 +59,7 @@ Route::middleware(['auth', EnsureCompanionChosen::class])->group(function () {
         ->name('classrooms.index');
     Route::livewire('/classrooms/{classroom}', Classrooms\Show::class)->name('classrooms.show');
     Route::livewire('/classrooms/{classroom}/progress', Classrooms\Progress::class)->name('classrooms.progress');
+    Route::livewire('/classrooms/{classroom}/mistakes', Classrooms\Mistakes::class)->name('classrooms.mistakes');
     Route::livewire('/classrooms/{classroom}/promote', Classrooms\Promote::class)->name('classrooms.promote');
     Route::livewire('/classrooms/{classroom}/students/{student}', Classrooms\StudentProgress::class)->whereNumber('student')->name('classrooms.student');
 
@@ -67,9 +69,13 @@ Route::middleware(['auth', EnsureCompanionChosen::class])->group(function () {
     Route::livewire('/flashcards', Flashcards\Index::class)->name('flashcards.index');
     Route::livewire('/flashcards/{unit}', Flashcards\Study::class)->name('flashcards.show');
 
-    Route::livewire('/daily', Daily\Index::class)->name('daily.index');
-    Route::livewire('/daily/review', Daily\Review::class)->name('daily.review');
-    Route::livewire('/daily/{session}', Daily\Practise::class)->whereNumber('session')->name('daily.show');
+    Route::livewire('/mistakes', Mistakes\Notebook::class)->name('mistakes.index');
+
+    Route::middleware('feature:daily_practice')->group(function () {
+        Route::livewire('/daily', Daily\Index::class)->name('daily.index');
+        Route::livewire('/daily/review', Daily\Review::class)->name('daily.review');
+        Route::livewire('/daily/{session}', Daily\Practise::class)->whereNumber('session')->name('daily.show');
+    });
 
     Route::livewire('/exercises/create', Skills\CreateExercise::class)->name('exercises.create');
     Route::livewire('/exercises/{exercise}', Skills\ExercisePage::class)->name('exercises.show');

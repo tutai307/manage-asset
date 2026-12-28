@@ -18,6 +18,7 @@
             </p>
             <p class="mt-3 flex flex-wrap gap-2">
                 <a href="{{ route('classrooms.progress', $classroom) }}" class="btn-secondary">{{ __('classrooms.view_progress') }}</a>
+                <a href="{{ route('classrooms.mistakes', $classroom) }}" class="btn-secondary">{{ __('mistakes.class_open') }}</a>
                 <a href="{{ route('classrooms.feed', $classroom) }}" class="btn-secondary"><x-icon name="trophy" class="size-4" /> {{ __('achievements.feed_open') }}</a>
                 @can('promote', $classroom)
                     <a href="{{ route('classrooms.promote', $classroom) }}" class="btn-secondary"><x-icon name="arrow-right" class="size-4" /> {{ __('classrooms.promote_button') }}</a>

@@ -13,6 +13,7 @@ use App\Enums\MessageRole;
 use App\Models\Assignment;
 use App\Models\Classroom;
 use App\Models\Conversation;
+use App\Models\Mistake;
 use App\Models\Topic;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -51,8 +52,10 @@ class Dashboard extends Component
             'badgeCount' => $student->achievements()->where('achievement', '!=', Achievement::TeacherAward->value)->count(),
             // AM-042: the Global Success programme comes first; topics are extra practice.
             'program' => $program,
-            // AM-066: the short daily round.
-            'dailyDone' => app(BuildDailyPath::class)->finishedToday($student),
+            // AM-066: the short daily round, while it is switched on.
+            'dailyDone' => config('features.daily_practice') ? app(BuildDailyPath::class)->finishedToday($student) : null,
+            // AM-068: mistakes to try again today.
+            'mistakesDue' => Mistake::query()->where('user_id', $student->id)->due()->count(),
             'stats' => [
                 'units' => $program['doneCount'],
                 'words' => $program['units']->sum('known'),

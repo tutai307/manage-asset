@@ -11,6 +11,7 @@ use App\Models\DailyAnswer;
 use App\Models\ExerciseAttempt;
 use App\Models\FlashcardProgress;
 use App\Models\LearningDay;
+use App\Models\Mistake;
 use App\Models\PatternReveal;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
@@ -68,6 +69,7 @@ class BuildClassProgress
         $lastAttempt = ExerciseAttempt::query()->whereIn('user_id', $studentIds)->groupBy('user_id')->selectRaw('user_id, max(created_at) as at')->pluck('at', 'user_id');
 
         $lastDaily = DailyAnswer::query()->whereIn('user_id', $studentIds)->groupBy('user_id')->selectRaw('user_id, max(created_at) as at')->pluck('at', 'user_id');
+        $lastReview = Mistake::query()->whereIn('user_id', $studentIds)->groupBy('user_id')->selectRaw('user_id, max(reviewed_at) as at')->pluck('at', 'user_id');
 
         $rows = [];
 
@@ -92,6 +94,7 @@ class BuildClassProgress
                 $cards->max('updated_at'),
                 isset($lastAttempt[$id]) ? Carbon::parse($lastAttempt[$id]) : null,
                 isset($lastDaily[$id]) ? Carbon::parse($lastDaily[$id]) : null,
+                isset($lastReview[$id]) ? Carbon::parse($lastReview[$id]) : null,
             ])->filter()->max();
 
             $rows[$id] = [

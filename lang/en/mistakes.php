@@ -1,0 +1,53 @@
+<?php
+
+return [
+    'title' => 'Mistake notebook',
+    'subtitle' => 'Questions you got wrong in work your teacher set come back after 1, 3 and 7 days. Right three times, and a question leaves the notebook.',
+    'due_today' => ':count questions to try again today.',
+    'none_due' => 'Nothing to try again today.',
+
+    'stat_due' => 'To do today',
+    'stat_open' => 'Being fixed',
+    'stat_mastered' => 'Fixed',
+
+    'again_title' => 'Try your mistakes again',
+    'progress' => 'Question :n/:total today',
+    'from' => 'From: :title',
+    'passage' => 'Show the text of the test',
+    'check' => 'Check',
+    'next' => 'Continue',
+    'correct' => 'Correct!',
+    'wrong' => 'Not quite',
+    'mastered' => 'You have fixed this mistake. It leaves the notebook.',
+    'comes_back' => 'This question comes back on :date.',
+    'unclear' => 'I still do not understand this',
+    'unclear_on' => 'Reported as not understood',
+    'unclear_hint' => 'Your teacher only sees how many students do not understand, never your name.',
+
+    'all_done' => 'All done for today!',
+    'enough' => 'You have done :count questions today, and that is enough. :left are left; they can wait until tomorrow.',
+    'go_on' => 'Do more',
+    'nothing_due' => 'Nothing is due today. See you another day.',
+    'empty_title' => 'Your notebook is empty',
+    'empty' => 'When you get a question wrong in work your teacher set, it comes here by itself.',
+
+    'list_title' => 'Questions being fixed',
+    'step' => 'Right :done/:total times',
+    'due_on' => 'Try again on :date',
+    'due_now' => 'Try again today',
+    'from_exercise' => 'See your mistakes in the notebook',
+
+    'class_open' => 'Class mistakes',
+    'class_title' => 'Mistakes of class :name',
+    'class_subtitle' => 'What the class got wrong most, so you can go over the right things. Counts only, never a student\'s name.',
+    'class_choose' => 'Assigned work',
+    'class_option' => ':title (:count hand-ins)',
+    'class_handed_in' => ':count/:total students have handed in. Each student\'s first hand-in counts, from :since.',
+    'class_no_assignment' => 'This class has no assigned work with questions.',
+    'class_no_attempt' => 'Nobody has handed this in since :since.',
+    'class_no_mistake' => 'Nobody has got a question wrong in this work.',
+    'class_wrong' => ':wrong/:total wrong',
+    'class_unclear' => ':count do not understand',
+    'class_answers' => 'Wrong answers given',
+    'class_show_answer' => 'Show the answer',
+];
