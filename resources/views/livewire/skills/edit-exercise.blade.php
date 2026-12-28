@@ -1,9 +1,12 @@
 @php
     $source = $exercise->source_files ?? [];
     $files = $source['files'] ?? [];
+    // The kept pages take the place of the uploaded file, which a new deployment removes.
+    $showFiles = ! $exercise->pageImages()->exists() && in_array(true, $originalsExist, true);
+    $aside = $exercise->isTeacherOwned();
 @endphp
 
-<div @class(['mx-auto space-y-6', 'max-w-6xl' => $files, 'max-w-3xl' => ! $files])>
+<div @class(['mx-auto space-y-6', 'max-w-6xl' => $aside, 'max-w-3xl' => ! $aside])>
     <a href="{{ route('exercises.show', $exercise) }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted transition hover:text-ink">
         <x-icon name="arrow-left" class="size-4" /> {{ $exercise->title() }}
     </a>
@@ -28,13 +31,13 @@
         <p role="alert" class="rounded-(--radius-control) bg-warn-soft px-4 py-3 text-sm font-medium">{{ __('skills.looks_like_textbook') }}</p>
     @endif
 
-    <div @class(['grid items-start gap-6', 'lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]' => $files])>
-        @if ($files)
+    <div @class(['grid items-start gap-6', 'lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]' => $aside])>
+        @if ($aside)
             {{-- AM-029: the uploaded test, beside the editor, for a question-by-question check --}}
             <aside class="card overflow-hidden lg:sticky lg:top-6" aria-label="{{ __('skills.original') }}">
                 <h2 class="border-b border-line px-4 py-3 text-sm font-semibold">{{ __('skills.original') }}</h2>
                 <div class="max-h-[75vh] space-y-3 overflow-y-auto bg-ground p-3">
-                    @foreach ($files as $index => $file)
+                    @foreach ($showFiles ? $files : [] as $index => $file)
                         @if ($originalsExist[$index] ?? false)
                             @if (str_ends_with($file, '.pdf'))
                                 <iframe src="{{ route('exercises.source', [$exercise, $index]) }}" title="{{ __('skills.original') }}" class="h-[70vh] w-full rounded-md bg-surface"></iframe>
@@ -47,6 +50,7 @@
                             <p class="rounded-md bg-surface px-3 py-2 text-sm text-ink-muted">{{ __('skills.original_missing') }}</p>
                         @endif
                     @endforeach
+                    <livewire:skills.page-images :exercise-id="$exercise->id" :key="'pages-'.$exercise->id" />
                 </div>
             </aside>
         @endif
@@ -188,6 +192,15 @@
                                     @error("questions.{$index}.explanation_vi") <p class="mt-1.5 text-sm text-bad">{{ $message }}</p> @enderror
                                 </div>
                             </div>
+
+                            @if (filled($passage))
+                                <div>
+                                    <label for="quote-{{ $index }}" class="mb-1.5 block text-sm font-medium">{{ __('skills.passage_quote') }}</label>
+                                    <textarea wire:model="questions.{{ $index }}.passage_quote" id="quote-{{ $index }}" rows="2" lang="en"
+                                        class="form-input" placeholder="{{ __('skills.passage_quote_hint') }}"></textarea>
+                                    @error("questions.{$index}.passage_quote") <p class="mt-1.5 text-sm text-bad">{{ $message }}</p> @enderror
+                                </div>
+                            @endif
 
                             @if ($type->acceptsAlternatives())
                                 <div>

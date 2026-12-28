@@ -61,6 +61,12 @@
                                 <summary class="cursor-pointer font-semibold text-brand-700">{{ __('mistakes.class_show_answer') }}</summary>
                                 <p class="mt-1 font-semibold text-good"><x-marked :text="$question->answer" :marks="$marks" lang="en" /></p>
                                 @if ($question->explanation_vi) <p class="mt-1 text-ink-muted">{{ $question->explanation_vi }}</p> @endif
+                                @if ($question->passage_quote)
+                                    <blockquote class="mt-2 border-l-4 border-(--skill,var(--color-line-strong)) pl-3 text-sm">
+                                        <span class="text-ink-muted">{{ __('skills.quote_from_passage') }}:</span>
+                                        <span lang="en" class="whitespace-pre-line">{{ $question->passage_quote }}</span>
+                                    </blockquote>
+                                @endif
                             </details>
                         </li>
                     @endforeach

@@ -15,8 +15,8 @@ class Mistake extends Model
 {
     use HasFactory;
 
-    /** Days to wait before each try. A question right at every one of them leaves the notebook. */
-    public const WAITS = [1, 3, 7];
+    /** Days to wait before each try, the first at once. Right at every one, a question leaves the notebook. */
+    public const WAITS = [0, 3, 7];
 
     protected $fillable = [
         'user_id', 'exercise_question_id', 'last_given', 'step', 'due_on', 'reviewed_at', 'unclear_at', 'mastered_at',
@@ -54,7 +54,7 @@ class Mistake extends Model
     }
 
     /**
-     * Today at school, some days on: a question put off until tomorrow is due at midnight there.
+     * Today at school, some days on: a question put off for some days is due at midnight there.
      */
     public static function today(int $plusDays = 0): string
     {

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Mark a new try at a question from the notebook. Right moves it on to the next, longer wait and
- * finally out of the notebook; wrong starts it again tomorrow.
+ * finally out of the notebook; wrong starts it again at once.
  */
 class ReviewMistake
 {

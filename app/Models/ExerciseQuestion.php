@@ -15,7 +15,7 @@ class ExerciseQuestion extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'skill_exercise_id', 'type', 'prompt', 'options', 'answer', 'accepted_answers', 'explanation_vi', 'needs_check', 'sort_order',
+        'skill_exercise_id', 'type', 'prompt', 'options', 'answer', 'accepted_answers', 'explanation_vi', 'passage_quote', 'needs_check', 'sort_order',
     ];
 
     protected function casts(): array
@@ -37,6 +37,31 @@ class ExerciseQuestion extends Model
     public function scrambledWords(): array
     {
         return array_values(array_filter(array_map('trim', explode('/', $this->prompt)), 'strlen'));
+    }
+
+    /**
+     * The parts of the passage this question is about.
+     *
+     * @return list<string>
+     */
+    public function quotes(): array
+    {
+        return array_values(array_filter(explode("\n", (string) $this->passage_quote), 'filled'));
+    }
+
+    /**
+     * The paragraphs of the passage those parts are in, so a student need not search a test with
+     * several texts. Null when nothing is quoted, or the passage has changed since.
+     */
+    public function passageExcerpt(): ?string
+    {
+        $quotes = $this->quotes();
+        $paragraphs = $quotes === [] ? [] : array_filter(
+            preg_split('/\R/u', (string) $this->exercise->passage),
+            fn (string $paragraph) => Str::contains($paragraph, $quotes),
+        );
+
+        return $paragraphs === [] ? null : implode("\n", $paragraphs);
     }
 
     public function exercise(): BelongsTo

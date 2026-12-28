@@ -76,6 +76,10 @@
         </section>
     @endif
 
+    @if ($exercise->isTeacherOwned())
+        <x-exercise-pages :exercise="$exercise" class="card p-5" />
+    @endif
+
     {{-- Writing: the task --}}
     @if ($exercise->skill === App\Enums\SkillType::Writing)
         <section class="card p-5">
@@ -143,6 +147,12 @@
                                     @if ($question->explanation_vi)
                                         <p class="mt-1 text-sm text-ink-muted">{{ $question->explanation_vi }}</p>
                                     @endif
+                                    @if ($question->passage_quote)
+                                        <blockquote class="mt-2 border-l-4 border-(--skill,var(--color-line-strong)) pl-3 text-sm">
+                                            <span class="text-ink-muted">{{ __('skills.quote_from_passage') }}:</span>
+                                            <span lang="en" class="whitespace-pre-line">{{ $question->passage_quote }}</span>
+                                        </blockquote>
+                                    @endif
                                 @endunless
                             </div>
                         </li>
@@ -151,10 +161,10 @@
             @endif
 
             <div class="flex flex-wrap gap-2 border-t border-line px-5 py-4">
-                <button type="button" wire:click="tryAgain" class="@learn btn-skill @else btn-secondary @endlearn">{{ __('skills.try_again') }}</button>
                 @if ($inNotebook)
-                    <a href="{{ route('mistakes.index') }}" class="btn-quiet">{{ __('mistakes.from_exercise') }}</a>
+                    <a href="{{ route('mistakes.index') }}" class="btn-primary">{{ __('mistakes.from_exercise') }}</a>
                 @endif
+                <button type="button" wire:click="tryAgain" class="@learn {{ $inNotebook ? 'btn-secondary' : 'btn-skill' }} @else btn-secondary @endlearn">{{ __('skills.try_again') }}</button>
                 @if ($exercise->unit)
                     <a href="{{ route('curriculum.show', $exercise->unit) }}" class="btn-quiet">{{ __('skills.back_to_unit') }}</a>
                 @endif

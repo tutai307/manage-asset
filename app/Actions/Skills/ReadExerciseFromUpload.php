@@ -17,6 +17,7 @@ use App\Services\Uploads\TestFileStore;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use RuntimeException;
 
 class ReadExerciseFromUpload
 {
@@ -28,6 +29,8 @@ class ReadExerciseFromUpload
     public function __construct(
         private readonly OpenRouterClient $ai,
         private readonly TestFileStore $files,
+        private readonly FindPassageQuote $findPassageQuote,
+        private readonly AddExercisePageImages $addPageImages,
     ) {}
 
     /**
@@ -54,7 +57,7 @@ class ReadExerciseFromUpload
             throw $e;
         }
 
-        return DB::transaction(function () use ($teacher, $skill, $unit, $grade, $paths, $payload) {
+        $exercise = DB::transaction(function () use ($teacher, $skill, $unit, $grade, $paths, $payload) {
             $exercise = SkillExercise::create([
                 'curriculum_unit_id' => $unit?->id,
                 'owner_id' => $teacher->id,
@@ -81,6 +84,15 @@ class ReadExerciseFromUpload
 
             return $exercise->load('questions');
         });
+
+        try {
+            $this->addPageImages->handle($exercise, $paths);
+        } catch (RuntimeException $e) {
+            // The exercise is worth keeping without its pictures; the teacher can add them later.
+            report($e);
+        }
+
+        return $exercise;
     }
 
     /**
@@ -135,7 +147,10 @@ class ReadExerciseFromUpload
         $questions = [];
 
         foreach ($items as $index => $item) {
-            $questions[] = $this->question($item, $solved[$index] ?? null, $solved !== null);
+            $questions[] = [
+                ...$this->question($item, $solved[$index] ?? null, $solved !== null),
+                'passage_quote' => $this->findPassageQuote->handle($passage, $solved[$index]['passage_quote'] ?? null),
+            ];
         }
 
         return [
@@ -158,7 +173,7 @@ class ReadExerciseFromUpload
      * still stands then, with every answer the test did not print marked for the teacher.
      *
      * @param  list<array<string, mixed>>  $items
-     * @return array<int, array{answer: ?string, accepted_answers: list<string>, explanation_vi: ?string, sure: bool}>|null
+     * @return array<int, array{answer: ?string, accepted_answers: list<string>, explanation_vi: ?string, passage_quote: ?string, sure: bool}>|null
      */
     private function solve(array $items, ?string $passage, SkillType $skill, ?int $grade): ?array
     {
@@ -214,6 +229,7 @@ class ReadExerciseFromUpload
                 'answer' => $this->text($entry['answer'] ?? null, 200),
                 'accepted_answers' => array_values(array_filter(array_map(fn ($a) => $this->text(is_string($a) ? $a : null, 200), (array) ($entry['accepted_answers'] ?? [])))),
                 'explanation_vi' => $this->text($entry['explanation_vi'] ?? null, 300),
+                'passage_quote' => $this->text($entry['passage_quote'] ?? null, 1000),
                 'sure' => (bool) ($entry['sure'] ?? false),
             ];
         }
@@ -393,10 +409,12 @@ class ReadExerciseFromUpload
         - rewrite: the complete sentence, including any beginning the question gives; accepted_answers = other wordings
           that keep the meaning and follow the cue, and the rest of the sentence on its own when a beginning is given.
         explanation_vi: one short sentence in Vietnamese saying why, for a 12-year-old.
+        passage_quote: when the question is about the passage, the sentence that shows the answer, or the sentence with the
+          gap, copied character for character; two separate sentences go on two lines. Otherwise null.
         sure: false when the question is ambiguous, has no correct option, has more than one, or you are not certain.
 
         Reply with JSON only, no markdown fence, one entry per question, in order:
-        {"answers": [{"n": 1, "answer": "...", "accepted_answers": [], "explanation_vi": "...", "sure": true}]}
+        {"answers": [{"n": 1, "answer": "...", "accepted_answers": [], "explanation_vi": "...", "passage_quote": null, "sure": true}]}
         PROMPT;
     }
 

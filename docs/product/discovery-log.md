@@ -690,3 +690,13 @@ their practice questions.
 **@assumption, to confirm:** the rules marked so in AM-068.
 
 **Backlog impact:** AM-068 created under AM-E07; AM-066 and AM-067 switched off.
+
+## 2026-12-28 — Session 35: fix mistakes at once, with the text and the pages
+
+**Request (customer):** wrong answers should come up for fixing at once; questions about a reading text
+must quote it; better still, show a picture of the original test.
+
+**Found in production:** the uploaded test files are gone, because the server's disk is emptied at every
+deployment. Several pronunciation and stress questions have a wrong answer key; reported to the customer.
+
+**Backlog impact:** AM-069 created under AM-E07.

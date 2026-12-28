@@ -2,7 +2,7 @@
 
 return [
     'title' => 'Mistake notebook',
-    'subtitle' => 'Questions you got wrong in work your teacher set come back after 1, 3 and 7 days. Right three times, and a question leaves the notebook.',
+    'subtitle' => 'Questions you got wrong in work your teacher set come here at once so you can fix them, then come back after 3 and 7 days. Right three times, and a question leaves the notebook.',
     'due_today' => ':count questions to try again today.',
     'none_due' => 'Nothing to try again today.',
 
@@ -13,19 +13,20 @@ return [
     'again_title' => 'Try your mistakes again',
     'progress' => 'Question :n/:total today',
     'from' => 'From: :title',
-    'passage' => 'Show the text of the test',
+    'passage' => 'Show the whole text',
     'check' => 'Check',
     'next' => 'Continue',
     'correct' => 'Correct!',
     'wrong' => 'Not quite',
     'mastered' => 'You have fixed this mistake. It leaves the notebook.',
     'comes_back' => 'This question comes back on :date.',
+    'again_soon' => 'You will meet this question again in this round.',
     'unclear' => 'I still do not understand this',
     'unclear_on' => 'Reported as not understood',
     'unclear_hint' => 'Your teacher only sees how many students do not understand, never your name.',
 
     'all_done' => 'All done for today!',
-    'enough' => 'You have done :count questions today, and that is enough. :left are left; they can wait until tomorrow.',
+    'enough' => 'You have done :count questions today, and that is enough. :left are left; go on, or leave them until tomorrow.',
     'go_on' => 'Do more',
     'nothing_due' => 'Nothing is due today. See you another day.',
     'empty_title' => 'Your notebook is empty',
@@ -35,7 +36,7 @@ return [
     'step' => 'Right :done/:total times',
     'due_on' => 'Try again on :date',
     'due_now' => 'Try again today',
-    'from_exercise' => 'See your mistakes in the notebook',
+    'from_exercise' => 'Fix your mistakes now',
 
     'class_open' => 'Class mistakes',
     'class_title' => 'Mistakes of class :name',

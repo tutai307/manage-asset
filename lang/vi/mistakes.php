@@ -2,7 +2,7 @@
 
 return [
     'title' => 'Sổ lỗi sai',
-    'subtitle' => 'Câu em làm sai trong bài thầy cô giao sẽ quay lại sau 1, 3 và 7 ngày. Đúng đủ ba lần thì câu đó được xoá khỏi sổ.',
+    'subtitle' => 'Câu em làm sai trong bài thầy cô giao vào sổ ngay để em sửa luôn, rồi quay lại sau 3 và 7 ngày. Đúng đủ ba lần thì câu đó được xoá khỏi sổ.',
     'due_today' => 'Hôm nay có :count câu cần làm lại.',
     'none_due' => 'Hôm nay không có câu nào cần làm lại.',
 
@@ -13,19 +13,20 @@ return [
     'again_title' => 'Làm lại câu sai',
     'progress' => 'Câu :n/:total hôm nay',
     'from' => 'Từ bài: :title',
-    'passage' => 'Xem bài đọc của đề',
+    'passage' => 'Xem cả bài đọc',
     'check' => 'Kiểm tra',
     'next' => 'Tiếp tục',
     'correct' => 'Đúng rồi!',
     'wrong' => 'Chưa đúng',
     'mastered' => 'Em đã sửa xong lỗi này. Câu này được xoá khỏi sổ.',
     'comes_back' => 'Câu này sẽ quay lại vào ngày :date.',
+    'again_soon' => 'Em sẽ gặp lại câu này ngay trong lượt này.',
     'unclear' => 'Em vẫn chưa hiểu câu này',
     'unclear_on' => 'Đã báo là chưa hiểu',
     'unclear_hint' => 'Thầy cô chỉ thấy có bao nhiêu bạn chưa hiểu, không thấy tên em.',
 
     'all_done' => 'Hôm nay em đã làm xong!',
-    'enough' => 'Em đã làm :count câu hôm nay, vậy là đủ rồi. Còn :left câu, em có thể để mai.',
+    'enough' => 'Em đã làm :count câu hôm nay, vậy là đủ rồi. Còn :left câu, em có thể làm tiếp hoặc để mai.',
     'go_on' => 'Làm thêm',
     'nothing_due' => 'Hôm nay không có câu nào đến hạn. Hẹn em hôm khác nhé.',
     'empty_title' => 'Sổ của em đang trống',
@@ -35,7 +36,7 @@ return [
     'step' => 'Đã đúng :done/:total lần',
     'due_on' => 'Làm lại ngày :date',
     'due_now' => 'Làm lại hôm nay',
-    'from_exercise' => 'Xem câu sai trong Sổ lỗi sai',
+    'from_exercise' => 'Sửa câu sai ngay',
 
     'class_open' => 'Lỗi sai của lớp',
     'class_title' => 'Lỗi sai của lớp :name',

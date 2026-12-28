@@ -70,6 +70,14 @@ class SkillExercise extends Model
         return $this->hasMany(ExerciseQuestion::class)->orderBy('sort_order')->orderBy('id');
     }
 
+    /**
+     * The pages of the original test, as pictures.
+     */
+    public function pageImages(): HasMany
+    {
+        return $this->hasMany(ExercisePageImage::class);
+    }
+
     public function attempts(): HasMany
     {
         return $this->hasMany(ExerciseAttempt::class);
